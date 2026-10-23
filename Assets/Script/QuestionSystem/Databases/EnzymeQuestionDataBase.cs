@@ -229,7 +229,7 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
             conceptTags = new List<string> { "lock_and_key_model", "specificity" },
             prerequisites = null,
             questionHint = new QuestionHint { text = "Use a analogia do próprio nome do modelo. Ele foi proposto para explicar especificidade por meio de formas que combinam entre si. Pense em uma interação mais rígida e pré-ajustada, diferente de modelos que enfatizam mudanças conformacionais posteriores. Use essa relação como critério, verificando separadamente as consequências propostas em cada alternativa." }
-        },
+        }
 
 //        // Question 009
 //        new Question
@@ -288,32 +288,31 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 011
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Uma enzima catalisa a transferência de um grupo fosfato de ATP para uma proteína. Em qual classe ela provavelmente se enquadra?",
-//            answers = new string[] {
-//                "Hidrolase",
-//                "Transferase",
-//                "Isomerase",
-//                "Liase"
-//            },
-//            correctIndex = 1,
-//            questionNumber = 11,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 2,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_011",
-//            topic = "enzymes",
-//            subtopic = "enzyme_classification",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Analyze,
-//            conceptTags = new List<string> { "enzyme_classes", "transferases", "reaction_types" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "Para classificar uma enzima, olhe primeiro para o tipo de transformação química descrita. A pergunta envolve mover um grupo químico de uma molécula para outra. Associe esse padrão à classe enzimática definida pelo tipo de reação catalisada. Confronte as opções com esse modelo conceitual e descarte explicações que misturem processos diferentes." }
-//        },
+:        {,
+        questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Hidrolase",
+                "Transferase",
+                "Isomerase",
+                "Liase"
+            },
+            correctIndex = 1,
+            questionNumber = 11,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer11",
+            questionLevel = 2,
+            questionInDevelopment = false,
+            globalId = "enzymes_011",
+            topic = "enzymes",
+            subtopic = "enzyme_classification",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Analyze,
+            conceptTags = new List<string> { "enzyme_classes", "transferases", "reaction_types" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "Para classificar uma enzima, olhe primeiro para o tipo de transformação química descrita. A pergunta envolve mover um grupo químico de uma molécula para outra. Associe esse padrão à classe enzimática definida pelo tipo de reação catalisada. Confronte as opções com esse modelo conceitual e descarte explicações que misturem processos diferentes." }
+        };
 
 //        // Question 012
 //        new Question
@@ -932,32 +931,32 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 034
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Pepsina e quimotripsina são proteases, mas atuam em compartimentos com pH diferente. O que explica a pepsina funcionar melhor no estômago?",
-//            answers = new string[] {
-//                "Seu sítio ativo é estável e funcional em pH ácido.",
-//                "Ela possui Vmax sempre maior que qualquer enzima intestinal.",
-//                "Ela não depende de estrutura tridimensional.",
-//                "Ela hidrolisa carboidratos apenas em pH ácido."
-//            },
-//            correctIndex = 0,
-//            questionNumber = 34,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 2,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_034",
-//            topic = "enzymes",
-//            subtopic = "ph_effects",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Analyze,
-//            conceptTags = new List<string> { "pepsin", "ph_effects", "protein_structure" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "Compare enzimas que atuam sobre substratos semelhantes, mas em ambientes diferentes. A pergunta destaca adaptação ao estômago, então avalie como pH ácido pode preservar ou prejudicar a conformação e os grupos químicos da região catalítica. Analise primeiro estrutura, interação e consequência, evitando decidir apenas pela presença de um termo familiar." }
-//        },
+        new Question
+        {;
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Seu sítio ativo é estável e funcional em pH ácido.",
+                "Ela possui Vmax sempre maior que qualquer enzima intestinal.",
+                "Ela não depende de estrutura tridimensional.",
+                "Ela hidrolisa carboidratos apenas em pH ácido."
+            },
+            correctIndex = 0,
+            questionNumber = 34,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer34",
+            questionLevel = 2,
+            questionInDevelopment = false,
+            globalId = "enzymes_034",
+            topic = "enzymes",
+            subtopic = "ph_effects",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Analyze,
+            conceptTags = new List<string> { "pepsin", "ph_effects", "protein_structure" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "Compare enzimas que atuam sobre substratos semelhantes, mas em ambientes diferentes. A pergunta destaca adaptação ao estômago, então avalie como pH ácido pode preservar ou prejudicar a conformação e os grupos químicos da região catalítica. Analise primeiro estrutura, interação e consequência, evitando decidir apenas pela presença de um termo familiar." }
+        },
 
 //        // Question 035
 //        new Question
@@ -1240,60 +1239,60 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 045
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Uma mutação altera aminoácidos que formam a cavidade de ligação ao substrato. Qual consequência é mais provável?",
-//            answers = new string[] {
-//                "Mudança na especificidade ou perda de atividade da enzima.",
-//                "Aumento obrigatório do número de produtos possíveis.",
-//                "Transformação da enzima em carboidrato.",
-//                "Independência total em relação ao pH."
-//            },
-//            correctIndex = 0,
-//            questionNumber = 45,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 2,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_045",
-//            topic = "enzymes",
-//            subtopic = "active_site",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Analyze,
-//            conceptTags = new List<string> { "active_site", "substrate_binding", "specificity" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "A mutação está localizada justamente em aminoácidos que formam a cavidade funcional. Pergunte-se como mudanças de forma, carga ou polaridade nessa região afetariam reconhecimento molecular, ligação ao substrato e transformação química durante a catálise. Antes de escolher, identifique a variável que muda e mantenha constantes as demais condições apresentadas." }
-//        },
+        new Question
+        {
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Mudança na especificidade ou perda de atividade da enzima.",
+                "Aumento obrigatório do número de produtos possíveis.",
+                "Transformação da enzima em carboidrato.",
+                "Independência total em relação ao pH."
+            },
+            correctIndex = 0,
+            questionNumber = 45,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer45",
+            questionLevel = 2,
+            questionInDevelopment = false,
+            globalId = "enzymes_045",
+            topic = "enzymes",
+            subtopic = "active_site",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Analyze,
+            conceptTags = new List<string> { "active_site", "substrate_binding", "specificity" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "A mutação está localizada justamente em aminoácidos que formam a cavidade funcional. Pergunte-se como mudanças de forma, carga ou polaridade nessa região afetariam reconhecimento molecular, ligação ao substrato e transformação química durante a catálise. Antes de escolher, identifique a variável que muda e mantenha constantes as demais condições apresentadas." }
+        },
 
 //        // Question 046
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Em um experimento, a atividade de uma enzima cai quando o pH é alterado e também quando a temperatura aumenta demais. O que esses dois fatores têm em comum?",
-//            answers = new string[] {
-//                "Podem alterar a estrutura do sítio ativo e a ionização de grupos catalíticos.",
-//                "Aumentam sempre a concentração de substrato disponível.",
-//                "Transformam produtos em cofatores obrigatórios.",
-//                "Eliminam a necessidade de energia de ativação."
-//            },
-//            correctIndex = 0,
-//            questionNumber = 46,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 2,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_046",
-//            topic = "enzymes",
-//            subtopic = "enzyme_activity_factors",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Analyze,
-//            conceptTags = new List<string> { "temperature_effects", "ph_effects", "active_site" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "Procure o mecanismo comum por trás de pH e temperatura. Ambos podem alterar propriedades essenciais da proteína, seja mudando cargas de grupos químicos, seja desestabilizando interações que mantêm a forma funcional. Analise primeiro estrutura, interação e consequência, evitando decidir apenas pela presença de um termo familiar." }
-//        },
+        new Question
+        {
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Podem alterar a estrutura do sítio ativo e a ionização de grupos catalíticos.",
+                "Aumentam sempre a concentração de substrato disponível.",
+                "Transformam produtos em cofatores obrigatórios.",
+                "Eliminam a necessidade de energia de ativação."
+            },
+            correctIndex = 0,
+            questionNumber = 46,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Text,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer46",
+            questionLevel = 2,
+            questionInDevelopment = false,
+            globalId = "enzymes_046",
+            topic = "enzymes",
+            subtopic = "enzyme_activity_factors",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Analyze,
+            conceptTags = new List<string> { "temperature_effects", "ph_effects", "active_site" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "Procure o mecanismo comum por trás de pH e temperatura. Ambos podem alterar propriedades essenciais da proteína, seja mudando cargas de grupos químicos, seja desestabilizando interações que mantêm a forma funcional. Analise primeiro estrutura, interação e consequência, evitando decidir apenas pela presença de um termo familiar." }
+        },
 
 //        // Question 047
 //        new Question
@@ -2080,32 +2079,32 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 075
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Uma mutação distante do sítio ativo altera a atividade de uma enzima regulada alostericamente. Como isso pode ocorrer?",
-//            answers = new string[] {
-//                "Apenas aminoácidos dentro do sítio ativo afetam enzimas.",
-//                "Toda mutação distante transforma a enzima em substrato.",
-//                "A região mutada pode modificar a conformação do sítio ativo à distância.",
-//                "Regulação alostérica não depende de conformação proteica."
-//            },
-//            correctIndex = 2,
-//            questionNumber = 75,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 2,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_075",
-//            topic = "enzymes",
-//            subtopic = "allosteric_regulation",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Analyze,
-//            conceptTags = new List<string> { "allosteric_site", "protein_structure", "enzyme_regulation" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "Em proteínas, regiões distantes podem se comunicar por mudanças conformacionais. Uma alteração fora da cavidade principal ainda pode modificar a forma ou dinâmica da região funcional, especialmente em sistemas regulados alostericamente. Antes de escolher, identifique a variável que muda e mantenha constantes as demais condições apresentadas." }
-//        },
+        new Question
+        {
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Apenas aminoácidos dentro do sítio ativo afetam enzimas.",
+                "Toda mutação distante transforma a enzima em substrato.",
+                "A região mutada pode modificar a conformação do sítio ativo à distância.",
+                "Regulação alostérica não depende de conformação proteica."
+            },
+            correctIndex = 2,
+            questionNumber = 75,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer75",
+            questionLevel = 2,
+            questionInDevelopment = false,
+            globalId = "enzymes_075",
+            topic = "enzymes",
+            subtopic = "allosteric_regulation",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Analyze,
+            conceptTags = new List<string> { "allosteric_site", "protein_structure", "enzyme_regulation" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "Em proteínas, regiões distantes podem se comunicar por mudanças conformacionais. Uma alteração fora da cavidade principal ainda pode modificar a forma ou dinâmica da região funcional, especialmente em sistemas regulados alostericamente. Antes de escolher, identifique a variável que muda e mantenha constantes as demais condições apresentadas." }
+        },
 
 //        // Question 076
 //        new Question
@@ -2164,32 +2163,32 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 078
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Uma enzima apresenta alta especificidade por um substrato, mas baixa atividade após aquecimento intenso. Como esses fatos se relacionam?",
-//            answers = new string[] {
-//                "A especificidade aumenta sempre que a enzima desnatura.",
-//                "O calor transforma especificidade em inibição competitiva.",
-//                "A especificidade depende da conformação do sítio ativo, que pode ser perdida com calor.",
-//                "A especificidade não depende da estrutura da enzima."
-//            },
-//            correctIndex = 2,
-//            questionNumber = 78,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 2,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_078",
-//            topic = "enzymes",
-//            subtopic = "specificity",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Analyze,
-//            conceptTags = new List<string> { "specificity", "active_site", "temperature_effects" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "Una as duas observações: reconhecimento seletivo e perda de atividade após calor. Ambas dependem da manutenção da forma tridimensional. Se o aquecimento altera essa forma, a interação específica com o substrato também pode ser afetada. Compare cada alternativa com essa relação e elimine as que contradizem o mecanismo descrito." }
-//        },
+        new Question
+        {
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "A especificidade aumenta sempre que a enzima desnatura.",
+                "O calor transforma especificidade em inibição competitiva.",
+                "A especificidade depende da conformação do sítio ativo, que pode ser perdida com calor.",
+                "A especificidade não depende da estrutura da enzima."
+            },
+            correctIndex = 2,
+            questionNumber = 78,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer78",
+            questionLevel = 2,
+            questionInDevelopment = false,
+            globalId = "enzymes_078",
+            topic = "enzymes",
+            subtopic = "specificity",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Analyze,
+            conceptTags = new List<string> { "specificity", "active_site", "temperature_effects" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "Una as duas observações: reconhecimento seletivo e perda de atividade após calor. Ambas dependem da manutenção da forma tridimensional. Se o aquecimento altera essa forma, a interação específica com o substrato também pode ser afetada. Compare cada alternativa com essa relação e elimine as que contradizem o mecanismo descrito." }
+        },
 
 //        // Question 079
 //        new Question
@@ -2248,66 +2247,66 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 081
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Um protocolo propõe ferver uma enzima proteica antes de usá-la em um ensaio de atividade. Esse procedimento faz sentido?",
-//            answers = new string[] {
-//                "Sim, porque fervura sempre aumenta a especificidade enzimática.",
-//                "Sim, porque enzimas proteicas funcionam melhor após perder a estrutura terciária.",
-//                "Geralmente não, pois fervura tende a desnaturar a proteína e destruir o sítio ativo.",
-//                "Não, porque fervura transforma enzimas em carboidratos."
-//            },
-//            correctIndex = 2,
-//            questionNumber = 81,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 3,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_081",
-//            topic = "enzymes",
-//            subtopic = "temperature_effects",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Evaluate,
-//            conceptTags = new List<string> { "enzyme_denaturation", "temperature_effects", "active_site" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "Antes de aceitar o protocolo, considere a estabilidade de proteínas sob aquecimento intenso. Se a função depende do dobramento correto, uma etapa de fervura precisa ser justificada por uma propriedade especial da enzima usada. Antes de escolher, identifique a variável que muda e mantenha constantes as demais condições apresentadas." }
-//        },
+        new Question
+        {
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Sim, porque fervura sempre aumenta a especificidade enzimática.",
+                "Sim, porque enzimas proteicas funcionam melhor após perder a estrutura terciária.",
+                "Geralmente não, pois fervura tende a desnaturar a proteína e destruir o sítio ativo.",
+                "Não, porque fervura transforma enzimas em carboidratos."
+            },
+            correctIndex = 2,
+            questionNumber = 81,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer81",
+            questionLevel = 3,
+            questionInDevelopment = false,
+            globalId = "enzymes_081",
+            topic = "enzymes",
+            subtopic = "temperature_effects",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Evaluate,
+            conceptTags = new List<string> { "enzyme_denaturation", "temperature_effects", "active_site" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "Antes de aceitar o protocolo, considere a estabilidade de proteínas sob aquecimento intenso. Se a função depende do dobramento correto, uma etapa de fervura precisa ser justificada por uma propriedade especial da enzima usada. Antes de escolher, identifique a variável que muda e mantenha constantes as demais condições apresentadas." }
+        },
 
 //        // Question 082
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "O aumento da concentração de substrato restaura a atividade de uma enzima na presença de um inibidor. Com base nesse resultado, um estudante conclui que a enzima estava sob inibição não competitiva. Como essa conclusão deve ser avaliada?",
-//            answers = new string[] {
-//                "Está correta, pois a inibição não competitiva é revertida pelo aumento da concentração de substrato.",
-//                "Está correta, pois todos os inibidores não competitivos se ligam ao sítio ativo.",
-//                "Está incorreta, pois o aumento da concentração de substrato não interfere na inibição enzimática.",
-//                "Está incorreta, pois a restauração da atividade por excesso de substrato é mais compatível com inibição competitiva."
-//            },
-//            correctIndex = 3,
-//            questionNumber = 82,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 3,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_082",
-//            topic = "enzymes",
-//            subtopic = "competitive_inhibition",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Evaluate,
-//            conceptTags = new List<string> {
-//                "competitive_inhibition",
-//                "noncompetitive_inhibition",
-//                "substrate_concentration"
-//            },
-//            prerequisites = null,
-//            questionHint = new QuestionHint {
-//                text = "Avalie se a conclusão do estudante é compatível com o resultado experimental. Quando o aumento da concentração de substrato restaura a atividade, considere a possibilidade de substrato e inibidor disputarem o mesmo sítio de ligação. Analise primeiro estrutura, interação e consequência, evitando decidir apenas pela presença de um termo familiar."
-//            }
-//        },
+        new Question
+        {
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Está correta, pois a inibição não competitiva é revertida pelo aumento da concentração de substrato.",
+                "Está correta, pois todos os inibidores não competitivos se ligam ao sítio ativo.",
+                "Está incorreta, pois o aumento da concentração de substrato não interfere na inibição enzimática.",
+                "Está incorreta, pois a restauração da atividade por excesso de substrato é mais compatível com inibição competitiva."
+            },
+            correctIndex = 3,
+            questionNumber = 82,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer82",
+            questionLevel = 3,
+            questionInDevelopment = false,
+            globalId = "enzymes_082",
+            topic = "enzymes",
+            subtopic = "competitive_inhibition",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Evaluate,
+            conceptTags = new List<string> {
+                "competitive_inhibition",
+                "noncompetitive_inhibition",
+                "substrate_concentration"
+            },
+            prerequisites = null,
+            questionHint = new QuestionHint {
+                text = "Avalie se a conclusão do estudante é compatível com o resultado experimental. Quando o aumento da concentração de substrato restaura a atividade, considere a possibilidade de substrato e inibidor disputarem o mesmo sítio de ligação. Analise primeiro estrutura, interação e consequência, evitando decidir apenas pela presença de um termo familiar."
+            }
+        },
 //        // Question 083
 //        new Question
 //        {
@@ -2365,32 +2364,32 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 085
-//        new Question
-//        {
-//            questionDatabankName = "EnzymeQuestionDatabase",
-//            questionText = "Ao comparar pepsina e amilase salivar, alguém diz que ambas devem ter o mesmo pH ótimo porque são enzimas digestivas. Essa avaliação é correta?",
-//            answers = new string[] {
-//                "Sim, pois toda enzima digestiva atua melhor em pH 2.",
-//                "Sim, pois pH ótimo depende apenas do tipo de alimento.",
-//                "Não, porque amilase salivar não é enzima.",
-//                "Não, pois enzimas digestivas diferentes são adaptadas a compartimentos com pH distintos."
-//            },
-//            correctIndex = 3,
-//            questionNumber = 85,
-//            answerType = AnswerType.Text,
-//            questionType = QuestionType.Text,
-//            questionImagePath = "",
-//            questionLevel = 3,
-//            questionInDevelopment = false,
-//            globalId = "enzymes_085",
-//            topic = "enzymes",
-//            subtopic = "ph_effects",
-//            displayName = "Enzimas",
-//            bloomLevel = BloomLevel.Evaluate,
-//            conceptTags = new List<string> { "pepsin", "salivary_amylase", "optimal_conditions" },
-//            prerequisites = null,
-//            questionHint = new QuestionHint { text = "Não assuma que todas as enzimas digestivas compartilham o mesmo ambiente. Compare boca, estômago e intestino, lembrando que cada compartimento tem pH próprio e seleciona enzimas adaptadas a suas condições. Organize as informações do enunciado antes de avaliar qual alternativa é compatível com esse princípio." }
-//        },
+        new Question
+        {
+            questionDatabankName = "EnzymeQuestionDatabase",
+            questionText = "",
+            answers = new string[] {
+                "Sim, pois toda enzima digestiva atua melhor em pH 2.",
+                "Sim, pois pH ótimo depende apenas do tipo de alimento.",
+                "Não, porque amilase salivar não é enzima.",
+                "Não, pois enzimas digestivas diferentes são adaptadas a compartimentos com pH distintos."
+            },
+            correctIndex = 3,
+            questionNumber = 85,
+            answerType = AnswerType.Text,
+            questionType = QuestionType.Image,
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer85",
+            questionLevel = 3,
+            questionInDevelopment = false,
+            globalId = "enzymes_085",
+            topic = "enzymes",
+            subtopic = "ph_effects",
+            displayName = "Enzimas",
+            bloomLevel = BloomLevel.Evaluate,
+            conceptTags = new List<string> { "pepsin", "salivary_amylase", "optimal_conditions" },
+            prerequisites = null,
+            questionHint = new QuestionHint { text = "Não assuma que todas as enzimas digestivas compartilham o mesmo ambiente. Compare boca, estômago e intestino, lembrando que cada compartimento tem pH próprio e seleciona enzimas adaptadas a suas condições. Organize as informações do enunciado antes de avaliar qual alternativa é compatível com esse princípio." }
+        },
 
 //        // Question 086
 //        new Question
