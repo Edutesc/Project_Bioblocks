@@ -229,7 +229,7 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
             conceptTags = new List<string> { "lock_and_key_model", "specificity" },
             prerequisites = null,
             questionHint = new QuestionHint { text = "Use a analogia do próprio nome do modelo. Ele foi proposto para explicar especificidade por meio de formas que combinam entre si. Pense em uma interação mais rígida e pré-ajustada, diferente de modelos que enfatizam mudanças conformacionais posteriores. Use essa relação como critério, verificando separadamente as consequências propostas em cada alternativa." }
-        }
+        },
 
 //        // Question 009
 //        new Question
@@ -288,7 +288,8 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 //        },
 
 //        // Question 011
-:        {,
+       new Question
+        {
         questionDatabankName = "EnzymeQuestionDatabase",
             questionText = "",
             answers = new string[] {
@@ -312,7 +313,7 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
             conceptTags = new List<string> { "enzyme_classes", "transferases", "reaction_types" },
             prerequisites = null,
             questionHint = new QuestionHint { text = "Para classificar uma enzima, olhe primeiro para o tipo de transformação química descrita. A pergunta envolve mover um grupo químico de uma molécula para outra. Associe esse padrão à classe enzimática definida pelo tipo de reação catalisada. Confronte as opções com esse modelo conceitual e descarte explicações que misturem processos diferentes." }
-        };
+        },
 
 //        // Question 012
 //        new Question
@@ -932,7 +933,7 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
 
 //        // Question 034
         new Question
-        {;
+        {
             questionDatabankName = "EnzymeQuestionDatabase",
             questionText = "",
             answers = new string[] {
@@ -1280,7 +1281,7 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
             correctIndex = 0,
             questionNumber = 46,
             answerType = AnswerType.Text,
-            questionType = QuestionType.Text,
+            questionType = QuestionType.Image,
             questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer46",
             questionLevel = 2,
             questionInDevelopment = false,
