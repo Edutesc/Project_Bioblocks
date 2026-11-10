@@ -2290,7 +2290,7 @@ public class EnzymeQuestionDatabase : IQuestionDatabase
             questionNumber = 82,
             answerType = AnswerType.Text,
             questionType = QuestionType.Image,
-            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer82",
+            questionImagePath = "QuestionImages/EnzymeDB/EnzymeDB_ImageQuestionContainer82-",
             questionLevel = 3,
             questionInDevelopment = false,
             globalId = "enzymes_082",
