@@ -19,6 +19,8 @@ public class QuestionUIManager : MonoBehaviour
     private bool isPreloading = false;
 
     private CancellationTokenSource _activeLoadCts;
+    private QuestionScrollView questionScrollView;
+    private bool showingImageQuestion;
 
     private void Start()
     {
@@ -35,9 +37,13 @@ public class QuestionUIManager : MonoBehaviour
 
     public void ShowQuestion(Question question)
     {
+        // A estrutura é criada uma vez e reaproveitada em toda a sessão.
+        questionScrollView ??= QuestionScrollView.Create(questionText, questionImage);
+        CancelActiveLoad();
+        showingImageQuestion = question.questionType == QuestionType.Image;
         ApplyTheme(question);
 
-        if (question.questionType == QuestionType.Image)
+        if (showingImageQuestion)
         {
             ShowImageQuestion(question);
         }
@@ -45,6 +51,8 @@ public class QuestionUIManager : MonoBehaviour
         {
             ShowTextQuestion(question);
         }
+
+        questionScrollView?.Refresh(showingImageQuestion, resetPosition: true);
     }
 
     private void ApplyTheme(Question question)
@@ -214,6 +222,7 @@ public class QuestionUIManager : MonoBehaviour
         var previous = questionImage.sprite;
         questionImage.sprite = sprite;
         questionImage.gameObject.SetActive(true);
+        questionScrollView?.Refresh(showingImageQuestion, resetPosition: false);
 
         if (previous != null && previous != sprite)
             DestroySpriteAndTexture(previous);
