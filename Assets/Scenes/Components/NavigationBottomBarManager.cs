@@ -164,6 +164,7 @@ public class NavigationBottomBarManager : BarsManager
 
     private void OnSceneLoadedDirect(Scene scene, LoadSceneMode mode)
     {
+        if (mode == LoadSceneMode.Additive && scene.name == "AnswerScene") return;
         string sceneName = scene.name;
         Debug.Log($"[BottomBar] OnSceneLoadedDirect acionado: {sceneName} | gameObject.activeSelf: {gameObject.activeSelf}");
 

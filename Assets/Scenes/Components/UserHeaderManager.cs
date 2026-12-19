@@ -601,6 +601,7 @@ public class UserHeaderManager : BarsManager
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (mode == LoadSceneMode.Additive && scene.name == "AnswerScene") return;
         isSceneBeingLoaded = true;
         currentScene = scene.name;
         Invoke(nameof(HandleSceneLoadComplete), 0.1f);

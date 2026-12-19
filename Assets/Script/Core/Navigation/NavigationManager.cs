@@ -56,6 +56,7 @@ public class NavigationManager : MonoBehaviour, INavigationService
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (mode == LoadSceneMode.Additive && scene.name == "AnswerScene") return;
         if (debugLogs)
             Debug.Log($"[NavigationManager] Cena carregada: {scene.name}");
 
