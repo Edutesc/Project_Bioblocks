@@ -41,7 +41,7 @@ public class FirebaseEnvironmentSetup : IPreprocessBuildWithReport
     }
 
     // ── Método principal ──
-    private static void SetupFirebaseConfiguration(bool isAutomatic)
+    public static bool SetupFirebaseConfiguration(bool isAutomatic)
     {
         var cfg = EnvironmentConfig.Load();
         if (cfg == null)
@@ -49,7 +49,7 @@ public class FirebaseEnvironmentSetup : IPreprocessBuildWithReport
             Debug.LogError(
                 "[FirebaseEnvironmentSetup] EnvironmentConfig não encontrado. " +
                 "Crie via Assets > Create > BioBlocks > Environment Config.");
-            return;
+            return false;
         }
 
         string environment = cfg.FirebaseEnvironment.ToString();
@@ -72,7 +72,7 @@ public class FirebaseEnvironmentSetup : IPreprocessBuildWithReport
                 Debug.LogError(
                     $"[FirebaseEnvironmentSetup] Arquivo não encontrado: {sourceDir}\n" +
                     $"Certifique-se de que o arquivo google-services.json está em Firebase/{environment}/");
-                return;
+                return false;
             }
 
             // 2. Copiar arquivo
@@ -144,7 +144,9 @@ public class FirebaseEnvironmentSetup : IPreprocessBuildWithReport
             Debug.LogError(
                 $"[FirebaseEnvironmentSetup] Erro ao configurar Firebase {environment}: {ex.Message}\n" +
                 $"StackTrace: {ex.StackTrace}");
+            return false;
         }
+        return true;
     }
 
     // ── Menu manual para validação ──
@@ -225,7 +227,7 @@ public class FirebaseEnvironmentSetup : IPreprocessBuildWithReport
         string desktopProject = ExtractJsonString(desktop, "project_id");
         string desktopApiKey = ExtractJsonString(desktop, "current_key");
         string desktopAppId = ExtractJsonString(desktop, "mobilesdk_app_id");
-        string plistApiKey = ExtractPlistString(plist, "API_KEY");
+        string plistProject = ExtractPlistString(plist, "PROJECT_ID");
         string plistAppId = ExtractPlistString(plist, "GOOGLE_APP_ID");
 
         if (desktopProject != expectedProjectId)
@@ -233,9 +235,20 @@ public class FirebaseEnvironmentSetup : IPreprocessBuildWithReport
                 $"Config desktop pertence a '{desktopProject}', esperado '{expectedProjectId}'."
             );
 
-        if (desktopApiKey != plistApiKey || desktopAppId != plistAppId)
+        // Desktop e iOS podem usar chaves e App IDs distintos. A chave iOS
+        // pode ter restrições de aplicativo incompatíveis com o Unity Editor.
+        if (string.IsNullOrWhiteSpace(desktopApiKey) || string.IsNullOrWhiteSpace(desktopAppId))
+            throw new InvalidOperationException("Config desktop sem API key ou App ID.");
+
+        string[] desktopIdParts = desktopAppId.Split(':');
+        string[] iosIdParts = (plistAppId ?? string.Empty).Split(':');
+        string projectNumber = ExtractJsonString(desktop, "project_number");
+        if (plistProject != expectedProjectId ||
+            desktopIdParts.Length < 4 || iosIdParts.Length < 4 ||
+            string.IsNullOrEmpty(projectNumber) ||
+            desktopIdParts[1] != projectNumber || iosIdParts[1] != projectNumber)
             throw new InvalidOperationException(
-                "Config desktop está híbrida/desatualizada: API key ou App ID não corresponde ao GoogleService-Info.plist."
+                "Config desktop e referência iOS não pertencem ao mesmo projeto Firebase."
             );
     }
 

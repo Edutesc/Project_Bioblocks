@@ -36,6 +36,20 @@ public class EnvironmentSetup : IPreprocessBuildWithReport, IPostprocessBuildWit
             return;
         }
 
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Pare o Play Mode",
+                "Aplique o ambiente fora do Play Mode e reinicie o Unity antes de autenticar no novo ambiente.", "OK");
+            return;
+        }
+
+        if (!FirebaseEnvironmentSetup.SetupFirebaseConfiguration(isAutomatic: false))
+        {
+            EditorUtility.DisplayDialog("Configuração não aplicada",
+                "A configuração do Firebase falhou. Consulte o Console para os detalhes.", "OK");
+            return;
+        }
+
         EditorUtility.DisplayDialog("Pronto",
             $"Ambiente aplicado:\n" +
             $"  Firebase: {cfg.FirebaseEnvironment}\n" +

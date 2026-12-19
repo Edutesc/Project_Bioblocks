@@ -131,7 +131,33 @@ public class AppContext : MonoBehaviour
 
             Debug.Log("[AppContext] Firebase disponível.");
 
+#if UNITY_EDITOR
+            // O SDK regenera StreamingAssets a partir da configuração mobile.
+            // No Editor, use a fonte desktop do ambiente, fora dos Assets importados.
+            string editorConfigPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(
+                Application.dataPath, "..", "Firebase", envCfg.FirebaseEnvironment.ToString(),
+                "google-services-desktop.json"));
+            if (!System.IO.File.Exists(editorConfigPath))
+                throw new InvalidOperationException("Configuração Firebase desktop não encontrada para o ambiente selecionado.");
+
+            using var editorOptions = AppOptions.LoadFromJsonConfig(
+                System.IO.File.ReadAllText(editorConfigPath));
+            string expectedEditorProject = envCfg.FirebaseEnvironment == FirebaseEnvironment.Prod
+                ? "microlearning-33132" : "microlearning-dev-79c0c";
+            if (editorOptions == null || editorOptions.ProjectId != expectedEditorProject ||
+                string.IsNullOrEmpty(editorOptions.ApiKey) || string.IsNullOrEmpty(editorOptions.AppId))
+                throw new InvalidOperationException("Configuração Firebase desktop inválida para o ambiente selecionado.");
+
+            FirebaseApp runtimeApp = FirebaseApp.Create(editorOptions);
+            if (runtimeApp.Options.ProjectId != editorOptions.ProjectId ||
+                runtimeApp.Options.ApiKey != editorOptions.ApiKey ||
+                runtimeApp.Options.AppId != editorOptions.AppId)
+                throw new InvalidOperationException(
+                    "Firebase já foi inicializado com outra configuração. Reinicie o Unity antes de entrar em Play Mode.");
+            Debug.Log($"[AppContext] Configuração desktop explícita carregada de Firebase/{envCfg.FirebaseEnvironment}/.");
+#else
             FirebaseApp runtimeApp = FirebaseApp.DefaultInstance;
+#endif
             Debug.Log(
                 $"[AppContext] Firebase runtime: " +
                 $"project={runtimeApp.Options.ProjectId}, appId={runtimeApp.Options.AppId}."
