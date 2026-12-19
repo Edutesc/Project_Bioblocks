@@ -96,10 +96,57 @@ public sealed class QuestionScrollView
             imageContainer, text, image);
     }
 
+    private Button reveal;
+    private RectTransform hintSlot;
+    private RectTransform bottom;
+    private bool reviewing;
+    private Vector2 lastSize;
+
+    public void Configure(RectTransform hint, RectTransform bar, UnityEngine.Events.UnityAction clicked)
+    {
+        bottom = bar;
+        Stretch((RectTransform)scroll.transform, Vector2.zero, Vector2.zero);
+        viewport.gameObject.AddComponent<Image>().color = Color.clear;
+        var rect = CreateRect("RevealAnswersButton", content);
+        rect.sizeDelta = new Vector2(720, 132);
+        var background = rect.gameObject.AddComponent<Image>();
+        background.color = new Color32(16, 84, 125, 255);
+        reveal = rect.gameObject.AddComponent<Button>();
+        reveal.targetGraphic = background;
+        reveal.onClick.AddListener(clicked);
+        var label = CreateRect("Label", rect).gameObject.AddComponent<TextMeshProUGUI>();
+        Stretch(label.rectTransform, Vector2.zero, Vector2.zero);
+        label.font = questionText.font;
+        label.fontSize = 46;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        label.text = "Ver alternativas";
+        hintSlot = CreateRect("HintSlot", content);
+        hint.SetParent(hintSlot, false);
+        hint.anchoredPosition = Vector2.zero;
+        rect.anchorMin = rect.anchorMax = hintSlot.anchorMin = hintSlot.anchorMax = new Vector2(.5f, 1);
+    }
+
+    public void SetControls(bool reading, bool review, bool image)
+    {
+        reviewing = review;
+        reveal.gameObject.SetActive(reading);
+        hintSlot.gameObject.SetActive(review);
+        scroll.StopMovement();
+        scroll.enabled = reading || review;
+        Refresh(image, false);
+    }
+
+    public void CheckSize(bool image)
+    {
+        if (lastSize != viewport.rect.size) Refresh(image, false);
+    }
+
     public void Refresh(bool isImage, bool resetPosition)
     {
         Canvas.ForceUpdateCanvases();
-        float minHeight = Mathf.Max(1f, viewport.rect.height);
+        lastSize = viewport.rect.size;
+        float minHeight = 180f;
         float width = Mathf.Max(1f, viewport.rect.width);
         float height = minHeight;
 
@@ -121,6 +168,17 @@ public sealed class QuestionScrollView
 
         var visibleContainer = isImage ? imageContainer : textContainer;
         visibleContainer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        if (reveal != null)
+        {
+            var position = Vector2.down * (height + 100);
+            ((RectTransform)reveal.transform).anchoredPosition = hintSlot.anchoredPosition = position;
+            height += 200;
+            if (reviewing)
+            {
+                var barTop = bottom.TransformPoint(new Vector3(0, bottom.rect.yMax));
+                height += Mathf.Max(0, viewport.InverseTransformPoint(barTop).y - viewport.rect.yMin);
+            }
+        }
         content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
 
         if (resetPosition)

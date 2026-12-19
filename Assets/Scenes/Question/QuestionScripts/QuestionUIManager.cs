@@ -12,7 +12,6 @@ public class QuestionUIManager : MonoBehaviour
     [SerializeField] private Image questionImage;
 
     [Header("Theme Management")]
-    [SerializeField] private AnswerButtonThemeManager answerButtonThemeManager;
     [SerializeField] private QuestionBackgroundThemeManager questionBackgroundThemeManager;
 
     private Sprite preloadedQuestionImage;
@@ -31,9 +30,21 @@ public class QuestionUIManager : MonoBehaviour
     {
         if (questionText == null) Debug.LogError("QuestionText não atribuído");
         if (questionImage == null) Debug.LogError("QuestionImage não atribuído");
-        if (answerButtonThemeManager == null) Debug.LogWarning("AnswerButtonThemeManager não atribuído");
         if (questionBackgroundThemeManager == null) Debug.LogWarning("QuestionBackgroundThemeManager não atribuído");
     }
+
+    public void ConfigureReading(QuestionHintButtonManager hint, CanvasGroup bar, UnityEngine.Events.UnityAction reveal)
+    {
+        questionScrollView = QuestionScrollView.Create(questionText, questionImage);
+        questionScrollView.Configure((RectTransform)hint.transform, (RectTransform)bar.transform, reveal);
+        hint.CenterInSlot();
+        SetControls(false, false);
+    }
+
+    public void SetControls(bool reading, bool review) =>
+        questionScrollView.SetControls(reading, review, showingImageQuestion);
+
+    private void LateUpdate() => questionScrollView?.CheckSize(showingImageQuestion);
 
     public void ShowQuestion(Question question)
     {
@@ -57,9 +68,7 @@ public class QuestionUIManager : MonoBehaviour
 
     private void ApplyTheme(Question question)
     {
-        if (answerButtonThemeManager != null)
         {
-            answerButtonThemeManager.ApplyTheme(question.questionLevel, question.answerType == AnswerType.Image);
         }
 
         if (questionBackgroundThemeManager != null)

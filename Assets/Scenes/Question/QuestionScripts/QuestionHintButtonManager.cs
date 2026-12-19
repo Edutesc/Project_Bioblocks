@@ -39,6 +39,12 @@ public class QuestionHintButtonManager : MonoBehaviour
         HideInstant();
     }
 
+    public void CenterInSlot()
+    {
+        _visibleAnchoredPosition = Vector2.zero;
+        _hasCachedVisiblePosition = true;
+    }
+
     public void HideInstant()
     {
         StopActiveAnimation();
