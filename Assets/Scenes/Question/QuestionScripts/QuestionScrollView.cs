@@ -17,8 +17,8 @@ public sealed class QuestionScrollView
     private readonly Image questionImage;
 
     private const float TextHorizontalPadding = 70f;
-    private const float TextVerticalPadding = 30f;
-    private const float ImagePadding = 20f;
+    private const float TextVerticalPadding = 56f;
+    private const float ImagePadding = 54f;
 
     private QuestionScrollView(ScrollRect scroll, RectTransform viewport,
         RectTransform content, RectTransform textContainer, RectTransform imageContainer,

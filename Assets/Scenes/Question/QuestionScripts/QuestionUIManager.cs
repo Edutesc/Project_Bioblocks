@@ -11,8 +11,6 @@ public class QuestionUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI questionText;
     [SerializeField] private Image questionImage;
 
-    [Header("Theme Management")]
-    [SerializeField] private QuestionBackgroundThemeManager questionBackgroundThemeManager;
 
     private string preloadedPath;
     private Sprite preloadedQuestionImage;
@@ -31,7 +29,6 @@ public class QuestionUIManager : MonoBehaviour
     {
         if (questionText == null) Debug.LogError("QuestionText não atribuído");
         if (questionImage == null) Debug.LogError("QuestionImage não atribuído");
-        if (questionBackgroundThemeManager == null) Debug.LogWarning("QuestionBackgroundThemeManager não atribuído");
     }
 
     public void ConfigureReading(QuestionHintButtonManager hint, CanvasGroup bar, UnityEngine.Events.UnityAction reveal)
@@ -56,7 +53,6 @@ public class QuestionUIManager : MonoBehaviour
         CancelActiveLoad();
         questionScrollView?.SetLabel("Ver alternativas");
         showingImageQuestion = question.questionType == QuestionType.Image;
-        ApplyTheme(question);
 
         if (showingImageQuestion)
         {
@@ -68,17 +64,6 @@ public class QuestionUIManager : MonoBehaviour
         }
 
         questionScrollView?.Refresh(showingImageQuestion, resetPosition: true);
-    }
-
-    private void ApplyTheme(Question question)
-    {
-        {
-        }
-
-        if (questionBackgroundThemeManager != null)
-        {
-            questionBackgroundThemeManager.ApplyTheme(question.questionLevel, question.questionType == QuestionType.Image);
-        }
     }
 
     private void ShowImageQuestion(Question question)

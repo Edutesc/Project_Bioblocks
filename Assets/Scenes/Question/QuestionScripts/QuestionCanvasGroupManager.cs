@@ -22,10 +22,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     [Header("Level Configuration")]
     [SerializeField] private QuestionLevelConfig levelConfig;
 
-    [Header("Background Images")]
-    [SerializeField] private Image questionTextBackgroundImage;
-    [SerializeField] private Image questionImageBackgroundImage;
-
     private bool bonusModalOpen;
     private readonly System.Collections.Generic.Dictionary<CanvasGroup, bool> modalInteractionStates =
         new System.Collections.Generic.Dictionary<CanvasGroup, bool>();
