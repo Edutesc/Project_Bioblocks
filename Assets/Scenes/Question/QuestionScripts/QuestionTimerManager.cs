@@ -70,6 +70,13 @@ public class QuestionTimerManager : MonoBehaviour
         StartTimer(initialTime);
     }
 
+    public void PrepareDisplay(Question question)
+    {
+        StopTimer();
+        currentTime = GetDurationForQuestionLevel(question.questionLevel, EnvironmentConfig.Load()?.QuestionPreviewMode == true);
+        UpdateTimerDisplay();
+    }
+
     public void StartTimerForQuestion(Question question)
     {
         var envConfig = EnvironmentConfig.Load();

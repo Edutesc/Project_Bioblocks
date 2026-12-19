@@ -7,9 +7,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     [SerializeField] private CanvasGroup questionTextContainer;
     [SerializeField] private CanvasGroup questionImageContainer;
 
-    [Header("Answer UI")]
-    [SerializeField] private CanvasGroup answerTextCanvasGroup;
-    [SerializeField] private CanvasGroup answerImageCanvasGroup;
 
     [Header("Feedback UI")]
     [SerializeField] private CanvasGroup questionsCompletedFeedback;
@@ -34,13 +31,13 @@ public class QuestionCanvasGroupManager : MonoBehaviour
         new System.Collections.Generic.Dictionary<CanvasGroup, bool>();
 
     private bool IsBlockedByBonus(CanvasGroup group) =>
-        group == answerTextCanvasGroup || group == answerImageCanvasGroup || group == questionBottomBar;
+        group == questionBottomBar;
 
     public void SetBonusModalOpen(bool open)
     {
         if (bonusModalOpen == open) return;
         bonusModalOpen = open;
-        foreach (var group in new[] { answerTextCanvasGroup, answerImageCanvasGroup, questionBottomBar })
+        foreach (var group in new[] { questionBottomBar })
         {
             if (group == null) continue;
             if (open)
@@ -76,8 +73,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
         SetCanvasGroupState(loadingCanvasGroup, true);
         SetCanvasGroupState(questionTextContainer, false);
         SetCanvasGroupState(questionImageContainer, false);
-        SetCanvasGroupState(answerTextCanvasGroup, false);
-        SetCanvasGroupState(answerImageCanvasGroup, false);
         SetCanvasGroupState(questionBottomBar, false);
     }
 
@@ -87,9 +82,7 @@ public class QuestionCanvasGroupManager : MonoBehaviour
         SetCanvasGroupState(loadingCanvasGroup, false);
         SetCanvasGroupState(questionTextContainer, !isImageQuestion);
         SetCanvasGroupState(questionImageContainer, isImageQuestion);
-        SetCanvasGroupState(answerTextCanvasGroup, !isImageAnswer);
-        SetCanvasGroupState(answerImageCanvasGroup, isImageAnswer);
-        SetCanvasGroupState(questionBottomBar, true);
+        SetBottomVisible(false);
     }
 
     public Color GetFeedbackColorForCurrentLevel(bool isCorrect)
@@ -123,8 +116,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     {
         if (questionTextContainer != null) questionTextContainer.gameObject.SetActive(false);
         if (questionImageContainer != null) questionImageContainer.gameObject.SetActive(false);
-        if (answerTextCanvasGroup != null) answerTextCanvasGroup.gameObject.SetActive(false);
-        if (answerImageCanvasGroup != null) answerImageCanvasGroup.gameObject.SetActive(false);
 
         if (feedbackPanel != null)
         {
@@ -178,11 +169,7 @@ public class QuestionCanvasGroupManager : MonoBehaviour
         }
     }
 
-    public void DisableAnswers()
-    {
-        SetCanvasGroupInteractable(answerTextCanvasGroup, false);
-        SetCanvasGroupInteractable(answerImageCanvasGroup, false);
-    }
+    public void SetBottomVisible(bool visible) => SetCanvasGroupState(questionBottomBar, visible);
 
     private void InitializeCanvasGroups()
     {
@@ -285,8 +272,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
         return new CanvasGroup[]
         {
             loadingCanvasGroup,
-            answerTextCanvasGroup,
-            answerImageCanvasGroup,
             questionsCompletedFeedback,
             questionBottomBar,
             questionTextContainer,
@@ -296,8 +281,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     }
 
     public CanvasGroup LoadingCanvasGroup => loadingCanvasGroup;
-    public CanvasGroup AnswerTextCanvasGroup => answerTextCanvasGroup;
-    public CanvasGroup AnswerImageCanvasGroup => answerImageCanvasGroup;
     public CanvasGroup QuestionsCompletedFeedback => questionsCompletedFeedback;
     public CanvasGroup BottomBar => questionBottomBar;
     public CanvasGroup QuestionTextContainer => questionTextContainer;
@@ -307,18 +290,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     public bool AreAllCanvasGroupsAssigned()
     {
         bool allAssigned = true;
-
-        if (answerImageCanvasGroup == null)
-        {
-            Debug.LogError("AnswerImageCanvasGroup não está atribuído no Inspector");
-            allAssigned = false;
-        }
-
-        if (answerTextCanvasGroup == null)
-        {
-            Debug.LogError("AnswerTextCanvasGroup não está atribuído no Inspector");
-            allAssigned = false;
-        }
 
         if (questionImageContainer == null)
         {
