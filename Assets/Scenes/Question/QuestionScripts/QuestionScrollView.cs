@@ -137,6 +137,9 @@ public sealed class QuestionScrollView
         Refresh(image, false);
     }
 
+    public void SetLabel(string value) =>
+        reveal.GetComponentInChildren<TextMeshProUGUI>(true).text = value;
+
     public void CheckSize(bool image)
     {
         if (lastSize != viewport.rect.size) Refresh(image, false);

@@ -10,7 +10,7 @@ public class QuestionBonusManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private QuestionScoreManager scoreManager;
-    [SerializeField] private QuestionAnswerManager answerManager;
+
     [SerializeField] private QuestionCanvasGroupManager canvasGroupManager;
     [SerializeField] private QuestionBottomUIManager questionBottomUIManager;
 
@@ -38,17 +38,6 @@ public class QuestionBonusManager : MonoBehaviour
         {
             Debug.LogError("QuestionBonusManager: Falha na validação dos componentes necessários.");
             return;
-        }
-
-        if (answerManager != null)
-        {
-            answerManager.OnAnswerSelected += CheckAnswer;
-        }
-
-        QuestionManager questionManager = FindFirstObjectByType<QuestionManager>();
-        if (questionManager == null)
-        {
-            Debug.LogWarning("QuestionManager não encontrado");
         }
 
         // Inscreve-se no evento do UserTopBarManager se existir
@@ -84,16 +73,6 @@ public class QuestionBonusManager : MonoBehaviour
             if (scoreManager == null)
             {
                 Debug.LogError("QuestionBonusManager: QuestionScoreManager não encontrado.");
-                return false;
-            }
-        }
-
-        if (answerManager == null)
-        {
-            answerManager = FindFirstObjectByType<QuestionAnswerManager>();
-            if (answerManager == null)
-            {
-                Debug.LogError("QuestionBonusManager: QuestionAnswerManager não encontrado.");
                 return false;
             }
         }
@@ -237,11 +216,6 @@ public class QuestionBonusManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (answerManager != null)
-        {
-            answerManager.OnAnswerSelected -= CheckAnswer;
-        }
-
         // Desinscreve-se do evento do UserTopBarManager
         if (_userHeaderManager != null)
         {
@@ -307,45 +281,8 @@ public class QuestionBonusManager : MonoBehaviour
         return baseScore;
     }
 
-    private void CheckAnswer(int selectedAnswerIndex)
+    public void RecordSelection(bool isCorrect)
     {
-        QuestionManager questionManager = FindFirstObjectByType<QuestionManager>();
-        if (questionManager == null)
-        {
-            Debug.LogError("QuestionBonusManager: QuestionManager não encontrado.");
-            return;
-        }
-
-        var currentSessionField = typeof(QuestionManager).GetField("currentSession", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        if (currentSessionField == null)
-        {
-            Debug.LogError("QuestionBonusManager: Campo 'currentSession' não encontrado em QuestionManager.");
-            return;
-        }
-
-        var currentSession = currentSessionField.GetValue(questionManager);
-        if (currentSession == null)
-        {
-            Debug.LogError("QuestionBonusManager: currentSession é null.");
-            return;
-        }
-
-        var getCurrentQuestionMethod = currentSession.GetType().GetMethod("GetCurrentQuestion");
-        if (getCurrentQuestionMethod == null)
-        {
-            Debug.LogError("QuestionBonusManager: Método 'GetCurrentQuestion' não encontrado.");
-            return;
-        }
-
-        var currentQuestion = getCurrentQuestionMethod.Invoke(currentSession, null) as Question;
-        if (currentQuestion == null)
-        {
-            Debug.LogError("QuestionBonusManager: currentQuestion é null.");
-            return;
-        }
-
-        bool isCorrect = selectedAnswerIndex == currentQuestion.correctIndex;
-
         if (isCorrect)
         {
             consecutiveCorrectAnswers++;

@@ -20,7 +20,11 @@ public class QuestionManager : MonoBehaviour
     [Header("Game Logic Managers")]
     [SerializeField] private QuestionTimerManager timerManager;
     [SerializeField] private QuestionLoadManager loadManager;
-    [SerializeField] private QuestionAnswerManager answerManager;
+    private QuestionAnswerManager answerManager;
+    private AnswerSceneController answers;
+    public enum QuestionState { Loading, Reading, OpeningAnswers, Answering, ProcessingResult, Answered, Transitioning }
+    public QuestionState State { get; private set; }
+    private Task<bool> preparation;
     [SerializeField] private QuestionScoreManager scoreManager;
 
     private QuestionSession currentSession;
@@ -52,6 +56,10 @@ public class QuestionManager : MonoBehaviour
 
         if (currentSession != null)
         {
+            answers = await AnswerSceneController.Load();
+            if (!this) return;
+            answerManager = answers.Answers;
+            questionUIManager.ConfigureReading(hintButtonManager, questionCanvasGroupManager.BottomBar, Reveal);
             SetupEventHandlers();
             StartQuestion();
         }
@@ -91,8 +99,6 @@ public class QuestionManager : MonoBehaviour
             Debug.LogError("QuestionManager: timerManager é null");
         if (loadManager == null)
             Debug.LogError("QuestionManager: loadManager é null");
-        if (answerManager == null)
-            Debug.LogError("QuestionManager: answerManager é null");
         if (scoreManager == null)
             Debug.LogError("QuestionManager: scoreManager é null");
         if (feedbackElements == null)
@@ -106,7 +112,7 @@ public class QuestionManager : MonoBehaviour
                questionCanvasGroupManager != null &&
                timerManager             != null &&
                loadManager              != null &&
-               answerManager            != null &&
+               hintButtonManager        != null &&
                scoreManager             != null &&
                feedbackElements         != null &&
                transitionManager        != null;
@@ -217,40 +223,72 @@ public class QuestionManager : MonoBehaviour
     // -------------------------------------------------------
     // Resposta
     // -------------------------------------------------------
-    private async void CheckAnswer(int selectedAnswerIndex)
+    private async void Reveal()
     {
-        timerManager.StopTimer();
-        answerManager.DisableAllButtons();
-
-        var currentQuestion = currentSession.GetCurrentQuestion();
-        bool isCorrect      = selectedAnswerIndex == currentQuestion.correctIndex;
-        answerManager.MarkSelectedButton(selectedAnswerIndex, isCorrect);
-
+        if (State != QuestionState.Reading) return;
+        State = QuestionState.OpeningAnswers;
+        questionUIManager.SetControls(false, false);
+        answers.Modal.Block();
+        var question = currentSession.GetCurrentQuestion();
         try
         {
-            if (isCorrect)
+            if (!await preparation)
             {
-                int baseScore   = 5;
-                bool bonusActive = scoreManager.HasBonusActive();
-
-                feedbackElements.ShowCorrectAnswer(bonusActive);
-
-                await scoreManager.UpdateScore(baseScore, true, currentQuestion);
+                if (!this) return;
+                answers.Modal.Release();
+                State = QuestionState.Reading;
+                questionUIManager.SetControls(true, false);
+                questionUIManager.ShowRetry();
+                preparation = answers.Prepare(question);
+                return;
             }
-            else
-            {
-                feedbackElements.ShowWrongAnswer();
-                await scoreManager.UpdateScore(-2, false, currentQuestion);
-            }
-
-            hintButtonManager?.ShowForQuestion(currentQuestion);
-            questionBottomBarManager.EnableNavigationButtons();
-            SetupNavigationButtons();
+            if (!this) return;
+            timerManager.PrepareDisplay(question);
+            questionCanvasGroupManager.SetBottomVisible(true);
+            await answers.Modal.Slide(true);
+            State = QuestionState.Answering;
+            answerManager.EnableAllButtons();
+            timerManager.StartTimerForQuestion(question);
         }
-        catch (Exception e)
+        catch (OperationCanceledException) when (!this) { }
+    }
+
+    private void CheckAnswer(int index) => Resolve(index);
+    private void HandleTimeUp() => Resolve(null);
+
+    private async void Resolve(int? selection)
+    {
+        if (State != QuestionState.Answering) return;
+        State = QuestionState.ProcessingResult;
+        timerManager.StopTimer();
+        answerManager.DisableAllButtons();
+        var question = currentSession.GetCurrentQuestion();
+        bool correct = selection == question.correctIndex;
+        bool bonus = correct && scoreManager.HasBonusActive();
+        if (selection.HasValue)
+            answerManager.MarkSelectedButton(selection.Value, correct);
+        try
         {
-            Debug.LogError($"Erro ao processar resposta: {e.Message}");
+            await Awaitable.WaitForSecondsAsync(.65f, destroyCancellationToken);
+            await answers.Modal.Slide(false);
         }
+        catch (OperationCanceledException) when (!this) { return; }
+
+        if (selection.HasValue) FindFirstObjectByType<QuestionBonusManager>()?.RecordSelection(correct);
+        try
+        {
+            await scoreManager.UpdateScore(correct ? 5 : selection.HasValue ? -2 : -1, correct, question);
+        }
+        catch (Exception error) { Debug.LogException(error); }
+        if (!this) return;
+        State = QuestionState.Answered;
+        questionUIManager.SetControls(false, true);
+        if (!selection.HasValue) feedbackElements.ShowTimeout();
+        else if (correct) feedbackElements.ShowCorrectAnswer(bonus);
+        else feedbackElements.ShowWrongAnswer();
+        hintButtonManager.ShowForQuestion(question);
+        SetupNavigationButtons();
+        questionBottomBarManager.EnableNavigationButtons();
     }
 
     private void ShowAnswerFeedback(string message, bool isCorrect, bool isCompleted = false)
@@ -301,73 +339,38 @@ public class QuestionManager : MonoBehaviour
 
     private void ApplyPreparedQuestion()
     {
-        if (nextQuestionToShow != null)
-        {
-            answerManager.ResetButtonBackgrounds();
-            answerManager.SetupAnswerButtons(nextQuestionToShow);
-            questionCanvasGroupManager.ShowQuestion(
-                nextQuestionToShow.questionType == QuestionType.Image,
-                nextQuestionToShow.answerType   == AnswerType.Image,
-                nextQuestionToShow.questionLevel);
-            hintButtonManager?.HideInstant();
-            questionUIManager.ShowQuestion(nextQuestionToShow);
-            nextQuestionToShow = null;
-        }
-        else
-        {
-            StartCoroutine(HandleNoMoreQuestions());
-        }
+        if (nextQuestionToShow == null) return;
+        Present(nextQuestionToShow);
+        nextQuestionToShow = null;
     }
 
-    private IEnumerator HandleNoMoreQuestions()
+    private void Present(Question question)
     {
-        var task = CheckAndLoadMoreQuestions();
-        yield return new WaitUntil(() => task.IsCompleted);
-
-        if (currentSession?.GetCurrentQuestion() != null)
-        {
-            var newQuestion = currentSession.GetCurrentQuestion();
-            answerManager.SetupAnswerButtons(newQuestion);
-            questionCanvasGroupManager.ShowQuestion(
-                newQuestion.questionType == QuestionType.Image,
-                newQuestion.answerType   == AnswerType.Image,
-                newQuestion.questionLevel);
-            hintButtonManager?.HideInstant();
-            questionUIManager.ShowQuestion(newQuestion);
-        }
+        questionCanvasGroupManager.ShowQuestion(question.questionType == QuestionType.Image,
+            question.answerType == AnswerType.Image, question.questionLevel);
+        questionUIManager.ShowQuestion(question);
+        preparation = answers.Prepare(question);
     }
 
     private void StartQuestion()
     {
-        try
-        {
-            var currentQuestion = currentSession.GetCurrentQuestion();
-            answerManager.ResetButtonBackgrounds();
-            answerManager.SetupAnswerButtons(currentQuestion);
-            questionCanvasGroupManager.ShowQuestion(
-                currentQuestion.questionType == QuestionType.Image,
-                currentQuestion.answerType   == AnswerType.Image,
-                currentQuestion.questionLevel);
-            hintButtonManager?.HideInstant();
-            questionUIManager.ShowQuestion(currentQuestion);
-            timerManager.StartTimerForQuestion(currentQuestion);
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"Erro ao iniciar questão: {e.Message}\n{e.StackTrace}");
-        }
+        Present(currentSession.GetCurrentQuestion());
+        BeginReading();
     }
 
-    private async void HandleTimeUp()
+    private void BeginReading()
     {
-        var currentQuestion = currentSession.GetCurrentQuestion();
+        State = QuestionState.Reading;
+        questionUIManager.SetControls(true, false);
+    }
 
-        answerManager.DisableAllButtons();
-        feedbackElements.ShowTimeout();
-        await scoreManager.UpdateScore(-1, false, currentQuestion);
-        hintButtonManager?.ShowForQuestion(currentQuestion);
-        questionBottomBarManager.EnableNavigationButtons();
-        SetupNavigationButtons();
+    private async Task Advance()
+    {
+        preparation = null;
+        await transitionManager.TransitionToNextQuestion();
+        if (!this) return;
+        if (preparation == null) await CheckAndLoadMoreQuestions();
+        else BeginReading();
     }
 
     private void SetupNavigationButtons()
@@ -384,6 +387,12 @@ public class QuestionManager : MonoBehaviour
 
     private async Task HandleNextQuestion()
     {
+        if (State != QuestionState.Answered) return;
+        State = QuestionState.Transitioning;
+        hintButtonManager.HideInstant();
+        feedbackElements.HideSimpleFeedback();
+        questionUIManager.SetControls(false, false);
+        questionCanvasGroupManager.SetBottomVisible(false);
         questionBottomBarManager.DisableNavigationButtons();
 
         if (currentSession.IsLastQuestion())
@@ -395,8 +404,7 @@ public class QuestionManager : MonoBehaviour
             {
                 // Preview Mode: sem usuário logado → transiciona normalmente;
                 // o loop é gerenciado em PrepareNextQuestion().
-                await transitionManager.TransitionToNextQuestion();
-                timerManager.StartTimerForQuestion(currentSession.GetCurrentQuestion());
+                await Advance();
                 return;
             }
 
@@ -430,8 +438,7 @@ public class QuestionManager : MonoBehaviour
             }
         }
 
-        await transitionManager.TransitionToNextQuestion();
-        timerManager.StartTimerForQuestion(currentSession.GetCurrentQuestion());
+        await Advance();
     }
 
     private async Task CheckAndLoadMoreQuestions()

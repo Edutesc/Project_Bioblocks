@@ -14,6 +14,7 @@ public class QuestionUIManager : MonoBehaviour
     [Header("Theme Management")]
     [SerializeField] private QuestionBackgroundThemeManager questionBackgroundThemeManager;
 
+    private string preloadedPath;
     private Sprite preloadedQuestionImage;
     private bool isPreloading = false;
 
@@ -46,11 +47,14 @@ public class QuestionUIManager : MonoBehaviour
 
     private void LateUpdate() => questionScrollView?.CheckSize(showingImageQuestion);
 
+    public void ShowRetry() => questionScrollView.SetLabel("Falha nas imagens. Tentar de novo");
+
     public void ShowQuestion(Question question)
     {
         // A estrutura é criada uma vez e reaproveitada em toda a sessão.
         questionScrollView ??= QuestionScrollView.Create(questionText, questionImage);
         CancelActiveLoad();
+        questionScrollView?.SetLabel("Ver alternativas");
         showingImageQuestion = question.questionType == QuestionType.Image;
         ApplyTheme(question);
 
@@ -81,7 +85,7 @@ public class QuestionUIManager : MonoBehaviour
     {
         questionText.text = ChemicalFormatter.Format(question.questionText);
 
-        if (preloadedQuestionImage != null && !string.IsNullOrEmpty(question.questionImagePath))
+        if (preloadedQuestionImage != null && preloadedPath == question.questionImagePath)
         {
             AssignSprite(preloadedQuestionImage);
             preloadedQuestionImage = null;
@@ -163,6 +167,8 @@ public class QuestionUIManager : MonoBehaviour
         }
 
         if (isPreloading) return;
+        ClearPreloadedResources();
+        preloadedPath = questionToPreload.questionImagePath;
         isPreloading = true;
 
         string imagePath = questionToPreload.questionImagePath;

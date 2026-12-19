@@ -33,7 +33,7 @@ public class QuestionAnswerManager : MonoBehaviour
 
     public event System.Action<int> OnAnswerSelected;
 
-    private void Start()
+    private void Awake()
     {
         InitializeButtons();
     }
@@ -45,7 +45,7 @@ public class QuestionAnswerManager : MonoBehaviour
         {
             if (textAnswerButtons[i] != null)
             {
-                buttonTexts[i] = textAnswerButtons[i].GetComponentInChildren<TextMeshProUGUI>();
+                buttonTexts[i] = textAnswerButtons[i].GetComponentInChildren<TextMeshProUGUI>(true);
                 int index = i;
                 textAnswerButtons[i].onClick.AddListener(() => HandleAnswerClick(index));
 
@@ -80,25 +80,29 @@ public class QuestionAnswerManager : MonoBehaviour
         OnAnswerSelected?.Invoke(selectedIndex);
     }
 
-    public void SetupAnswerButtons(Question question)
+    public async Task<bool> PrepareAsync(Question question)
     {
         if (question == null || question.answers == null)
         {
             Debug.LogError("Question ou answers é null em SetupAnswerButtons");
-            return;
+            return false;
         }
 
+        CancelActiveLoad();
+        DisableAllButtons();
+        if (question.answers.Length != 4) return false;
         currentQuestionLevel = question.questionLevel;
         currentIsImageAnswer = question.answerType == AnswerType.Image;
         ApplyTheme(question.questionLevel, question.answerType == AnswerType.Image);
 
         if (question.answerType == AnswerType.Image)
         {
-            SetupImageAnswers(question);
+            return await SetupImageAnswers(question);
         }
         else
         {
             SetupTextAnswers(question);
+        return true;
         }
     }
 
@@ -203,7 +207,7 @@ public class QuestionAnswerManager : MonoBehaviour
         }
     }
 
-    private void SetupImageAnswers(Question question)
+    private async Task<bool> SetupImageAnswers(Question question)
     {
         // Cancela qualquer carga anterior e libera as sprites próprias antes de
         // disparar as novas requisições assíncronas.
@@ -214,6 +218,8 @@ public class QuestionAnswerManager : MonoBehaviour
         _ownedAnswerSprites = new Sprite[imageAnswerButtons.Length];
         _ownedAnswerSpriteTextures = new bool[imageAnswerButtons.Length];
 
+        var loads = new System.Collections.Generic.List<Task>();
+        var token = _activeLoadCts.Token;
         int count = Mathf.Min(imageAnswerButtons.Length, question.answers?.Length ?? 0);
 
         for (int i = 0; i < count; i++)
@@ -242,8 +248,11 @@ public class QuestionAnswerManager : MonoBehaviour
             // LoadAnswerImageAsync distingue os dois casos via AppContext.ImageSync.
             int buttonIndex = i;  // captura para o lambda
             imageAnswerButtons[i].interactable = false;
-            _ = LoadAnswerImageAsync(buttonIndex, imagePath, _activeLoadCts.Token);
+            loads.Add(LoadAnswerImageAsync(buttonIndex, imagePath, token));
         }
+        await Task.WhenAll(loads);
+        return !token.IsCancellationRequested && loads.Count == 4 &&
+               System.Array.TrueForAll(_ownedAnswerSprites, sprite => sprite != null);
     }
 
     private async Task LoadAnswerImageAsync(int buttonIndex, string imagePath, CancellationToken ct)
@@ -308,9 +317,6 @@ public class QuestionAnswerManager : MonoBehaviour
                     _ownedAnswerSpriteTextures[buttonIndex] = ownsTexture;
             }
 
-            if (buttonIndex < imageAnswerButtons.Length && imageAnswerButtons[buttonIndex] != null)
-                imageAnswerButtons[buttonIndex].interactable = true;
-
             Debug.Log($"Imagem carregada para o botão {buttonIndex}: {imagePath}");
         }
         catch (System.Exception e)
@@ -368,7 +374,7 @@ public class QuestionAnswerManager : MonoBehaviour
             if (textAnswerButtons[i] != null && buttonTexts[i] != null)
             {
                 buttonTexts[i].text = ChemicalFormatter.Format(question.answers[i]);
-                textAnswerButtons[i].interactable = true;
+
                 Debug.Log($"Botão {i} configurado com texto: {question.answers[i]}");
             }
         }
