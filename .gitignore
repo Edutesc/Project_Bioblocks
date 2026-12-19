@@ -149,3 +149,11 @@ run_check_storage.sh
 run_reorganize.sh
 run_upload.sh
 upload_images_to_firebase.py
+
+# Unity 6 generated files
+*.slnx
+/ProjectSettings/PackageManager.policy
+
+# Local generated images and build backups
+/generated_images/
+/iOS - cópia/
