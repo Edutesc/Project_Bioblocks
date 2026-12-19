@@ -1,3 +1,4 @@
+using QuestionSystem;
 using BioBlocks.Content;
 using NUnit.Framework;
 using UnityEngine;
@@ -57,5 +58,38 @@ public class StructuredContentTests
         Reject(doc);
         doc.blocks[2] = null;
         Reject(doc);
+    }
+
+    [TestCase(QuestionType.Text, ContentBlockType.Text)]
+    [TestCase(QuestionType.Image, ContentBlockType.Image)]
+    public void AdaptsOriginalAndOfflineCopyWithoutMutatingEither(QuestionType type, ContentBlockType expected)
+    {
+        var question = new Question
+        {
+            globalId = "db_01", questionText = "H₂O", questionImagePath = "db/water",
+            questionType = type, questionLevel = 3, answers = new[] { "A", "B", "C", "D" },
+            correctIndex = 2, questionHint = new QuestionHint { text = "Dica" }
+        };
+        var cached = QuestionDB.FromDomain(question).ToDomain();
+        foreach (var original in new[] { question, cached })
+        {
+            string before = JsonUtility.ToJson(original);
+            Assert.IsTrue(QuestionContentAdapter.TryCreate(original, out var doc, out var error), error);
+            Assert.AreEqual(1, doc.blocks.Count);
+            var block = doc.blocks[0];
+            Assert.AreEqual(expected, block.type);
+            if (type == QuestionType.Text) Assert.AreEqual("H₂O", block.text);
+            else Assert.AreEqual("db/water", block.imagePath);
+            block.text = "Edição isolada";
+            Assert.AreEqual(before, JsonUtility.ToJson(original));
+        }
+    }
+
+    [Test]
+    public void MissingImageDoesNotSilentlySwitchToText()
+    {
+        var q = new Question { questionType = QuestionType.Image, questionText = "Título" };
+        Assert.IsFalse(QuestionContentAdapter.TryCreate(q, out var doc, out _));
+        Assert.IsNull(doc);
     }
 }
