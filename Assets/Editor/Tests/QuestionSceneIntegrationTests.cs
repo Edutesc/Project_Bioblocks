@@ -26,6 +26,12 @@ public class QuestionSceneIntegrationTests
             if (name == "QuestionScene")
             {
                 Assert.IsEmpty(Find<QuestionAnswerManager>());
+                Assert.IsEmpty(Find<QuestionBackgroundThemeManager>());
+                var hint = Find<QuestionHintButtonManager>().Single();
+                var graphic = hint.GetComponent<QuestionHintGraphic>();
+                Assert.IsNotNull(graphic);
+                Assert.AreSame(graphic, hint.GetComponent<Button>().targetGraphic);
+                Assert.IsNull(hint.GetComponent<Image>());
                 Assert.IsTrue(Find<QuestionCanvasGroupManager>().Single().AreAllCanvasGroupsAssigned());
                 var manager = new SerializedObject(Find<QuestionManager>().Single());
                 foreach (var field in new[] { "hintButtonManager", "questionUIManager", "timerManager",

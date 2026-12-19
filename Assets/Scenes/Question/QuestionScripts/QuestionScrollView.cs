@@ -122,9 +122,22 @@ public sealed class QuestionScrollView
         label.raycastTarget = false;
         label.text = "Ver alternativas";
         hintSlot = CreateRect("HintSlot", content);
+        hintSlot.sizeDelta = new Vector2(-2f * TextHorizontalPadding, 148f);
+        hintSlot.anchorMin = new Vector2(0, 1);
+        hintSlot.anchorMax = new Vector2(1, 1);
         hint.SetParent(hintSlot, false);
+        Stretch(hint, Vector2.zero, Vector2.zero);
+        var explanation = CreateRect("ExplanationLabel", hint).gameObject.AddComponent<TextMeshProUGUI>();
+        Stretch(explanation.rectTransform, new Vector2(154, 0), new Vector2(-112, 0));
+        explanation.font = questionText.font;
+        explanation.fontSize = 44;
+        explanation.fontStyle = FontStyles.Bold;
+        explanation.color = QuestionHintGraphic.Ink;
+        explanation.alignment = TextAlignmentOptions.MidlineLeft;
+        explanation.raycastTarget = false;
+        explanation.text = "Entenda a resposta";
         hint.anchoredPosition = Vector2.zero;
-        rect.anchorMin = rect.anchorMax = hintSlot.anchorMin = hintSlot.anchorMax = new Vector2(.5f, 1);
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
     }
 
     public void SetControls(bool reading, bool review, bool image)

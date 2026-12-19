@@ -8,20 +8,14 @@ using UnityEngine.UI;
 public class QuestionHintButtonManager : MonoBehaviour
 {
     [SerializeField] private Button hintButton;
-    [SerializeField] private Image hintButtonImage;
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private RectTransform buttonRectTransform;
-
-    [Header("Sprites por nível")]
-    [SerializeField] private Sprite level1ButtonSprite;
-    [SerializeField] private Sprite level2ButtonSprite;
-    [SerializeField] private Sprite level3ButtonSprite;
 
     [Header("Navigation")]
     [SerializeField] private string hintSceneName = "QuestionHintScene";
 
     [Header("Animation")]
-    [SerializeField] private float dropOffsetY = 80f;
+    [SerializeField] private float dropOffsetY = 24f;
     [SerializeField] private float animationDuration = 0.35f;
 
     private Question _currentQuestion;
@@ -75,8 +69,6 @@ public class QuestionHintButtonManager : MonoBehaviour
 
         _currentQuestion = question;
         CacheVisiblePosition();
-        ResolveButtonImageReference();
-        ApplySpriteForQuestionLevel(question.questionLevel);
 
         gameObject.SetActive(true);
         StopActiveAnimation();
@@ -193,7 +185,6 @@ public class QuestionHintButtonManager : MonoBehaviour
         if (hintButton == null)
             hintButton = GetComponent<Button>();
 
-        ResolveButtonImageReference();
 
         if (canvasGroup == null)
             canvasGroup = GetComponent<CanvasGroup>();
@@ -203,45 +194,6 @@ public class QuestionHintButtonManager : MonoBehaviour
 
         if (buttonRectTransform == null)
             buttonRectTransform = transform as RectTransform;
-    }
-
-    private void ResolveButtonImageReference()
-    {
-        if (hintButtonImage != null)
-            return;
-
-        if (hintButton != null && hintButton.targetGraphic is Image targetImage)
-        {
-            hintButtonImage = targetImage;
-            return;
-        }
-
-        if (hintButton != null)
-            hintButtonImage = hintButton.GetComponent<Image>();
-
-        if (hintButtonImage == null)
-            hintButtonImage = GetComponent<Image>();
-    }
-
-    private void ApplySpriteForQuestionLevel(int questionLevel)
-    {
-        if (hintButtonImage == null)
-            return;
-
-        Sprite sprite = GetSpriteForQuestionLevel(questionLevel);
-        if (sprite != null)
-            hintButtonImage.sprite = sprite;
-    }
-
-    private Sprite GetSpriteForQuestionLevel(int questionLevel)
-    {
-        return questionLevel switch
-        {
-            1 => level1ButtonSprite,
-            2 => level2ButtonSprite,
-            3 => level3ButtonSprite,
-            _ => level1ButtonSprite
-        };
     }
 
     private void CacheVisiblePosition()
