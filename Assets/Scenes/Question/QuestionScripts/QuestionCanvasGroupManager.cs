@@ -76,7 +76,7 @@ public class QuestionCanvasGroupManager : MonoBehaviour
         SetCanvasGroupState(questionBottomBar, false);
     }
 
-    public void ShowQuestion(bool isImageQuestion, bool isImageAnswer, int questionLevel)
+    public void ShowQuestion(bool isImageQuestion, int questionLevel)
     {
         currentQuestionLevel = questionLevel;
         SetCanvasGroupState(loadingCanvasGroup, false);

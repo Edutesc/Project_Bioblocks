@@ -84,7 +84,7 @@ public class QuestionAnswerManager : MonoBehaviour
     {
         if (question == null || question.answers == null)
         {
-            Debug.LogError("Question ou answers é null em SetupAnswerButtons");
+            Debug.LogError("Question ou answers é null em PrepareAsync");
             return false;
         }
 
@@ -96,14 +96,11 @@ public class QuestionAnswerManager : MonoBehaviour
         ApplyTheme(question.questionLevel, question.answerType == AnswerType.Image);
 
         if (question.answerType == AnswerType.Image)
-        {
             return await SetupImageAnswers(question);
-        }
-        else
-        {
-            SetupTextAnswers(question);
+
+        DisposeOwnedSprites();
+        SetupTextAnswers(question);
         return true;
-        }
     }
 
     public void MarkSelectedButton(int buttonIndex, bool isCorrect)

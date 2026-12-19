@@ -53,6 +53,7 @@ public class QuestionManager : MonoBehaviour
     private async void InitializeAndStartSession()
     {
         await InitializeSession();
+        if (!this) return;
 
         if (currentSession != null)
         {
@@ -274,7 +275,8 @@ public class QuestionManager : MonoBehaviour
         }
         catch (OperationCanceledException) when (!this) { return; }
 
-        if (selection.HasValue) FindFirstObjectByType<QuestionBonusManager>()?.RecordSelection(correct);
+        if (selection.HasValue)
+            FindFirstObjectByType<QuestionBonusManager>()?.RecordSelection(correct);
         try
         {
             await scoreManager.UpdateScore(correct ? 5 : selection.HasValue ? -2 : -1, correct, question);
@@ -347,7 +349,7 @@ public class QuestionManager : MonoBehaviour
     private void Present(Question question)
     {
         questionCanvasGroupManager.ShowQuestion(question.questionType == QuestionType.Image,
-            question.answerType == AnswerType.Image, question.questionLevel);
+            question.questionLevel);
         questionUIManager.ShowQuestion(question);
         preparation = answers.Prepare(question);
     }

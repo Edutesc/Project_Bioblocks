@@ -164,9 +164,10 @@ public sealed class QuestionScrollView
         }
         else
         {
-            float textWidth = Mathf.Max(1f, width - 2f * TextHorizontalPadding);
+            var margin = questionText.margin;
+            float textWidth = Mathf.Max(1f, width - 2f * TextHorizontalPadding - margin.x - margin.z);
             var preferred = questionText.GetPreferredValues(questionText.text, textWidth, float.MaxValue);
-            height = Mathf.Max(minHeight, preferred.y + 2f * TextVerticalPadding);
+            height = Mathf.Max(minHeight, preferred.y + margin.y + margin.w + 2f * TextVerticalPadding);
         }
 
         var visibleContainer = isImage ? imageContainer : textContainer;
