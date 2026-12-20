@@ -22,7 +22,8 @@ public class QuestionModalTests
     private static void CheckPanelCorners(RectTransform panel)
     {
         Canvas.ForceUpdateCanvases();
-        var surface = panel.GetComponent<Image>();
+        var background = panel.Find("Background").GetComponent<Image>();
+        var surface = background.sprite ? background : panel.GetComponent<Image>();
         if (surface.sprite)
         {
             if (surface.hasBorder) Assert.AreEqual(Image.Type.Sliced, surface.type);
@@ -68,7 +69,11 @@ public class QuestionModalTests
         var viewport = canvas.transform.Find("AnswerViewport").GetComponent<RectTransform>();
         var panel = viewport.Find("AnswerModalPanel").GetComponent<RectTransform>();
         Assert.IsNotNull(viewport.GetComponent<RectMask2D>());
-        Assert.AreEqual(1, panel.GetComponent<Image>().color.a);
+        var background = panel.Find("Background").GetComponent<Image>();
+        Assert.AreEqual(0, background.transform.GetSiblingIndex());
+        Assert.IsFalse(background.raycastTarget);
+        Assert.AreEqual(background.sprite != null, background.enabled);
+        if (!background.sprite) Assert.AreEqual(1, panel.GetComponent<AnswerPanelImage>().color.a);
         foreach (var button in buttons) Assert.IsTrue(button.transform.IsChildOf(panel));
         Assert.AreEqual(2, panel.GetComponentsInChildren<CanvasGroup>(true).Length);
         Assert.AreEqual(1, panel.anchorMin.y);

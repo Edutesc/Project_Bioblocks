@@ -6,8 +6,8 @@ using UnityEngine.UI;
 public sealed class AnswerModalManager : MonoBehaviour
 {
     [Header("Fundo do painel")]
-    [Tooltip("Sprite opcional com bordas configuradas no Sprite Editor para preservar os cantos.")]
-    [SerializeField] private Sprite backgroundSprite;
+    [Tooltip("Defina o sprite no campo Source Image do objeto Background.")]
+    [SerializeField] private Image backgroundImage;
     [Tooltip("Raio inferior em unidades do Canvas, usado quando não há sprite.")]
     [SerializeField, Min(0)] private float bottomRadius = 120f;
 
@@ -32,12 +32,12 @@ public sealed class AnswerModalManager : MonoBehaviour
         Stretch(viewport, transform);
         panel = new GameObject("AnswerModalPanel", typeof(RectTransform)).GetComponent<RectTransform>();
         Stretch(panel, viewport);
-        if (backgroundSprite)
+        Stretch(backgroundImage.rectTransform, panel);
+        backgroundImage.raycastTarget = false;
+        backgroundImage.enabled = backgroundImage.sprite != null;
+        if (backgroundImage.enabled)
         {
-            var artwork = panel.gameObject.AddComponent<Image>();
-            artwork.sprite = backgroundSprite;
-            artwork.type = artwork.hasBorder ? Image.Type.Sliced : Image.Type.Simple;
-            artwork.raycastTarget = false;
+            backgroundImage.type = backgroundImage.hasBorder ? Image.Type.Sliced : Image.Type.Simple;
         }
         else
         {
@@ -46,7 +46,6 @@ public sealed class AnswerModalManager : MonoBehaviour
             surface.color = new Color32(235, 230, 248, 255);
             surface.raycastTarget = false;
         }
-
 
         text.transform.SetParent(panel, false);
         images.transform.SetParent(panel, false);
