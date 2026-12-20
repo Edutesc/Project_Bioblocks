@@ -3,9 +3,9 @@ using UnityEngine.UI;
 
 public sealed class AnswerPanelImage : Image
 {
-    private const float Radius = 20f;
+    public float Radius { get; set; }
     private const float EdgeHeight = 6f;
-    private const int Segments = 10;
+    private const int Segments = 24;
 
     protected override void OnPopulateMesh(VertexHelper mesh)
     {
@@ -16,7 +16,7 @@ public sealed class AnswerPanelImage : Image
         DrawPanel(mesh, bounds, color);
     }
 
-    private static void DrawPanel(VertexHelper mesh, Rect bounds, Color32 tint)
+    private void DrawPanel(VertexHelper mesh, Rect bounds, Color32 tint)
     {
         if (bounds.width <= 0 || bounds.height <= 0) return;
         float radius = Mathf.Min(Radius, Mathf.Min(bounds.width / 2, bounds.height));

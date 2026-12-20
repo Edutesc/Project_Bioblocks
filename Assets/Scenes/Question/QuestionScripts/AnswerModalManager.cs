@@ -5,6 +5,12 @@ using UnityEngine.UI;
 
 public sealed class AnswerModalManager : MonoBehaviour
 {
+    [Header("Fundo do painel")]
+    [Tooltip("Sprite opcional com bordas configuradas no Sprite Editor para preservar os cantos.")]
+    [SerializeField] private Sprite backgroundSprite;
+    [Tooltip("Raio inferior em unidades do Canvas, usado quando não há sprite.")]
+    [SerializeField, Min(0)] private float bottomRadius = 120f;
+
     private RectTransform viewport;
     private RectTransform panel;
     private RectTransform readingArea;
@@ -26,9 +32,20 @@ public sealed class AnswerModalManager : MonoBehaviour
         Stretch(viewport, transform);
         panel = new GameObject("AnswerModalPanel", typeof(RectTransform)).GetComponent<RectTransform>();
         Stretch(panel, viewport);
-        var surface = panel.gameObject.AddComponent<AnswerPanelImage>();
-        surface.color = new Color32(235, 230, 248, 255);
-        surface.raycastTarget = false;
+        if (backgroundSprite)
+        {
+            var artwork = panel.gameObject.AddComponent<Image>();
+            artwork.sprite = backgroundSprite;
+            artwork.type = artwork.hasBorder ? Image.Type.Sliced : Image.Type.Simple;
+            artwork.raycastTarget = false;
+        }
+        else
+        {
+            var surface = panel.gameObject.AddComponent<AnswerPanelImage>();
+            surface.Radius = bottomRadius;
+            surface.color = new Color32(235, 230, 248, 255);
+            surface.raycastTarget = false;
+        }
 
 
         text.transform.SetParent(panel, false);

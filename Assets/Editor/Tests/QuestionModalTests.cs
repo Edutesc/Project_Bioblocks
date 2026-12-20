@@ -22,13 +22,20 @@ public class QuestionModalTests
     private static void CheckPanelCorners(RectTransform panel)
     {
         Canvas.ForceUpdateCanvases();
-        var vertices = panel.GetComponent<AnswerPanelImage>().canvasRenderer.GetMesh().vertices;
+        var surface = panel.GetComponent<Image>();
+        if (surface.sprite)
+        {
+            if (surface.hasBorder) Assert.AreEqual(Image.Type.Sliced, surface.type);
+            return;
+        }
+        var radius = panel.GetComponent<AnswerPanelImage>().Radius;
+        var vertices = surface.canvasRenderer.GetMesh().vertices;
         var r = panel.rect;
         foreach (float x in new[] { r.xMin, r.xMax })
         {
             Assert.IsTrue(vertices.Any(v => Mathf.Abs(v.x - x) < .01f && Mathf.Abs(v.y - r.yMax) < .01f));
             float inset = vertices.Where(v => Mathf.Abs(v.y - r.yMin) < .01f).Min(v => Mathf.Abs(v.x - x));
-            Assert.AreEqual(20, inset, .01f);
+            Assert.AreEqual(radius, inset, .01f);
         }
     }
 

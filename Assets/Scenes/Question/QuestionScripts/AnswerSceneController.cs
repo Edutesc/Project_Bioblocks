@@ -23,7 +23,7 @@ public sealed class AnswerSceneController : MonoBehaviour
             .GetComponent<QuestionAnswerManager>();
         controller.text = canvas.transform.Find("AnswerTextCanvasGroup").GetComponent<CanvasGroup>();
         controller.images = canvas.transform.Find("AnswerImageCanvasGroup").GetComponent<CanvasGroup>();
-        controller.Modal = canvas.AddComponent<AnswerModalManager>();
+        controller.Modal = canvas.GetComponent<AnswerModalManager>();
         controller.Modal.Initialize(controller.text, controller.images);
         return controller;
     }
