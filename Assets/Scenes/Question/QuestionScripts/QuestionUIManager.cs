@@ -18,6 +18,7 @@ public class QuestionUIManager : MonoBehaviour
 
     private CancellationTokenSource _activeLoadCts;
     private QuestionScrollView questionScrollView;
+    public RectTransform ReadingArea => questionScrollView.Viewport;
     private bool showingImageQuestion;
 
     private void Start()

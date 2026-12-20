@@ -5,7 +5,10 @@ using UnityEngine.UI;
 
 public sealed class AnswerModalManager : MonoBehaviour
 {
+    private RectTransform viewport;
     private RectTransform panel;
+    private RectTransform readingArea;
+    private RectTransform bottomBar;
     private Image blocker;
     private Canvas canvas;
     private GraphicRaycaster[] suspended;
@@ -16,32 +19,65 @@ public sealed class AnswerModalManager : MonoBehaviour
         canvas.enabled = false;
         var background = new GameObject("ModalBlocker", typeof(RectTransform), typeof(Image));
         blocker = background.GetComponent<Image>();
-        Stretch(blocker.rectTransform);
+        Stretch(blocker.rectTransform, transform);
         blocker.rectTransform.SetAsFirstSibling();
+        viewport = new GameObject("AnswerViewport", typeof(RectTransform), typeof(RectMask2D))
+            .GetComponent<RectTransform>();
+        Stretch(viewport, transform);
         panel = new GameObject("AnswerModalPanel", typeof(RectTransform)).GetComponent<RectTransform>();
-        Stretch(panel);
+        Stretch(panel, viewport);
+        var surface = panel.gameObject.AddComponent<Image>();
+        surface.color = new Color32(235, 230, 248, 255);
+        surface.raycastTarget = false;
+
+        var edge = new GameObject("BottomEdge", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        Stretch(edge.rectTransform, panel);
+        edge.rectTransform.anchorMax = Vector2.right;
+        edge.rectTransform.offsetMax = new Vector2(0, 6);
+        edge.color = new Color32(175, 154, 220, 255);
+        edge.raycastTarget = false;
+
         text.transform.SetParent(panel, false);
         images.transform.SetParent(panel, false);
         ((RectTransform)text.transform).anchoredPosition = new Vector2(0, 65);
         ((RectTransform)images.transform).anchoredPosition = new Vector2(-222, 172);
     }
 
-    private void Stretch(RectTransform rect)
+    private void Stretch(RectTransform rect, Transform parent)
     {
         rect.gameObject.layer = gameObject.layer;
-        rect.SetParent(transform, false);
+        rect.SetParent(parent, false);
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 
-    public void Block()
+    // Os dois Canvas usam Screen Space Overlay. Projeta a área de leitura no Canvas do modal.
+    private void FitViewport()
     {
+        if (!readingArea || !bottomBar) return;
+        var root = (RectTransform)transform;
+        float top = root.InverseTransformPoint(readingArea.TransformPoint(0, readingArea.rect.yMax, 0)).y;
+        float bottom = root.InverseTransformPoint(bottomBar.TransformPoint(0, bottomBar.rect.yMax, 0)).y;
+        viewport.offsetMin = new Vector2(0, bottom - root.rect.yMin);
+        viewport.offsetMax = new Vector2(0, top - root.rect.yMax);
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        if (viewport && canvas.enabled) FitViewport();
+    }
+
+    public void Block(RectTransform area = null, RectTransform bar = null)
+    {
+        readingArea = area;
+        bottomBar = bar;
         EventSystem.current?.SetSelectedGameObject(null);
         suspended = System.Array.FindAll(FindObjectsByType<GraphicRaycaster>(FindObjectsSortMode.None),
             r => r.isActiveAndEnabled && r.gameObject.scene != gameObject.scene);
         foreach (var raycaster in suspended) raycaster.enabled = false;
         canvas.enabled = true;
+        FitViewport();
         Pose(0);
     }
 
@@ -58,15 +94,21 @@ public sealed class AnswerModalManager : MonoBehaviour
 
     private void Pose(float progress)
     {
-        blocker.color = new Color(0, 0, 0, .55f * progress);
-        panel.anchoredPosition = Vector2.up * ((RectTransform)transform).rect.height * (1 - progress);
+        blocker.color = new Color(0, 0, 0, .16f * progress);
+        // Desloca o painel inteiro por uma altura da área recortada, inclusive ao redimensionar.
+        var shift = Vector2.up * (1 - progress);
+        panel.anchorMin = shift;
+        panel.anchorMax = Vector2.one + shift;
+        panel.offsetMin = panel.offsetMax = Vector2.zero;
     }
 
     public async Task Slide(bool opening)
     {
-        for (float t = 0; t < 1; t += Time.unscaledDeltaTime / .32f)
+        float duration = opening ? .46f : .34f;
+        for (float t = 0; t < 1; t += Time.unscaledDeltaTime / duration)
         {
-            Pose(Mathf.SmoothStep(0, 1, opening ? t : 1 - t));
+            float progress = opening ? t : 1 - t;
+            Pose(1 - Mathf.Pow(1 - progress, 3));
             await Awaitable.NextFrameAsync(destroyCancellationToken);
         }
         Pose(opening ? 1 : 0);

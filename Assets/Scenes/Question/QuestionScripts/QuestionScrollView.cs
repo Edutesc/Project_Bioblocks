@@ -10,6 +10,7 @@ public sealed class QuestionScrollView
 {
     private readonly ScrollRect scroll;
     private readonly RectTransform viewport;
+    public RectTransform Viewport => viewport;
     private readonly RectTransform content;
     private readonly RectTransform textContainer;
     private readonly RectTransform imageContainer;

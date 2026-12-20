@@ -229,7 +229,7 @@ public class QuestionManager : MonoBehaviour
         if (State != QuestionState.Reading) return;
         State = QuestionState.OpeningAnswers;
         questionUIManager.SetControls(false, false);
-        answers.Modal.Block();
+        answers.Modal.Block(questionUIManager.ReadingArea, (RectTransform)questionCanvasGroupManager.BottomBar.transform);
         var question = currentSession.GetCurrentQuestion();
         try
         {
