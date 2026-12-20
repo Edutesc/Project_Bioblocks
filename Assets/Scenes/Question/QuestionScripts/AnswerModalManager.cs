@@ -26,16 +26,10 @@ public sealed class AnswerModalManager : MonoBehaviour
         Stretch(viewport, transform);
         panel = new GameObject("AnswerModalPanel", typeof(RectTransform)).GetComponent<RectTransform>();
         Stretch(panel, viewport);
-        var surface = panel.gameObject.AddComponent<Image>();
+        var surface = panel.gameObject.AddComponent<AnswerPanelImage>();
         surface.color = new Color32(235, 230, 248, 255);
         surface.raycastTarget = false;
 
-        var edge = new GameObject("BottomEdge", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-        Stretch(edge.rectTransform, panel);
-        edge.rectTransform.anchorMax = Vector2.right;
-        edge.rectTransform.offsetMax = new Vector2(0, 6);
-        edge.color = new Color32(175, 154, 220, 255);
-        edge.raycastTarget = false;
 
         text.transform.SetParent(panel, false);
         images.transform.SetParent(panel, false);

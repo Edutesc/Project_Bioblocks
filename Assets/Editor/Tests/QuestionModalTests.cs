@@ -19,6 +19,19 @@ public class QuestionModalTests
         return selection;
     }
 
+    private static void CheckPanelCorners(RectTransform panel)
+    {
+        Canvas.ForceUpdateCanvases();
+        var vertices = panel.GetComponent<AnswerPanelImage>().canvasRenderer.GetMesh().vertices;
+        var r = panel.rect;
+        foreach (float x in new[] { r.xMin, r.xMax })
+        {
+            Assert.IsTrue(vertices.Any(v => Mathf.Abs(v.x - x) < .01f && Mathf.Abs(v.y - r.yMax) < .01f));
+            float inset = vertices.Where(v => Mathf.Abs(v.y - r.yMin) < .01f).Min(v => Mathf.Abs(v.x - x));
+            Assert.AreEqual(20, inset, .01f);
+        }
+    }
+
     [UnityTest]
     public IEnumerator AnswersStayLockedUntilOpeningEnds()
     {
@@ -61,6 +74,7 @@ public class QuestionModalTests
         Assert.AreEqual(-406, viewport.offsetMax.y, .1f);
         Assert.AreEqual(235, viewport.offsetMin.y, .1f);
         Assert.AreEqual(viewport.rect.height, panel.rect.height, .1f);
+        CheckPanelCorners(panel);
         controller.Answers.EnableAllButtons();
         Assert.IsTrue(buttons.All(button => button.IsInteractable()));
         int selection = Click(controller.Answers, buttons[0]);
