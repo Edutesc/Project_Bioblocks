@@ -40,7 +40,7 @@ Em `Assets/Script/Features/Questions`, Models reúne AnsweredQuestionList.cs, Qu
 
 ### Etapa 4 — décimo lote concluído
 
-Em `Assets/Script/Infrastructure/ImageCache`, ImageCacheManifest, IImageCacheService e ImageCacheServiceStub ficam junto à pasta Repositories, que reúne IImageLocalRepository e ImageLocalRepository. ImageCacheService e ImageSyncService continuam em LiteDB/Services/Images. A migração preserva o formato do manifesto e os caminhos do cache em disco. Em Play Mode, verificar a exibição de imagens com cache vazio e a reutilização dos arquivos após reiniciar sem conexão.
+Em `Assets/Script/Infrastructure/ImageCache`, ImageCacheManifest, IImageCacheService e ImageCacheServiceStub ficam junto à pasta Repositories, que reúne IImageLocalRepository e ImageLocalRepository. Naquele lote, ImageCacheService e ImageSyncService permaneceram em LiteDB/Services/Images. A migração preserva o formato do manifesto e os caminhos do cache em disco. Em Play Mode, verificar a exibição de imagens com cache vazio e a reutilização dos arquivos após reiniciar sem conexão.
 
 ### Etapa 4 — décimo primeiro lote concluído
 
@@ -52,7 +52,7 @@ Em `Assets/Script/Infrastructure/Firebase`, AppCheck contém FileBackedDebugAppC
 
 ### Etapa 4 — décimo terceiro lote concluído
 
-Em `Assets/Script/Features/Authentication`, Interfaces reúne IAuthGate e IAuthRepository. Services contém LocalSessionState. FirebaseAuthGate e AuthenticationRepository permanecem em `Assets/Script/Firebase/Authentication`. A chave de sessão continua sendo `LocalSessionActive`. Em Play Mode, validar a reabertura offline com sessão ativa e confirmar que, após sair da conta, reiniciar offline não restaura a sessão.
+Em `Assets/Script/Features/Authentication`, Interfaces reúne IAuthGate e IAuthRepository. Services contém LocalSessionState. Naquele lote, FirebaseAuthGate e AuthenticationRepository permaneceram em `Assets/Script/Firebase/Authentication`. A chave de sessão continua sendo `LocalSessionActive`. Em Play Mode, validar a reabertura offline com sessão ativa e confirmar que, após sair da conta, reiniciar offline não restaura a sessão.
 
 ### Etapa 4 — décimo quarto lote concluído
 
@@ -90,26 +90,30 @@ A pasta `Assets/Script/Features/Questions/Databases` reúne os dez bancos de per
 
 Em `Assets/Script/Features/Questions`, Models recebe QuestionSet, Services recebe QuestionBankStatistics e QuestionStorageKeys, e Mocks recebe FakeAnsweredQuestionsManager. Os arquivos preservam seus tipos, namespaces e GUIDs. Em Play Mode, conferir a seleção de bancos, estatísticas por dificuldade, chaves de imagens e histórico de respostas no modo de prévia.
 
+### Etapa 4 — vigésimo terceiro lote concluído
+
+FirestoreQuestionSource passou para Features/Questions/Adapters. FirebaseAuthGate passou para Infrastructure/Firebase/Authentication, BonusFirestore para Infrastructure/Firebase/BonusRepository e ImageCacheService para Infrastructure/ImageCache. Os quatro scripts mantêm seus GUIDs e nomes de tipos. Em Play Mode, conferir a autenticação, o carregamento de perguntas em Dev, a recuperação de imagens em cache e a concessão de bônus.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 18 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 17 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
 | Assets/Script/Features/Authentication | 3 | Contratos de autenticação e estado da sessão local |
-| Assets/Script/Firebase | 7 | Autenticação, contratos, repositórios remotos e listeners |
-| Assets/Script/Infrastructure/Firebase | 19 | App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
-| Assets/Script/Infrastructure/ImageCache | 5 | Manifesto, contrato, implementação de teste e repositório local de imagens |
+| Assets/Script/Firebase | 5 | Autenticação, contratos, repositórios remotos e listeners |
+| Assets/Script/Infrastructure/Firebase | 21 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
+| Assets/Script/Infrastructure/ImageCache | 6 | Serviço de cache, manifesto, contrato, implementação de teste e repositório local de imagens |
 | Assets/Script/Infrastructure/LiteDB/Models | 4 | Registros locais de imagens, perguntas, ranking e usuários |
 | Assets/Script/Infrastructure/LiteDB/Repositories | 6 | Contratos e repositórios locais de perguntas, ranking e usuários |
 | Assets/Script/Infrastructure/Synchronization/Interfaces | 4 | Contratos de sincronização de imagens, perguntas, ranking e usuários |
-| Assets/Script/LiteDB | 8 | Gerenciador, cache e sincronização |
+| Assets/Script/LiteDB | 7 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 31 | Bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 32 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
@@ -135,18 +139,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 29 | 8 | 7 | 31 | 1 | 2 | 0 | 28 | 0 | 3 | 0 |
-| Firebase | 10 | 6 | 0 | 16 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
-| LiteDB | 8 | 1 | 2 | 22 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
-| Infrastructure | 19 | 0 | 3 | 19 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
+| Core | 27 | 7 | 6 | 32 | 1 | 2 | 0 | 28 | 0 | 3 | 0 |
+| Firebase | 10 | 5 | 0 | 17 | 0 | 0 | 0 | 6 | 0 | 1 | 0 |
+| LiteDB | 8 | 1 | 1 | 21 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
+| Infrastructure | 19 | 0 | 4 | 20 | 0 | 0 | 0 | 6 | 0 | 0 | 0 |
 | QuestionSystem | 3 | 1 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
-| Scenes | 94 | 8 | 0 | 17 | 3 | 47 | 5 | 78 | 16 | 6 | 0 |
+| Scenes | 94 | 7 | 0 | 18 | 3 | 47 | 5 | 78 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 37 | 1 | 0 | 0 |
+| Features | 19 | 0 | 0 | 1 | 0 | 0 | 0 | 38 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Editor | 53 | 1 | 9 | 23 | 0 | 23 | 7 | 53 | 1 | 3 | 43 |
+| Editor | 52 | 1 | 8 | 24 | 0 | 23 | 7 | 54 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
