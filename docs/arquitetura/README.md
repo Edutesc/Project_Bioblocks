@@ -94,6 +94,10 @@ Em `Assets/Script/Features/Questions`, Models recebe QuestionSet, Services receb
 
 FirestoreQuestionSource passou para Features/Questions/Adapters. FirebaseAuthGate passou para Infrastructure/Firebase/Authentication, BonusFirestore para Infrastructure/Firebase/BonusRepository e ImageCacheService para Infrastructure/ImageCache. Os quatro scripts mantêm seus GUIDs e nomes de tipos. Em Play Mode, conferir a autenticação, o carregamento de perguntas em Dev, a recuperação de imagens em cache e a concessão de bônus.
 
+### Etapa 4 — vigésimo quarto lote concluído
+
+CircularProgressIndicator passou para Features/Questions/UI e ProgressBarManager para Features/Player/UI. A pasta ReAuthentication passou para Features/Authentication/UI com ReAuthenticationUI. UserFeedbackProgressIndicator passou para Features/UserFeedback/UI. Os quatro scripts e a pasta de reautenticação mantêm os GUIDs originais. Em Play Mode, conferir as porcentagens de perguntas respondidas, a barra de nível, a reautenticação e a barra de progresso da avaliação.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -103,7 +107,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Core | 17 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
-| Assets/Script/Features/Authentication | 3 | Contratos de autenticação e estado da sessão local |
+| Assets/Script/Features/Authentication | 4 | Contratos, sessão local e interface de reautenticação |
 | Assets/Script/Firebase | 5 | Autenticação, contratos, repositórios remotos e listeners |
 | Assets/Script/Infrastructure/Firebase | 21 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
 | Assets/Script/Infrastructure/ImageCache | 6 | Serviço de cache, manifesto, contrato, implementação de teste e repositório local de imagens |
@@ -113,13 +117,13 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 7 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 32 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
-| Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
+| Assets/Script/Features/Questions | 33 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/UserFeedback | 8 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
-| Assets/Script/Features/Player | 3 | Contrato e configuração de níveis, painel de exclusão de conta |
+| Assets/Script/Features/Player | 4 | Contrato e configuração de níveis, progresso e painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 4 | Catálogo, definição, contrato de seleção e célula de avatar |
-| Assets/Scenes | 41 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Scenes | 37 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -144,9 +148,9 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | LiteDB | 8 | 1 | 1 | 21 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
 | Infrastructure | 19 | 0 | 4 | 20 | 0 | 0 | 0 | 6 | 0 | 0 | 0 |
 | QuestionSystem | 3 | 1 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
-| Scenes | 94 | 7 | 0 | 18 | 3 | 47 | 5 | 78 | 16 | 6 | 0 |
+| Scenes | 93 | 7 | 0 | 18 | 3 | 41 | 5 | 78 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 19 | 0 | 0 | 1 | 0 | 0 | 0 | 38 | 1 | 0 | 0 |
+| Features | 20 | 0 | 0 | 1 | 0 | 3 | 0 | 41 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 |
