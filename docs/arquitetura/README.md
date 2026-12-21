@@ -66,6 +66,10 @@ RankingRepository e UserRepository passaram para `Assets/Script/Infrastructure/F
 
 A pasta QuestionRepository passou para `Assets/Script/Infrastructure/Firebase` com os repositórios de perguntas e estatísticas e suas interfaces. A cena Initialization mantém a referência a FirestoreQuestionRepository. Em Play Mode, verificar o carregamento de perguntas e estatísticas em Dev e a reabertura com cache local sem conexão. O modo de prévia usa uma fonte diferente.
 
+### Etapa 4 — décimo sétimo lote concluído
+
+A pasta `Assets/Script/Infrastructure/LiteDB/Repositories` reúne Questions, Ranking e Users com as interfaces e implementações locais. ILiteDBManager e LiteDBManager permanecem em `Assets/Script/LiteDB`. A cena Initialization mantém as referências a QuestionLocalRepository e UserDataLocalRepository. Em Play Mode, verificar a leitura de perguntas, ranking e perfil com cache existente sem conexão e a atualização após reconectar.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -80,7 +84,8 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Infrastructure/Firebase | 19 | App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
 | Assets/Script/Infrastructure/ImageCache | 5 | Manifesto, contrato, implementação de teste e repositório local de imagens |
 | Assets/Script/Infrastructure/LiteDB/Models | 4 | Registros locais de imagens, perguntas, ranking e usuários |
-| Assets/Script/LiteDB | 18 | Gerenciador, repositórios, cache e sincronização |
+| Assets/Script/Infrastructure/LiteDB/Repositories | 6 | Contratos e repositórios locais de perguntas, ranking e usuários |
+| Assets/Script/LiteDB | 12 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
 | Assets/Script/Features/Questions | 9 | Modelos, temas e apresentação de perguntas e respostas |
@@ -109,18 +114,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 39 | 8 | 20 | 18 | 13 | 4 | 0 | 9 | 0 | 3 | 0 |
-| Firebase | 10 | 6 | 1 | 15 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
-| LiteDB | 18 | 1 | 17 | 16 | 3 | 0 | 0 | 3 | 0 | 1 | 0 |
-| Infrastructure | 10 | 0 | 0 | 13 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
+| Core | 39 | 8 | 12 | 26 | 13 | 4 | 0 | 9 | 0 | 3 | 0 |
+| Firebase | 10 | 6 | 0 | 16 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
+| LiteDB | 12 | 1 | 8 | 16 | 3 | 0 | 0 | 3 | 0 | 1 | 0 |
+| Infrastructure | 16 | 0 | 3 | 19 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
 | QuestionSystem | 17 | 1 | 1 | 0 | 25 | 0 | 0 | 1 | 0 | 0 | 0 |
-| Scenes | 102 | 8 | 14 | 3 | 16 | 54 | 5 | 50 | 16 | 6 | 0 |
+| Scenes | 102 | 8 | 8 | 9 | 16 | 54 | 5 | 50 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
 | Features | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 58 | 1 | 18 | 14 | 30 | 26 | 7 | 15 | 1 | 3 | 43 |
+| Editor | 58 | 1 | 10 | 22 | 30 | 26 | 7 | 15 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
