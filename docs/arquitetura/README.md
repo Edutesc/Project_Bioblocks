@@ -10,19 +10,23 @@ A pasta `Assets/Script/Utils` passou a se chamar `Utilities`, com ChemicalFormat
 
 AlertManager, LoadingSpinnerComponent e a pasta SliderView passaram de `Assets/Scenes/Components` para `Assets/Script/UI/Components`. SlidePanel e DragToCloseSliderPanel formam um par. HalfViewComponent e HalfViewRegistry se referenciam mutuamente. Os quatro scripts de SliderView dependem apenas do próprio conjunto e de bibliotecas externas ao código do aplicativo. HalfViewComponent ainda localiza a barra inferior na hierarquia em execução. Verificar abertura, arraste, fechamento e restauração da interação com a barra em Play Mode, além de alertas e carregamento.
 
+### Etapa 4 — terceiro lote concluído
+
+De `Core/Helpers`, os utilitários TaskExtensions, MainThreadDispatcher e ConnectivityMonitor passaram para `Utilities`. O componente de mensagens de login e cadastro passou para `UI/Components/FeedBackManager.cs`. Preservamos a grafia original do arquivo e da classe `FeedbackManager`. Os quatro scripts mantêm seus GUIDs e permanecem no namespace global. Em Play Mode, verificar mensagens de autenticação, eventos de reconexão e execução de tarefas na thread principal.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 39 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 35 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 17 | Bancos locais em código, conjuntos, estatísticas e filtros |
 | Assets/Script/Firebase | 29 | Autenticação, contratos, repositórios remotos, listeners e Storage |
 | Assets/Script/LiteDB | 26 | Registros locais, repositórios, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
-| Assets/Script/UI e Utilities | 12 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
+| Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
 | Assets/Scenes | 59 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
@@ -43,16 +47,16 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 50 | 25 | 23 | 13 | 4 | 0 | 0 | 0 | 0 |
-| Firebase | 26 | 34 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| LiteDB | 24 | 7 | 33 | 3 | 0 | 0 | 0 | 0 | 0 |
+| Core | 47 | 25 | 23 | 13 | 4 | 0 | 0 | 3 | 0 |
+| Firebase | 25 | 34 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| LiteDB | 23 | 7 | 33 | 3 | 0 | 0 | 0 | 1 | 0 |
 | QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 |
-| Scenes | 128 | 23 | 14 | 20 | 79 | 5 | 15 | 3 | 0 |
+| Scenes | 123 | 23 | 14 | 20 | 79 | 5 | 17 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 2 | 0 |
 | UI | 5 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 71 | 8 | 27 | 30 | 29 | 7 | 0 | 1 | 43 |
+| Editor | 68 | 8 | 27 | 30 | 29 | 7 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
@@ -93,7 +97,7 @@ Manter `Assets/Script` e organizar por funcionalidade. O modelo pertence ao mód
 | Features/DigitalBook | BioBlocks.Features.DigitalBook | Futuro índice, capítulos e adaptadores para Content |
 | Infrastructure/Firebase, LiteDB, ImageCache, Synchronization | BioBlocks.Infrastructure seguido da subpasta | Repositórios concretos, QuestionDB, cache e sincronização |
 | UI/Components, Animations, Themes | BioBlocks.UI seguido da subpasta | Controles reutilizáveis de Scenes/Components e Script/UI |
-| Utilities | BioBlocks.Utilities | ChemicalFormatter e RetrySystem |
+| Utilities | BioBlocks.Utilities | ChemicalFormatter, RetrySystem, TaskExtensions, MainThreadDispatcher e ConnectivityMonitor |
 
 Em cada funcionalidade, adicionar `Models`, `Services`, `Adapters`, `Interfaces` e `UI` ao caminho e ao namespace conforme a necessidade. Exemplo de destino para o adaptador de perguntas em `Assets/Script/Features/Questions/Adapters/QuestionContentAdapter.cs` com namespace `BioBlocks.Features.Questions.Adapters`. Usar PascalCase e nomes de arquivo iguais aos tipos principais. Evitar pastas vazias. Ao importar System, desambiguar AppContext com alias explícito se necessário.
 
