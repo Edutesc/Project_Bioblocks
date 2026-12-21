@@ -42,6 +42,10 @@ Em `Assets/Script/Features/Questions`, Models reúne AnsweredQuestionList.cs, Qu
 
 Em `Assets/Script/Infrastructure/ImageCache`, ImageCacheManifest, IImageCacheService e ImageCacheServiceStub ficam junto à pasta Repositories, que reúne IImageLocalRepository e ImageLocalRepository. ImageCacheService e ImageSyncService continuam em LiteDB/Services/Images. A migração preserva o formato do manifesto e os caminhos do cache em disco. Em Play Mode, verificar a exibição de imagens com cache vazio e a reutilização dos arquivos após reiniciar sem conexão.
 
+### Etapa 4 — décimo primeiro lote concluído
+
+As pastas BonusRepository, NicknameRepository e StorageRepository passaram juntas com suas interfaces para `Assets/Script/Infrastructure/Firebase`. A matriz agrupa esses arquivos e o cache de imagens em Infrastructure. Firebase representa os scripts que permanecem em `Assets/Script/Firebase`. FirebaseStorageImageRepository continua vinculado à cena Initialization. Em ambiente de desenvolvimento, conferir a leitura dos bônus, a consulta de disponibilidade de apelido e o carregamento de uma imagem sem cache.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -51,7 +55,8 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Core | 24 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 16 | Bancos locais em código, conjuntos, estatísticas e filtros |
-| Assets/Script/Firebase | 29 | Autenticação, contratos, repositórios remotos, listeners e Storage |
+| Assets/Script/Firebase | 23 | Autenticação, contratos, repositórios remotos e listeners |
+| Assets/Script/Infrastructure/Firebase | 6 | Repositórios e interfaces de bônus, apelidos e imagens |
 | Assets/Script/Infrastructure/ImageCache | 5 | Manifesto, contrato, implementação de teste e repositório local de imagens |
 | Assets/Script/LiteDB | 22 | Registros locais, repositórios, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
@@ -82,18 +87,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 39 | 25 | 20 | 3 | 13 | 4 | 0 | 7 | 0 | 3 | 0 |
-| Firebase | 18 | 34 | 1 | 0 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
-| LiteDB | 21 | 7 | 28 | 2 | 3 | 0 | 0 | 1 | 0 | 1 | 0 |
-| Infrastructure | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Core | 39 | 19 | 20 | 9 | 13 | 4 | 0 | 7 | 0 | 3 | 0 |
+| Firebase | 18 | 26 | 1 | 5 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
+| LiteDB | 21 | 6 | 28 | 3 | 3 | 0 | 0 | 1 | 0 | 1 | 0 |
+| Infrastructure | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | QuestionSystem | 17 | 1 | 1 | 0 | 25 | 0 | 0 | 1 | 0 | 0 | 0 |
-| Scenes | 102 | 23 | 14 | 0 | 16 | 54 | 5 | 38 | 16 | 6 | 0 |
+| Scenes | 102 | 22 | 14 | 1 | 16 | 54 | 5 | 38 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
 | Features | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 58 | 8 | 26 | 1 | 30 | 26 | 7 | 13 | 1 | 3 | 43 |
+| Editor | 58 | 6 | 26 | 3 | 30 | 26 | 7 | 13 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
