@@ -40,8 +40,14 @@ public class QuestionUIManager : MonoBehaviour
         SetControls(false, false);
     }
 
-    public void SetControls(bool reading, bool review) =>
-        questionScrollView.SetControls(reading, review, showingImageQuestion);
+    public void LockReading() => questionScrollView.SetLocked(true);
+    public void UnlockReading() => questionScrollView.SetLocked(false);
+    public void SetTimedLayout() => questionScrollView.ReserveBottom(0);
+
+    public void SetControls(bool reading, bool review, float feedbackHeight = 0) =>
+        questionScrollView.SetControls(reading, review, showingImageQuestion, feedbackHeight);
+
+    public void RefreshControls() => questionScrollView.Refresh(showingImageQuestion, false);
 
     private void LateUpdate() => questionScrollView?.CheckSize(showingImageQuestion);
 

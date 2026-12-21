@@ -100,12 +100,13 @@ public sealed class QuestionScrollView
     private Button reveal;
     private RectTransform hintSlot;
     private RectTransform bottom;
-    private bool reviewing;
+    private RectTransform hintButton;
     private Vector2 lastSize;
 
     public void Configure(RectTransform hint, RectTransform bar, UnityEngine.Events.UnityAction clicked)
     {
         bottom = bar;
+        hintButton = hint;
         Stretch((RectTransform)scroll.transform, Vector2.zero, Vector2.zero);
         viewport.gameObject.AddComponent<Image>().color = Color.clear;
         var rect = CreateRect("RevealAnswersButton", content);
@@ -141,14 +142,31 @@ public sealed class QuestionScrollView
         rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
     }
 
-    public void SetControls(bool reading, bool review, bool image)
+    public void SetControls(bool reading, bool review, bool image, float feedbackHeight = 0)
     {
-        reviewing = review;
+        if (review) ReserveBottom(feedbackHeight);
+        else viewport.offsetMin = Vector2.zero;
         reveal.gameObject.SetActive(reading);
+        reveal.interactable = reading;
         hintSlot.gameObject.SetActive(review);
         scroll.StopMovement();
         scroll.enabled = reading || review;
         Refresh(image, false);
+    }
+
+    public void SetLocked(bool locked)
+    {
+        scroll.StopMovement();
+        scroll.enabled = !locked;
+        reveal.interactable = !locked;
+    }
+
+    public void ReserveBottom(float extra)
+    {
+        var parent = (RectTransform)viewport.parent;
+        var top = bottom.TransformPoint(0, bottom.rect.yMax, 0);
+        float inset = parent.InverseTransformPoint(top).y - parent.rect.yMin + extra;
+        viewport.offsetMin = Vector2.up * Mathf.Max(0, inset);
     }
 
     public void SetLabel(string value) =>
@@ -189,13 +207,11 @@ public sealed class QuestionScrollView
         if (reveal != null)
         {
             var position = Vector2.down * (height + 100);
-            ((RectTransform)reveal.transform).anchoredPosition = hintSlot.anchoredPosition = position;
+            ((RectTransform)reveal.transform).anchoredPosition = position;
+            hintSlot.anchoredPosition = position + Vector2.down * 180;
             height += 200;
-            if (reviewing)
-            {
-                var barTop = bottom.TransformPoint(new Vector3(0, bottom.rect.yMax));
-                height += Mathf.Max(0, viewport.InverseTransformPoint(barTop).y - viewport.rect.yMin);
-            }
+            if (hintSlot.gameObject.activeSelf && hintButton.gameObject.activeSelf)
+                height += 180;
         }
         content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
 

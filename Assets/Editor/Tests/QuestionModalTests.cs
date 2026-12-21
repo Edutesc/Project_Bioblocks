@@ -5,6 +5,7 @@ using QuestionSystem;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class QuestionModalTests
 {
@@ -38,6 +39,23 @@ public class QuestionModalTests
             float inset = vertices.Where(v => Mathf.Abs(v.y - r.yMin) < .01f).Min(v => Mathf.Abs(v.x - x));
             Assert.AreEqual(radius, inset, .01f);
         }
+    }
+
+    private static void Swipe(AnswerModalManager modal, RectTransform viewport, float fraction)
+    {
+        var start = RectTransformUtility.WorldToScreenPoint(null, viewport.TransformPoint(viewport.rect.center));
+        var drag = new PointerEventData(EventSystem.current)
+        {
+            pressPosition = start,
+            position = start + Vector2.up * viewport.rect.height * modal.GetComponent<Canvas>().scaleFactor * fraction,
+            eligibleForClick = true
+        };
+        modal.OnBeginDrag(drag);
+        modal.OnDrag(drag);
+        Assert.IsFalse(drag.eligibleForClick);
+        Assert.IsFalse(modal.CanSelect);
+        Assert.AreEqual(fraction, viewport.Find("AnswerModalPanel").GetComponent<RectTransform>().anchorMin.y, .01f);
+        modal.OnEndDrag(drag);
     }
 
     [UnityTest]
@@ -87,14 +105,19 @@ public class QuestionModalTests
         Assert.AreEqual(235, viewport.offsetMin.y, .1f);
         Assert.AreEqual(viewport.rect.height, panel.rect.height, .1f);
         CheckPanelCorners(panel);
+        Swipe(controller.Modal, viewport, .05f);
+        float deadline = Time.realtimeSinceStartup + 3;
+        while (!controller.Modal.CanSelect && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.IsTrue(controller.Modal.CanSelect);
+        Assert.AreEqual(0, panel.anchorMin.y);
         controller.Answers.EnableAllButtons();
         Assert.IsTrue(buttons.All(button => button.IsInteractable()));
         int selection = Click(controller.Answers, buttons[0]);
         controller.Answers.DisableAllButtons();
         controller.Answers.MarkSelectedButton(selection, true);
-        var close = controller.Modal.Slide(false);
-        while (!close.IsCompleted) yield return null;
-        close.GetAwaiter().GetResult();
+        Swipe(controller.Modal, viewport, .3f);
+        deadline = Time.realtimeSinceStartup + 3;
+        while (canvas.enabled && Time.realtimeSinceStartup < deadline) yield return null;
         Assert.AreEqual(1, panel.anchorMin.y);
         Assert.IsFalse(canvas.enabled);
         Assert.AreSame(controller, AnswerSceneController.Load().GetAwaiter().GetResult());

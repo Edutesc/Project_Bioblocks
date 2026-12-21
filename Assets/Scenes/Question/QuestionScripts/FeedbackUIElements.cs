@@ -30,7 +30,6 @@ public class FeedbackUIElements : MonoBehaviour
 
     [Header("Configurações")]
     [SerializeField] private float fadeDuration = 0.5f;
-    [SerializeField] private float displayDuration = 3f;
     [SerializeField] private bool useAnimation = true;
 
     // OBSOLETO: Mantido por compatibilidade, mas não usado mais
@@ -41,9 +40,20 @@ public class FeedbackUIElements : MonoBehaviour
     public Image FeedbackPanel => feedbackPanel;
     public TextMeshProUGUI QuestionsCompletedFeedbackText => questionsCompletedFeedbackText;
     public float FadeDuration => fadeDuration;
-    public float DisplayDuration => displayDuration;
 
     private Coroutine currentFeedbackCoroutine;
+
+    public float AnchorAbove(CanvasGroup bar)
+    {
+        const float gap = 24f;
+        var rect = feedbackPanel.rectTransform;
+        rect.SetParent(bar.transform, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+        rect.pivot = new Vector2(.5f, 0);
+        rect.anchoredPosition = Vector2.up * gap;
+        feedbackPanel.raycastTarget = false;
+        return rect.rect.height + 2 * gap;
+    }
 
     private void Awake()
     {
@@ -150,22 +160,6 @@ public class FeedbackUIElements : MonoBehaviour
 
         color.a = 1f;
         feedbackPanel.color = color;
-
-        // Aguarda tempo de exibição
-        yield return new WaitForSeconds(displayDuration);
-
-        // Fade out
-        elapsed = 0f;
-        while (elapsed < fadeDuration)
-        {
-            elapsed += Time.deltaTime;
-            color.a = Mathf.Lerp(1f, 0f, elapsed / fadeDuration);
-            feedbackPanel.color = color;
-            yield return null;
-        }
-
-        // Esconde
-        HideSimpleFeedback();
 
         currentFeedbackCoroutine = null;
     }
@@ -274,15 +268,7 @@ public class FeedbackUIElements : MonoBehaviour
     }
 
     /// <summary>
-    /// Configura o tempo de exibição do feedback
-    /// </summary>
-    public void SetDisplayDuration(float duration)
-    {
-        displayDuration = duration;
-    }
-
-    /// <summary>
-    /// Configura o tempo de fade in/out
+    /// Configura o tempo de entrada
     /// </summary>
     public void SetFadeDuration(float duration)
     {

@@ -23,6 +23,7 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     [SerializeField] private QuestionLevelConfig levelConfig;
 
     private bool bonusModalOpen;
+    public bool BonusModalOpen => bonusModalOpen;
     private readonly System.Collections.Generic.Dictionary<CanvasGroup, bool> modalInteractionStates =
         new System.Collections.Generic.Dictionary<CanvasGroup, bool>();
 

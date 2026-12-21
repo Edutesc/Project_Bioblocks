@@ -77,6 +77,8 @@ public class QuestionManager : MonoBehaviour
 
         if (answerManager != null)
             answerManager.OnAnswerSelected -= CheckAnswer;
+        if (answers && answers.Modal)
+            answers.Modal.Dismissed -= OnAnswersDismissed;
 
         if (transitionManager != null)
         {
@@ -215,6 +217,7 @@ public class QuestionManager : MonoBehaviour
 
     private void SetupEventHandlers()
     {
+        answers.Modal.Dismissed += OnAnswersDismissed;
         timerManager.OnTimerComplete             += HandleTimeUp;
         answerManager.OnAnswerSelected           += CheckAnswer;
         transitionManager.OnBeforeTransitionStart += PrepareNextQuestion;
@@ -226,35 +229,59 @@ public class QuestionManager : MonoBehaviour
     // -------------------------------------------------------
     private async void Reveal()
     {
-        if (State != QuestionState.Reading) return;
-        State = QuestionState.OpeningAnswers;
-        questionUIManager.SetControls(false, false);
+        if (answers.Modal.IsOpen || questionCanvasGroupManager.BonusModalOpen) return;
+        bool firstOpen = State == QuestionState.Reading;
+        if (!firstOpen && State != QuestionState.Answering && State != QuestionState.Answered) return;
+
+        if (firstOpen) State = QuestionState.OpeningAnswers;
+        questionUIManager.LockReading();
+        questionBottomBarManager.DisableNavigationButtons();
         answers.Modal.Block(questionUIManager.ReadingArea, (RectTransform)questionCanvasGroupManager.BottomBar.transform);
         var question = currentSession.GetCurrentQuestion();
         try
         {
-            if (!await preparation)
+            if (firstOpen)
             {
+                if (!await preparation)
+                {
+                    if (!this) return;
+                    answers.Modal.Release();
+                    BeginReading();
+                    questionUIManager.ShowRetry();
+                    preparation = answers.Prepare(question);
+                    return;
+                }
                 if (!this) return;
-                answers.Modal.Release();
-                State = QuestionState.Reading;
-                questionUIManager.SetControls(true, false);
-                questionUIManager.ShowRetry();
-                preparation = answers.Prepare(question);
-                return;
+                questionUIManager.SetTimedLayout();
+                timerManager.PrepareDisplay(question);
+                questionCanvasGroupManager.SetBottomVisible(true);
             }
-            if (!this) return;
-            timerManager.PrepareDisplay(question);
-            questionCanvasGroupManager.SetBottomVisible(true);
+
             await answers.Modal.Slide(true);
-            State = QuestionState.Answering;
-            answerManager.EnableAllButtons();
-            timerManager.StartTimerForQuestion(question);
+            if (!this) return;
+            if (firstOpen)
+            {
+                State = QuestionState.Answering;
+                timerManager.StartTimerForQuestion(question);
+            }
+            // O tempo pode se esgotar durante a reabertura.
+            if (State == QuestionState.Answering) answerManager.EnableAllButtons();
         }
         catch (OperationCanceledException) when (!this) { }
     }
 
-    private void CheckAnswer(int index) => Resolve(index);
+    private void OnAnswersDismissed()
+    {
+        answerManager.DisableAllButtons();
+        questionUIManager.UnlockReading();
+        if (State == QuestionState.Answered) questionBottomBarManager.EnableNavigationButtons();
+    }
+
+    private void CheckAnswer(int index)
+    {
+        if (answers.Modal.CanSelect) Resolve(index);
+    }
+
     private void HandleTimeUp() => Resolve(null);
 
     private async void Resolve(int? selection)
@@ -268,12 +295,7 @@ public class QuestionManager : MonoBehaviour
         bool bonus = correct && scoreManager.HasBonusActive();
         if (selection.HasValue)
             answerManager.MarkSelectedButton(selection.Value, correct);
-        try
-        {
-            await Awaitable.WaitForSecondsAsync(.65f, destroyCancellationToken);
-            await answers.Modal.Slide(false);
-        }
-        catch (OperationCanceledException) when (!this) { return; }
+        answers.Modal.SetTimeout(!selection.HasValue);
 
         if (selection.HasValue)
             FindFirstObjectByType<QuestionBonusManager>()?.RecordSelection(correct);
@@ -284,13 +306,16 @@ public class QuestionManager : MonoBehaviour
         catch (Exception error) { Debug.LogException(error); }
         if (!this) return;
         State = QuestionState.Answered;
-        questionUIManager.SetControls(false, true);
+        float feedbackHeight = feedbackElements.AnchorAbove(questionCanvasGroupManager.BottomBar);
         if (!selection.HasValue) feedbackElements.ShowTimeout();
         else if (correct) feedbackElements.ShowCorrectAnswer(bonus);
         else feedbackElements.ShowWrongAnswer();
+        questionUIManager.SetControls(true, true, feedbackHeight);
         hintButtonManager.ShowForQuestion(question);
+        questionUIManager.RefreshControls();
+        if (answers.Modal.IsOpen) questionUIManager.LockReading();
         SetupNavigationButtons();
-        questionBottomBarManager.EnableNavigationButtons();
+        if (!answers.Modal.IsOpen) questionBottomBarManager.EnableNavigationButtons();
     }
 
     private void ShowAnswerFeedback(string message, bool isCorrect, bool isCompleted = false)
@@ -362,6 +387,7 @@ public class QuestionManager : MonoBehaviour
 
     private void BeginReading()
     {
+        answers.Modal.SetTimeout(false);
         State = QuestionState.Reading;
         questionUIManager.SetControls(true, false);
     }
@@ -389,7 +415,7 @@ public class QuestionManager : MonoBehaviour
 
     private async Task HandleNextQuestion()
     {
-        if (State != QuestionState.Answered) return;
+        if (State != QuestionState.Answered || answers.Modal.IsOpen) return;
         State = QuestionState.Transitioning;
         hintButtonManager.HideInstant();
         feedbackElements.HideSimpleFeedback();
