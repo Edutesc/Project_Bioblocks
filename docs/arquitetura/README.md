@@ -16,7 +16,11 @@ De `Core/Helpers`, os utilitários TaskExtensions, MainThreadDispatcher e Connec
 
 ### Etapa 4 — quarto lote concluído
 
-A pasta `Assets/Script/Features/Questions/UI` reúne AnswerPanelImage, FeedbackUIElements, QuestionHintGraphic, QuestionScrollView e QuestionTransitionManager. A coluna Features agrupa esses cinco arquivos. A única referência interna é de QuestionScrollView para QuestionHintGraphic. Os scripts mantêm seus GUIDs e o namespace global. Em Play Mode, conferir a rolagem de enunciados longos, a dica, o painel de alternativas, o feedback e a transição para a próxima questão.
+A pasta `Assets/Script/Features/Questions/UI` reúne AnswerPanelImage, FeedbackUIElements, QuestionHintGraphic, QuestionScrollView e QuestionTransitionManager. Nesse lote, a única referência interna é de QuestionScrollView para QuestionHintGraphic. Os scripts mantêm seus GUIDs e o namespace global. Em Play Mode, conferir a rolagem de enunciados longos, a dica, o painel de alternativas, o feedback e a transição para a próxima questão.
+
+### Etapa 4 — quinto lote concluído
+
+Em `Assets/Script/Features/UserFeedback`, Models contém FeedbackQuestion, Interfaces reúne os dois contratos, Services contém UserFeedbackQuestionsDatabase e UI reúne os controles de texto, nota e escolha. UserFeedbackManager e UserFeedbackProgressIndicator permanecem na cena. A coluna Features soma Questions e UserFeedback. Em Play Mode, conferir a exibição dos três tipos de pergunta, a validação dos campos obrigatórios e o indicador de progresso.
 
 ## 1. Auditoria
 
@@ -32,7 +36,8 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
 | Assets/Script/Features/Questions/UI | 5 | Apresentação de perguntas e respostas |
-| Assets/Scenes | 54 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
+| Assets/Scenes | 47 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em três locais, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -56,9 +61,9 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | Firebase | 25 | 34 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | LiteDB | 23 | 7 | 33 | 3 | 0 | 0 | 0 | 0 | 1 | 0 |
 | QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Scenes | 123 | 23 | 14 | 20 | 74 | 5 | 4 | 17 | 6 | 0 |
+| Scenes | 123 | 23 | 14 | 20 | 59 | 5 | 9 | 17 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Features | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 |
 | UI | 5 | 0 | 1 | 0 | 0 | 0 | 0 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
