@@ -1,6 +1,6 @@
 # Arquitetura do BioBlocks
 
-Base auditada em `9ecae549` com Unity 6000.3.29f1. As etapas 1 a 3 registram o estado atual, as dependências e a convenção proposta. Todos os caminhos e namespaces de destino são planos de migração.
+Base auditada em `9ecae549` com Unity 6000.3.29f1. As etapas 1 a 3 registram o estado atual, as dependências e a convenção proposta. Os lotes abaixo identificam os caminhos já migrados. Os namespaces de destino continuam como proposta.
 
 ### Etapa 4 — primeiro lote concluído
 
@@ -13,6 +13,10 @@ AlertManager, LoadingSpinnerComponent e a pasta SliderView passaram de `Assets/S
 ### Etapa 4 — terceiro lote concluído
 
 De `Core/Helpers`, os utilitários TaskExtensions, MainThreadDispatcher e ConnectivityMonitor passaram para `Utilities`. O componente de mensagens de login e cadastro passou para `UI/Components/FeedBackManager.cs`. Preservamos a grafia original do arquivo e da classe `FeedbackManager`. Os quatro scripts mantêm seus GUIDs e permanecem no namespace global. Em Play Mode, verificar mensagens de autenticação, eventos de reconexão e execução de tarefas na thread principal.
+
+### Etapa 4 — quarto lote concluído
+
+A pasta `Assets/Script/Features/Questions/UI` reúne AnswerPanelImage, FeedbackUIElements, QuestionHintGraphic, QuestionScrollView e QuestionTransitionManager. A coluna Features agrupa esses cinco arquivos. A única referência interna é de QuestionScrollView para QuestionHintGraphic. Os scripts mantêm seus GUIDs e o namespace global. Em Play Mode, conferir a rolagem de enunciados longos, a dica, o painel de alternativas, o feedback e a transição para a próxima questão.
 
 ## 1. Auditoria
 
@@ -27,7 +31,8 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 26 | Registros locais, repositórios, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Scenes | 59 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Script/Features/Questions/UI | 5 | Apresentação de perguntas e respostas |
+| Assets/Scenes | 54 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em três locais, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -45,18 +50,19 @@ Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e s
 
 Cada célula conta pares distintos de arquivos de origem e destino. A linha usa a coluna. A diagonal conta referências entre arquivos da mesma área. As áreas sem entradas foram omitidas das colunas.
 
-| Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | UI | Utilities | Editor |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 47 | 25 | 23 | 13 | 4 | 0 | 0 | 3 | 0 |
-| Firebase | 25 | 34 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
-| LiteDB | 23 | 7 | 33 | 3 | 0 | 0 | 0 | 1 | 0 |
-| QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 |
-| Scenes | 123 | 23 | 14 | 20 | 79 | 5 | 17 | 6 | 0 |
-| Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 2 | 0 |
-| UI | 5 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 0 |
-| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 68 | 8 | 27 | 30 | 29 | 7 | 1 | 3 | 43 |
+| Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Core | 47 | 25 | 23 | 13 | 4 | 0 | 0 | 0 | 3 | 0 |
+| Firebase | 25 | 34 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| LiteDB | 23 | 7 | 33 | 3 | 0 | 0 | 0 | 0 | 1 | 0 |
+| QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Scenes | 123 | 23 | 14 | 20 | 74 | 5 | 4 | 17 | 6 | 0 |
+| Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
+| Features | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| UI | 5 | 0 | 1 | 0 | 0 | 0 | 0 | 3 | 0 | 0 |
+| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Editor | 68 | 8 | 27 | 30 | 26 | 7 | 3 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
