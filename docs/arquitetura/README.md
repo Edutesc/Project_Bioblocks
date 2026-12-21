@@ -58,6 +58,10 @@ Em `Assets/Script/Features/Authentication`, Interfaces reúne IAuthGate e IAuthR
 
 A pasta Models passou de `Assets/Script/LiteDB` para `Assets/Script/Infrastructure/LiteDB` com CachedImageDB, QuestionDB, RankingDB e UserDataDB. A coluna Infrastructure inclui esses modelos. As coleções, os campos e as conversões permanecem iguais. Em Play Mode, abrir uma sessão com cache existente sem conexão, conferir perfil, ranking, perguntas e imagens e verificar a sincronização ao reconectar.
 
+### Etapa 4 — décimo quinto lote concluído
+
+RankingRepository e UserRepository passaram para `Assets/Script/Infrastructure/Firebase` com as interfaces e o mapeador FirestoreUserDataMapper. Os modelos Ranking e UserData permanecem em Core/Models. Em Play Mode, conferir o carregamento do perfil e os pontos do ranking semanal após reconectar.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -68,8 +72,8 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 16 | Bancos locais em código, conjuntos, estatísticas e filtros |
 | Assets/Script/Features/Authentication | 3 | Contratos de autenticação e estado da sessão local |
-| Assets/Script/Firebase | 16 | Autenticação, contratos, repositórios remotos e listeners |
-| Assets/Script/Infrastructure/Firebase | 10 | App Check, exceções e repositórios de administração, bônus, apelidos e imagens |
+| Assets/Script/Firebase | 11 | Autenticação, contratos, repositórios remotos e listeners |
+| Assets/Script/Infrastructure/Firebase | 15 | App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking e usuários |
 | Assets/Script/Infrastructure/ImageCache | 5 | Manifesto, contrato, implementação de teste e repositório local de imagens |
 | Assets/Script/Infrastructure/LiteDB/Models | 4 | Registros locais de imagens, perguntas, ranking e usuários |
 | Assets/Script/LiteDB | 18 | Gerenciador, repositórios, cache e sincronização |
@@ -101,18 +105,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 39 | 16 | 20 | 10 | 13 | 4 | 0 | 9 | 0 | 3 | 0 |
-| Firebase | 17 | 18 | 1 | 8 | 0 | 0 | 0 | 11 | 0 | 1 | 0 |
-| LiteDB | 18 | 3 | 17 | 14 | 3 | 0 | 0 | 3 | 0 | 1 | 0 |
-| Infrastructure | 3 | 0 | 0 | 8 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Core | 39 | 12 | 20 | 14 | 13 | 4 | 0 | 9 | 0 | 3 | 0 |
+| Firebase | 12 | 10 | 1 | 13 | 0 | 0 | 0 | 11 | 0 | 1 | 0 |
+| LiteDB | 18 | 2 | 17 | 15 | 3 | 0 | 0 | 3 | 0 | 1 | 0 |
+| Infrastructure | 8 | 0 | 0 | 11 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | QuestionSystem | 17 | 1 | 1 | 0 | 25 | 0 | 0 | 1 | 0 | 0 | 0 |
-| Scenes | 102 | 9 | 14 | 2 | 16 | 54 | 5 | 50 | 16 | 6 | 0 |
+| Scenes | 102 | 8 | 14 | 3 | 16 | 54 | 5 | 50 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
 | Features | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 58 | 3 | 18 | 12 | 30 | 26 | 7 | 15 | 1 | 3 | 43 |
+| Editor | 58 | 2 | 18 | 13 | 30 | 26 | 7 | 15 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
