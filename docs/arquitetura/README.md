@@ -106,13 +106,17 @@ Ranking passou para Features/Ranking/Models, IUserRealtimeListenerService para F
 
 BarsManager e NavigationBottomBarManager passaram para `Assets/Script/UI/Components/Navigation`. PathwayButton passou para `Assets/Script/Features/Pathway/UI`. A classe base das barras continua compartilhada com TopBarManager. O prefab PersistentBottomBar e a cena PathwayScene preservam suas referências. Em Play Mode, conferir navegação entre cenas, visibilidade das barras e seleção da trilha de estudo.
 
+### Etapa 4 — vigésimo sétimo lote concluído
+
+Question passou para Features/Questions/Models. UserData passou para Features/Player/Models e UserDataStore para Features/Player/Services. O GUID da antiga pasta Core/Models acompanha a pasta Player/Models. Todos os tipos, campos, chaves e eventos foram preservados. Em Play Mode, conferir carregamento de perguntas, perfil, pontuação, nível e recuperação da sessão offline.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 14 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 11 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
 | Assets/Script/Features/Authentication | 4 | Contratos, sessão local e interface de reautenticação |
@@ -125,17 +129,17 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 7 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 18 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 33 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 34 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 8 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking | 3 | Modelo, linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
-| Assets/Script/Features/Player | 5 | Contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
+| Assets/Script/Features/Player | 7 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 5 | Catálogo, definição, contrato de seleção, sincronização e célula de avatar |
 | Assets/Script/Features/Pathway/UI | 1 | Botão de seleção da trilha |
 | Assets/Scenes | 34 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
-Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
+Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
 
 ### Fluxos que precisam permanecer estáveis
 
@@ -152,18 +156,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 24 | 6 | 6 | 32 | 1 | 1 | 0 | 29 | 0 | 3 | 0 |
-| Firebase | 7 | 2 | 0 | 17 | 0 | 0 | 0 | 12 | 0 | 1 | 0 |
-| LiteDB | 7 | 1 | 1 | 21 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
-| Infrastructure | 13 | 0 | 4 | 20 | 0 | 1 | 0 | 13 | 0 | 0 | 0 |
-| QuestionSystem | 3 | 1 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
-| Scenes | 86 | 7 | 0 | 22 | 3 | 35 | 5 | 77 | 20 | 6 | 0 |
+| Core | 16 | 6 | 6 | 32 | 1 | 1 | 0 | 35 | 0 | 2 | 0 |
+| Firebase | 1 | 2 | 0 | 17 | 0 | 0 | 0 | 18 | 0 | 1 | 0 |
+| LiteDB | 2 | 1 | 1 | 21 | 0 | 0 | 0 | 13 | 0 | 1 | 0 |
+| Infrastructure | 0 | 0 | 4 | 20 | 0 | 1 | 0 | 26 | 0 | 0 | 0 |
+| QuestionSystem | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
+| Scenes | 40 | 7 | 0 | 22 | 3 | 35 | 5 | 123 | 20 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 20 | 0 | 0 | 1 | 0 | 4 | 0 | 43 | 1 | 0 | 0 |
-| UI | 7 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 4 | 0 | 0 |
+| Features | 1 | 0 | 0 | 1 | 0 | 4 | 0 | 64 | 1 | 1 | 0 |
+| UI | 5 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 4 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Databases | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Editor | 50 | 1 | 8 | 24 | 0 | 23 | 7 | 56 | 1 | 3 | 43 |
+| Databases | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
+| Editor | 15 | 1 | 8 | 24 | 0 | 23 | 7 | 91 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
