@@ -20,7 +20,11 @@ A pasta `Assets/Script/Features/Questions/UI` reúne AnswerPanelImage, FeedbackU
 
 ### Etapa 4 — quinto lote concluído
 
-Em `Assets/Script/Features/UserFeedback`, Models contém FeedbackQuestion, Interfaces reúne os dois contratos, Services contém UserFeedbackQuestionsDatabase e UI reúne os controles de texto, nota e escolha. UserFeedbackManager e UserFeedbackProgressIndicator permanecem na cena. A coluna Features soma Questions e UserFeedback. Em Play Mode, conferir a exibição dos três tipos de pergunta, a validação dos campos obrigatórios e o indicador de progresso.
+Em `Assets/Script/Features/UserFeedback`, Models contém FeedbackQuestion, Interfaces reúne os dois contratos, Services contém UserFeedbackQuestionsDatabase e UI reúne os controles de texto, nota e escolha. UserFeedbackManager e UserFeedbackProgressIndicator permanecem na cena. Em Play Mode, conferir a exibição dos três tipos de pergunta, a validação dos campos obrigatórios e o indicador de progresso.
+
+### Etapa 4 — sexto lote concluído
+
+RankingRowUI e WeekResetCountdown passaram para Ranking/UI, BonusUIElements para Bonus/UI e DeleteAccountPanel para Player/UI. A coluna Features inclui todas as funcionalidades sob `Assets/Script/Features`. Os controladores permanecem nas cenas originais. Em Play Mode, conferir as linhas e os avatares do ranking, o contador semanal, a apresentação dos bônus e a abertura e o cancelamento do painel de exclusão de conta.
 
 ## 1. Auditoria
 
@@ -37,7 +41,10 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
 | Assets/Script/Features/Questions/UI | 5 | Apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
-| Assets/Scenes | 47 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
+| Assets/Script/Features/Bonus/UI | 1 | Elementos visuais de bônus |
+| Assets/Script/Features/Player/UI | 1 | Painel de exclusão de conta |
+| Assets/Scenes | 43 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em três locais, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -61,9 +68,9 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | Firebase | 25 | 34 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | LiteDB | 23 | 7 | 33 | 3 | 0 | 0 | 0 | 0 | 1 | 0 |
 | QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Scenes | 123 | 23 | 14 | 20 | 59 | 5 | 9 | 17 | 6 | 0 |
+| Scenes | 123 | 23 | 14 | 20 | 55 | 5 | 13 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 |
+| Features | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 1 | 0 | 0 |
 | UI | 5 | 0 | 1 | 0 | 0 | 0 | 0 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
