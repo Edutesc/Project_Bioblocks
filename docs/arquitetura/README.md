@@ -30,13 +30,17 @@ RankingRowUI e WeekResetCountdown passaram para Ranking/UI, BonusUIElements para
 
 Em `Assets/Script/Features/Avatars`, Models reúne AvatarDefinition e AvatarCatalog, Interfaces contém IAvatarSelectionService e UI contém AvatarCellController. AvatarSelectionService permanece em Core/Avatars e AvatarCatalogPanelController permanece em Scenes/Components/AvatarCatalog. Os recursos continuam em Assets/Resources/Avatars. Em Play Mode, conferir a seleção no catálogo, a atualização do cabeçalho e a persistência da escolha após reiniciar.
 
+### Etapa 4 — oitavo lote concluído
+
+Em `Assets/Script/Features`, Bonus/Models reúne BonusInfo e BonusType. Player/Interfaces contém IPlayerLevelService e Player/Settings contém PlayerLevelConfig. PlayerLevelService continua em Core/Player. Os quatro arquivos mantêm o namespace global e os campos originais. Em Play Mode, conferir a sequência de cinco acertos, a mudança de nível e a manutenção dos pontos ao reabrir o app.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 32 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 28 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 17 | Bancos locais em código, conjuntos, estatísticas e filtros |
 | Assets/Script/Firebase | 29 | Autenticação, contratos, repositórios remotos, listeners e Storage |
@@ -46,8 +50,8 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Features/Questions/UI | 5 | Apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
-| Assets/Script/Features/Bonus/UI | 1 | Elementos visuais de bônus |
-| Assets/Script/Features/Player/UI | 1 | Painel de exclusão de conta |
+| Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
+| Assets/Script/Features/Player | 3 | Contrato e configuração de níveis, painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 4 | Catálogo, definição, contrato de seleção e célula de avatar |
 | Assets/Scenes | 42 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
@@ -69,17 +73,17 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 43 | 25 | 23 | 13 | 4 | 0 | 3 | 0 | 3 | 0 |
-| Firebase | 25 | 34 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Core | 40 | 25 | 23 | 13 | 4 | 0 | 6 | 0 | 3 | 0 |
+| Firebase | 24 | 34 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | LiteDB | 23 | 7 | 33 | 3 | 0 | 0 | 0 | 0 | 1 | 0 |
 | QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Scenes | 117 | 23 | 14 | 20 | 54 | 5 | 19 | 16 | 6 | 0 |
+| Scenes | 109 | 23 | 14 | 20 | 54 | 5 | 27 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
 | Features | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
 | UI | 3 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 66 | 8 | 27 | 30 | 26 | 7 | 5 | 1 | 3 | 43 |
+| Editor | 63 | 8 | 27 | 30 | 26 | 7 | 8 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
