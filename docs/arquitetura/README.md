@@ -38,17 +38,22 @@ Em `Assets/Script/Features`, Bonus/Models reúne BonusInfo e BonusType. Player/I
 
 Em `Assets/Script/Features/Questions`, Models reúne AnsweredQuestionList.cs, QuestionHint.cs e QuestionStats.cs. Settings contém QuestionLevelConfig.cs, que define os temas dos níveis de perguntas. O ativo QuestionLevelConfig.asset permanece na pasta da cena. O modelo Question e as chaves de armazenamento permanecem em Core/Models. Em Play Mode, conferir dicas, histórico de respostas e temas das alternativas em níveis diferentes.
 
+### Etapa 4 — décimo lote concluído
+
+Em `Assets/Script/Infrastructure/ImageCache`, ImageCacheManifest, IImageCacheService e ImageCacheServiceStub ficam junto à pasta Repositories, que reúne IImageLocalRepository e ImageLocalRepository. ImageCacheService e ImageSyncService continuam em LiteDB/Services/Images. A migração preserva o formato do manifesto e os caminhos do cache em disco. Em Play Mode, verificar a exibição de imagens com cache vazio e a reutilização dos arquivos após reiniciar sem conexão.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 25 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 24 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 16 | Bancos locais em código, conjuntos, estatísticas e filtros |
 | Assets/Script/Firebase | 29 | Autenticação, contratos, repositórios remotos, listeners e Storage |
-| Assets/Script/LiteDB | 26 | Registros locais, repositórios, cache e sincronização |
+| Assets/Script/Infrastructure/ImageCache | 5 | Manifesto, contrato, implementação de teste e repositório local de imagens |
+| Assets/Script/LiteDB | 22 | Registros locais, repositórios, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
 | Assets/Script/Features/Questions | 9 | Modelos, temas e apresentação de perguntas e respostas |
@@ -75,19 +80,20 @@ Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e s
 
 Cada célula conta pares distintos de arquivos de origem e destino. A linha usa a coluna. A diagonal conta referências entre arquivos da mesma área. As áreas sem entradas foram omitidas das colunas.
 
-| Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 39 | 25 | 23 | 13 | 4 | 0 | 7 | 0 | 3 | 0 |
-| Firebase | 18 | 34 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
-| LiteDB | 22 | 7 | 33 | 3 | 0 | 0 | 1 | 0 | 1 | 0 |
-| QuestionSystem | 17 | 1 | 1 | 25 | 0 | 0 | 1 | 0 | 0 | 0 |
-| Scenes | 102 | 23 | 14 | 16 | 54 | 5 | 38 | 16 | 6 | 0 |
-| Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
-| UI | 3 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
-| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 58 | 8 | 27 | 30 | 26 | 7 | 13 | 1 | 3 | 43 |
+| Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Core | 39 | 25 | 20 | 3 | 13 | 4 | 0 | 7 | 0 | 3 | 0 |
+| Firebase | 18 | 34 | 1 | 0 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
+| LiteDB | 21 | 7 | 28 | 2 | 3 | 0 | 0 | 1 | 0 | 1 | 0 |
+| Infrastructure | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| QuestionSystem | 17 | 1 | 1 | 0 | 25 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Scenes | 102 | 23 | 14 | 0 | 16 | 54 | 5 | 38 | 16 | 6 | 0 |
+| Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
+| Features | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
+| UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
+| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Databases | 1 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Editor | 58 | 8 | 26 | 1 | 30 | 26 | 7 | 13 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
