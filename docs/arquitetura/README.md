@@ -36,7 +36,7 @@ Em `Assets/Script/Features`, Bonus/Models reúne BonusInfo e BonusType. Player/I
 
 ### Etapa 4 — nono lote concluído
 
-Em `Assets/Script/Features/Questions`, Models reúne AnsweredQuestionList.cs, QuestionHint.cs e QuestionStats.cs. Settings contém QuestionLevelConfig.cs, que define os temas dos níveis de perguntas. O ativo QuestionLevelConfig.asset permanece na pasta da cena. O modelo Question e as chaves de armazenamento permanecem em Core/Models. Em Play Mode, conferir dicas, histórico de respostas e temas das alternativas em níveis diferentes.
+Em `Assets/Script/Features/Questions`, Models reúne AnsweredQuestionList.cs, QuestionHint.cs e QuestionStats.cs. Settings contém QuestionLevelConfig.cs, que define os temas dos níveis de perguntas. O ativo QuestionLevelConfig.asset permanece na pasta da cena. Naquele lote, o modelo Question e as chaves de armazenamento permaneceram em Core/Models. Em Play Mode, conferir dicas, histórico de respostas e temas das alternativas em níveis diferentes.
 
 ### Etapa 4 — décimo lote concluído
 
@@ -86,15 +86,19 @@ A pasta `Assets/Script/Features/Questions/Interfaces` reúne IAnsweredQuestionsM
 
 A pasta `Assets/Script/Features/Questions/Databases` reúne os dez bancos de perguntas definidos em C#. HardcodedQuestionSource continua em Core/Questions e usa os mesmos tipos no modo de prévia. Em Play Mode, conferir a seleção dos bancos e o carregamento de perguntas com texto e imagem na prévia.
 
+### Etapa 4 — vigésimo segundo lote concluído
+
+Em `Assets/Script/Features/Questions`, Models recebe QuestionSet, Services recebe QuestionBankStatistics e QuestionStorageKeys, e Mocks recebe FakeAnsweredQuestionsManager. Os arquivos preservam seus tipos, namespaces e GUIDs. Em Play Mode, conferir a seleção de bancos, estatísticas por dificuldade, chaves de imagens e histórico de respostas no modo de prévia.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 20 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 18 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
-| Assets/Script/QuestionSystem | 3 | Conjuntos e estatísticas |
+| Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
 | Assets/Script/Features/Authentication | 3 | Contratos de autenticação e estado da sessão local |
 | Assets/Script/Firebase | 7 | Autenticação, contratos, repositórios remotos e listeners |
 | Assets/Script/Infrastructure/Firebase | 19 | App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
@@ -105,7 +109,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 8 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 27 | Bancos em código, interfaces, modelos, serviços, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 31 | Bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
@@ -131,18 +135,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 31 | 8 | 7 | 31 | 1 | 2 | 0 | 28 | 0 | 3 | 0 |
+| Core | 29 | 8 | 7 | 31 | 1 | 2 | 0 | 28 | 0 | 3 | 0 |
 | Firebase | 10 | 6 | 0 | 16 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
-| LiteDB | 9 | 1 | 2 | 22 | 2 | 0 | 0 | 4 | 0 | 1 | 0 |
+| LiteDB | 8 | 1 | 2 | 22 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
 | Infrastructure | 19 | 0 | 3 | 19 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
-| QuestionSystem | 4 | 1 | 0 | 1 | 2 | 0 | 0 | 2 | 0 | 0 | 0 |
-| Scenes | 96 | 8 | 0 | 17 | 12 | 47 | 5 | 67 | 16 | 6 | 0 |
+| QuestionSystem | 3 | 1 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
+| Scenes | 94 | 8 | 0 | 17 | 3 | 47 | 5 | 78 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 16 | 0 | 0 | 0 | 12 | 0 | 0 | 24 | 1 | 0 | 0 |
+| Features | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 37 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Editor | 55 | 1 | 9 | 23 | 5 | 23 | 7 | 46 | 1 | 3 | 43 |
+| Editor | 53 | 1 | 9 | 23 | 0 | 23 | 7 | 53 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
