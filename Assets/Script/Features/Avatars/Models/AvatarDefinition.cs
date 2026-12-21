@@ -1,4 +1,4 @@
-// Assets/Script/Core/Avatars/AvatarDefinition.cs
+// Assets/Script/Features/Avatars/Models/AvatarDefinition.cs
 //
 // Metadados imutáveis de um avatar preset.
 // Instâncias vivem em AvatarCatalog — não devem ser criadas em runtime.

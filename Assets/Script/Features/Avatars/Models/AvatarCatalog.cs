@@ -1,4 +1,4 @@
-// Assets/Script/Core/Avatars/AvatarCatalog.cs
+// Assets/Script/Features/Avatars/Models/AvatarCatalog.cs
 //
 // Fonte única da verdade dos avatares preset.
 // Classe estática populada declarativamente — adicionar/remover avatar implica
