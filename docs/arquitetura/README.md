@@ -74,15 +74,19 @@ A pasta `Assets/Script/Infrastructure/LiteDB/Repositories` reúne Questions, Ran
 
 A pasta `Assets/Script/Infrastructure/Synchronization/Interfaces` reúne IImageSyncService, IQuestionSyncService, IRankingSyncService e IUserDataSyncService. As implementações permanecem em `Assets/Script/LiteDB/Services`. Em Play Mode, conferir o carregamento de dados e imagens em cache sem conexão e a atualização de perguntas, perfil e ranking após reconectar.
 
+### Etapa 4 — décimo nono lote concluído
+
+A pasta `Assets/Script/Features/Questions/Services` reúne QuestionFilterService, QuestionSessionSelector, QuestionSetManager e LevelCalculator. A antiga pasta QuestionMock foi movida e renomeada para Services. LevelCalculator calcula estatísticas por dificuldade das perguntas. A progressão do jogador continua em PlayerLevelService. Em Play Mode, conferir a seleção do banco, a distribuição das dificuldades e as estatísticas de questões respondidas.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 24 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 22 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
-| Assets/Script/QuestionSystem | 16 | Bancos locais em código, conjuntos, estatísticas e filtros |
+| Assets/Script/QuestionSystem | 14 | Bancos locais em código, conjuntos e estatísticas |
 | Assets/Script/Features/Authentication | 3 | Contratos de autenticação e estado da sessão local |
 | Assets/Script/Firebase | 7 | Autenticação, contratos, repositórios remotos e listeners |
 | Assets/Script/Infrastructure/Firebase | 19 | App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
@@ -93,7 +97,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 8 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 9 | Modelos, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 13 | Modelos, serviços, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
@@ -119,18 +123,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 39 | 8 | 7 | 31 | 13 | 4 | 0 | 9 | 0 | 3 | 0 |
+| Core | 37 | 8 | 7 | 31 | 13 | 4 | 0 | 9 | 0 | 3 | 0 |
 | Firebase | 10 | 6 | 0 | 16 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
 | LiteDB | 9 | 1 | 2 | 22 | 3 | 0 | 0 | 3 | 0 | 1 | 0 |
 | Infrastructure | 19 | 0 | 3 | 19 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
-| QuestionSystem | 17 | 1 | 0 | 1 | 25 | 0 | 0 | 1 | 0 | 0 | 0 |
-| Scenes | 102 | 8 | 0 | 17 | 16 | 54 | 5 | 50 | 16 | 6 | 0 |
+| QuestionSystem | 16 | 1 | 0 | 1 | 23 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Scenes | 100 | 8 | 0 | 17 | 14 | 54 | 5 | 54 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
+| Features | 4 | 0 | 0 | 0 | 2 | 0 | 0 | 13 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 58 | 1 | 9 | 23 | 30 | 26 | 7 | 15 | 1 | 3 | 43 |
+| Editor | 56 | 1 | 9 | 23 | 28 | 26 | 7 | 19 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
