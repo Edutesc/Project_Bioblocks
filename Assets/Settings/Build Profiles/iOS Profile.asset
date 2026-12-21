@@ -36,10 +36,10 @@ MonoBehaviour:
     m_path: Assets/Scenes/UserFeedback/UserFeedbackScene.unity
     m_guid: {}
   - m_enabled: 1
-    m_path: Assets/Scenes/Question/QuestionScene.unity
+    m_path: Assets/Scenes/Question/QuestionScene/QuestionScene.unity
     m_guid: {}
   - m_enabled: 1
-    m_path: Assets/Scenes/Question/AnswerScene.unity
+    m_path: Assets/Scenes/Question/AnswerScene/AnswerScene.unity
     m_guid: {}
   - m_enabled: 1
     m_path: Assets/Scenes/Bonus/BonusScene.unity
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_path: Assets/Scenes/Ranking/RankingScene.unity
     m_guid: {}
   - m_enabled: 1
-    m_path: Assets/Scenes/Question/ResetDatabaseView.unity
+    m_path: Assets/Scenes/Question/QuestionScene/ResetDatabaseView.unity
     m_guid: {}
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:

@@ -12,7 +12,7 @@ public class QuestionSceneIntegrationTests
     [TestCase("AnswerScene")]
     public void SceneHasExpectedComponentsAndValidBindings(string name)
     {
-        string path = $"Assets/Scenes/Question/{name}.unity";
+        string path = $"Assets/Scenes/Question/{name}/{name}.unity";
         Assert.IsTrue(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == path));
         var scene = EditorSceneManager.OpenPreviewScene(path);
         try
