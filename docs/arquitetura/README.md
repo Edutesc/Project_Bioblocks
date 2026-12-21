@@ -1,0 +1,106 @@
+# Arquitetura do BioBlocks
+
+Base auditada em `9ecae549` com Unity 6000.3.29f1. As etapas 1 a 3 registram o estado atual, as dependências e a convenção proposta. Todos os caminhos e namespaces de destino são planos de migração.
+
+## 1. Auditoria
+
+A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
+
+| Área atual | Arquivos C# | Responsabilidade observada |
+|---|---:|---|
+| Assets/Script/Core | 39 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
+| Assets/Script/QuestionSystem | 17 | Bancos locais em código, conjuntos, estatísticas e filtros |
+| Assets/Script/Firebase | 29 | Autenticação, contratos, repositórios remotos, listeners e Storage |
+| Assets/Script/LiteDB | 26 | Registros locais, repositórios, cache e sincronização |
+| Assets/Script/Databases | 1 | DatabaseExporter |
+| Assets/Script/UI e Utils | 6 | Efeitos, carregamento, formatação química e tentativas |
+| Assets/Scenes | 65 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
+
+Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em três locais, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
+
+### Fluxos que precisam permanecer estáveis
+
+- **Inicialização.** [AppContext](../../Assets/Script/Core/AppContext.cs) localiza componentes com GetComponent, constrói repositórios, injeta dependências e expõe serviços estáticos. Remover um componente do objeto pode interromper a inicialização mesmo com o projeto compilando.
+- **Perguntas.** Em Dev e Prod, FirestoreQuestionSource usa QuestionSyncService, que coordena FirestoreQuestionRepository, QuestionLocalRepository e sincronização de imagens. **Há perguntas no LiteDB.** [QuestionDB](../../Assets/Script/LiteDB/Models/QuestionDB.cs) faz a conversão com Question via FromDomain e ToDomain. QuestionPreviewMode usa HardcodedQuestionSource e FakeAnsweredQuestionsManager. Testar apenas a prévia deixa o armazenamento real sem cobertura.
+- **Blocos.** [QuestionContentAdapter](../../Assets/Scenes/Question/QuestionScene/AnswerScripts/QuestionContentAdapter.cs) faz a ponte em memória. QuestionUIManager ainda decide o layout por QuestionType.Image. ContentPreviewController exercita a renderização em separado. A imagem com o enunciado incorporado continua sendo um único recurso até haver texto e ilustração separados. Ver [conteúdo estruturado](../../StructuredContent.md).
+- **Interação.** QuestionManager coordena sessão, tempo e seleção. AnswerModalManager controla a cena aditiva. Verificar arraste antes da escolha com tempo correndo, bloqueio após a escolha, reabertura com a seleção preservada e feedback persistente. Confirmar que avançar limpa o estado e que rever uma resposta não pontua duas vezes.
+- **Progressão.** QuestionManager registra a sequência em QuestionBonusManager, cujo limiar padrão é cinco acertos. QuestionScoreManager chama PlayerLevelService.CheckAndHandleLevelUp, que consulta PlayerLevelConfig e concede bônus de nível. Há também bônus por conclusão de lista. Validar cada gatilho isolado e a coincidência de sequência e mudança de nível.
+- **Perfil e ranking.** UserDataStore concentra estado compartilhado. UserAvatarSyncHelper conhece UserHeaderManager. RankingManager obtém RankingSyncService via AppContext e lê o cache local. Verificar avatar após reiniciar, pontos semanais, ranking offline e atualização após reconectar.
+
+## 2. Dependências atuais
+
+Cada célula conta pares distintos de arquivos de origem e destino. A linha usa a coluna. A diagonal conta referências entre arquivos da mesma área. As áreas sem entradas foram omitidas das colunas.
+
+| Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | UI | Utils | Editor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Core | 50 | 25 | 23 | 13 | 4 | 0 | 0 | 0 | 0 |
+| Firebase | 26 | 34 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| LiteDB | 24 | 7 | 33 | 3 | 0 | 0 | 0 | 0 | 0 |
+| QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 |
+| Scenes | 128 | 23 | 14 | 20 | 93 | 5 | 4 | 3 | 0 |
+| Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 2 | 0 |
+| UI | 5 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Utils | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |
+| Editor | 71 | 8 | 27 | 30 | 29 | 7 | 0 | 1 | 43 |
+
+### Prioridades antes de separar assemblies
+
+1. **Core e cenas.** AppContext usa AnsweredQuestionsManager e IAnsweredQuestionsManager. FakeAnsweredQuestionsManager usa a mesma interface. UserAvatarSyncHelper acessa o cabeçalho. Levar o contrato de perguntas para Questions e fazer a UI observar a alteração de avatar elimina dependências de apresentação. Manter a montagem dos componentes em um único ponto.
+2. **Persistência.** AuthenticationRepository conhece IUserDataLocalRepository. Serviços em LiteDB também usam Firebase. Separar contratos de negócio e coordenação de sincronização antes de criar assemblies por tecnologia. Os ciclos da matriz são entre pastas, sem implicar ciclos entre cada par de classes.
+3. **Modelos compartilhados.** Entre arquivos de execução, 43 referenciam Question.cs, 33 referenciam UserData.cs e 27 referenciam AppContext.cs. Migrar esses tipos em mudanças pequenas, preservando nomes de campos, chaves, coleções, IDs e conversões.
+4. **Build iOS.** [A lista global](../../ProjectSettings/EditorBuildSettings.asset) habilita QuestionHintScene. [O perfil iOS](../../Assets/Settings/Build%20Profiles/iOS%20Profile.asset) usa `m_OverrideGlobalSceneList: 1` e omite essa cena, referenciada pelo campo hintSceneName de QuestionScene. Há risco de falha ao abrir a dica com esse perfil. Confirmar em build antes de corrigir em tarefa separada.
+5. **Editor.** QuestionSceneIntegrationTests e ContentRendererTests usam caminhos literais. Há dois tipos FakeAnsweredQuestionsManager em assemblies distintos, um em Core e outro em QuestionScoreManagerTests. Manter essa separação ao introduzir namespaces.
+
+### Como consultar e atualizar o inventário
+
+O [CSV](dependencias.csv) usa caminhos relativos à raiz e separa listas com `|`. Filtre a primeira coluna para encontrar as saídas de um arquivo. Busque o caminho completo na terceira coluna para localizar consumidores. A última coluna mostra ativos que apontam diretamente ao script. Uma célula vazia não prova que o script está sem uso.
+
+A análise encontrou 835 pares de arquivos e 113 pares script–ativo. Para repetir a medição na mesma configuração do Editor, use os seguintes critérios.
+
+1. Ler os arquivos, símbolos de compilação e referências dos arquivos de resposta de Assembly-CSharp e Assembly-CSharp-Editor em `Library/Bee/artifacts`. Criar compilações Roslyn separadas com a primeira referenciada pela segunda. Conferir o conjunto com os arquivos C# versionados em Assets, excluindo os oito do plugin NativeGallery.
+2. Para cada SimpleNameSyntax resolvido por GetSymbolInfo, obter o tipo nomeado ou o tipo que declara o membro e os arquivos de declaração da definição original. Deduplicar por origem e destino, removendo autorreferências. Agrupar pelo diretório abaixo de Script ou por Scenes e Editor.
+3. Cruzar o GUID do .meta de cada script com m_Script em 14 cenas, 29 prefabs e 17 arquivos .asset versionados em Assets. Deduplicar por script e caminho. Conferir também os perfis de build.
+
+A análise estática não cobre todas as chamadas implícitas, reflexão, eventos configurados no Inspector, referências indiretas via prefab, nomes de cena em strings ou outros símbolos de plataforma. As contagens medem vínculos, não frequência de execução.
+
+## 3. Estrutura e namespaces propostos
+
+Manter `Assets/Script` e organizar por funcionalidade. O modelo pertence ao módulo responsável por suas regras. Compartilhar um tipo entre telas não exige movê-lo para Core. Manter Content como módulo reutilizável por perguntas e pelo futuro livro.
+
+| Destino sob Assets/Script | Namespace proposto | Exemplos e origem |
+|---|---|---|
+| Core/Application | BioBlocks.Core.Application | AppContext e composição dos serviços |
+| Core/Navigation, Settings, Interfaces, Models | BioBlocks.Core seguido da subpasta | Navegação, ambiente e contratos ou tipos transversais |
+| Content/Models, Rendering, Styling, Validation, Services | BioBlocks.Content | ContentBlock, ContentDocument, ContentRenderer e validação. Preservar o namespace existente |
+| Features/Questions | BioBlocks.Features.Questions | Question, QuestionHint, QuestionSet, bancos, seleção, sessão, tempo e QuestionContentAdapter |
+| Features/Authentication | BioBlocks.Features.Authentication | Contratos de autenticação e estado da sessão |
+| Features/Player | BioBlocks.Features.Player | UserData, UserDataStore, PlayerLevelConfig e PlayerLevelService |
+| Features/Avatars | BioBlocks.Features.Avatars | Catálogo, definição e seleção de avatar |
+| Features/Ranking | BioBlocks.Features.Ranking | Ranking, contratos e apresentação semanal |
+| Features/Bonus | BioBlocks.Features.Bonus | BonusInfo, BonusType e concessão compartilhada. A sequência de respostas pertence a Questions |
+| Features/Pathway, UserFeedback | BioBlocks.Features.Pathway e BioBlocks.Features.UserFeedback | Trilha e formulários de avaliação |
+| Features/DigitalBook | BioBlocks.Features.DigitalBook | Futuro índice, capítulos e adaptadores para Content |
+| Infrastructure/Firebase, LiteDB, ImageCache, Synchronization | BioBlocks.Infrastructure seguido da subpasta | Repositórios concretos, QuestionDB, cache e sincronização |
+| UI/Components, Animations, Themes | BioBlocks.UI seguido da subpasta | Controles reutilizáveis de Scenes/Components e Script/UI |
+| Utilities | BioBlocks.Utilities | ChemicalFormatter e RetrySystem |
+
+Em cada funcionalidade, adicionar `Models`, `Services`, `Adapters`, `Interfaces` e `UI` ao caminho e ao namespace conforme a necessidade. Exemplo de destino para o adaptador de perguntas em `Assets/Script/Features/Questions/Adapters/QuestionContentAdapter.cs` com namespace `BioBlocks.Features.Questions.Adapters`. Usar PascalCase e nomes de arquivo iguais aos tipos principais. Evitar pastas vazias. Ao importar System, desambiguar AppContext com alias explícito se necessário.
+
+Manter cenas e seus coordenadores em `Assets/Scenes`. Usar, por exemplo, `BioBlocks.Scenes.Question.QuestionScene` e `BioBlocks.Scenes.Question.AnswerScene`. Manter ferramentas e testes em `Assets/Editor` e `Assets/Editor/Tests` com raízes `BioBlocks.Editor` e `BioBlocks.Editor.Tests`. Preservar caminhos de prefabs, Resources, imagens e plugins.
+
+### Direção pretendida
+
+- Cenas coordenam serviços das funcionalidades e componentes de UI. A UI compartilhada recebe dados e comunica ações.
+- Questions e DigitalBook convertem seus próprios modelos em ContentDocument. Content recebe imagens por contrato e pode usar Utilities. Hoje TextBlockView e ImageBlockView usam ChemicalFormatter.
+- Funcionalidades definem contratos de persistência. Infrastructure implementa esses contratos e traduz registros locais e remotos. Core/Application é o ponto de composição autorizado a conhecer implementações concretas.
+- Validar a direção das dependências antes de introduzir arquivos .asmdef. Pastas e namespaces por si só não impõem isolamento.
+
+### Sequência segura para as próximas etapas
+
+1. Registrar uma linha de base dos testes EditMode e dos fluxos acima. Começar por utilitários e componentes com poucos consumidores. Manter Content estável.
+2. Separar movimentos físicos e mudanças de namespace em commits distintos. Mover cada arquivo pelo Unity ou junto com seu .meta, preservando o GUID. Conferir caminhos literais, referências por reflexão e tipos serializados por nome.
+3. Extrair contratos e adaptadores de Questions, depois revisar jogador, avatares, ranking e bônus. Isolar persistência e composição por último. Evitar mudanças de esquema na mesma etapa.
+4. A cada lote, recompilar, executar EditMode, abrir cenas e prefabs afetados, verificar scripts ausentes e testar os fluxos relevantes em Play Mode. Conferir cache frio, cache existente, reconexão e perfis de build. Em caso de regressão, reverter o lote antes de avançar.
