@@ -78,15 +78,19 @@ A pasta `Assets/Script/Infrastructure/Synchronization/Interfaces` reúne IImageS
 
 A pasta `Assets/Script/Features/Questions/Services` reúne QuestionFilterService, QuestionSessionSelector, QuestionSetManager e LevelCalculator. A antiga pasta QuestionMock foi movida e renomeada para Services. LevelCalculator calcula estatísticas por dificuldade das perguntas. A progressão do jogador continua em PlayerLevelService. Em Play Mode, conferir a seleção do banco, a distribuição das dificuldades e as estatísticas de questões respondidas.
 
+### Etapa 4 — vigésimo lote concluído
+
+A pasta `Assets/Script/Features/Questions/Interfaces` reúne IAnsweredQuestionsManager, IQuestionDatabase, IQuestionSource e IStatisticsProvider. As implementações permanecem nas pastas originais. O gerenciador simulado agora referencia o contrato fora da cena. Em Play Mode, conferir a origem das perguntas na prévia e em Dev, o histórico de respostas e o total de questões usado na progressão.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 22 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 20 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
-| Assets/Script/QuestionSystem | 14 | Bancos locais em código, conjuntos e estatísticas |
+| Assets/Script/QuestionSystem | 13 | Bancos locais em código, conjuntos e estatísticas |
 | Assets/Script/Features/Authentication | 3 | Contratos de autenticação e estado da sessão local |
 | Assets/Script/Firebase | 7 | Autenticação, contratos, repositórios remotos e listeners |
 | Assets/Script/Infrastructure/Firebase | 19 | App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
@@ -97,16 +101,16 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 8 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 13 | Modelos, serviços, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 17 | Interfaces, modelos, serviços, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
 | Assets/Script/Features/Player | 3 | Contrato e configuração de níveis, painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 4 | Catálogo, definição, contrato de seleção e célula de avatar |
-| Assets/Scenes | 42 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Scenes | 41 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
-Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em quatro locais, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
+Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
 
 ### Fluxos que precisam permanecer estáveis
 
@@ -123,22 +127,22 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 37 | 8 | 7 | 31 | 13 | 4 | 0 | 9 | 0 | 3 | 0 |
+| Core | 31 | 8 | 7 | 31 | 11 | 2 | 0 | 18 | 0 | 3 | 0 |
 | Firebase | 10 | 6 | 0 | 16 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
-| LiteDB | 9 | 1 | 2 | 22 | 3 | 0 | 0 | 3 | 0 | 1 | 0 |
+| LiteDB | 9 | 1 | 2 | 22 | 2 | 0 | 0 | 4 | 0 | 1 | 0 |
 | Infrastructure | 19 | 0 | 3 | 19 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
-| QuestionSystem | 16 | 1 | 0 | 1 | 23 | 0 | 0 | 1 | 0 | 0 | 0 |
-| Scenes | 100 | 8 | 0 | 17 | 14 | 54 | 5 | 54 | 16 | 6 | 0 |
+| QuestionSystem | 14 | 1 | 0 | 1 | 12 | 0 | 0 | 12 | 0 | 0 | 0 |
+| Scenes | 96 | 8 | 0 | 17 | 12 | 47 | 5 | 67 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 4 | 0 | 0 | 0 | 2 | 0 | 0 | 13 | 1 | 0 | 0 |
+| Features | 6 | 0 | 0 | 0 | 2 | 0 | 0 | 14 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Databases | 1 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 56 | 1 | 9 | 23 | 28 | 26 | 7 | 19 | 1 | 3 | 43 |
+| Databases | 1 | 0 | 0 | 0 | 10 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Editor | 55 | 1 | 9 | 23 | 25 | 23 | 7 | 26 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
-1. **Core e cenas.** AppContext usa AnsweredQuestionsManager e IAnsweredQuestionsManager. FakeAnsweredQuestionsManager usa a mesma interface. UserAvatarSyncHelper acessa o cabeçalho. Levar o contrato de perguntas para Questions e fazer a UI observar a alteração de avatar elimina dependências de apresentação. Manter a montagem dos componentes em um único ponto.
+1. **Core e cenas.** AppContext usa AnsweredQuestionsManager e IAnsweredQuestionsManager. FakeAnsweredQuestionsManager usa a mesma interface. UserAvatarSyncHelper acessa o cabeçalho. O contrato já está em Features/Questions. AppContext ainda referencia a implementação da cena. Fazer a UI observar a alteração de avatar reduziria o acoplamento com o cabeçalho. Manter a montagem dos componentes em um único ponto.
 2. **Persistência.** AuthenticationRepository conhece IUserDataLocalRepository. Serviços em LiteDB também usam Firebase. Separar contratos de negócio e coordenação de sincronização antes de criar assemblies por tecnologia. Os ciclos da matriz são entre pastas, sem implicar ciclos entre cada par de classes.
 3. **Modelos compartilhados.** Entre arquivos de execução, 43 referenciam Question.cs, 33 referenciam UserData.cs e 27 referenciam AppContext.cs. Migrar esses tipos em mudanças pequenas, preservando nomes de campos, chaves, coleções, IDs e conversões.
 4. **Build iOS.** [A lista global](../../ProjectSettings/EditorBuildSettings.asset) habilita QuestionHintScene. [O perfil iOS](../../Assets/Settings/Build%20Profiles/iOS%20Profile.asset) usa `m_OverrideGlobalSceneList: 1` e omite essa cena, referenciada pelo campo hintSceneName de QuestionScene. Há risco de falha ao abrir a dica com esse perfil. Confirmar em build antes de corrigir em tarefa separada.
