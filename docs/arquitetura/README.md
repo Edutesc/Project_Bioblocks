@@ -2,6 +2,10 @@
 
 Base auditada em `9ecae549` com Unity 6000.3.29f1. As etapas 1 a 3 registram o estado atual, as dependências e a convenção proposta. Todos os caminhos e namespaces de destino são planos de migração.
 
+### Etapa 4 — primeiro lote concluído
+
+A pasta `Assets/Script/Utils` passou a se chamar `Utilities`, com ChemicalFormatter e RetrySystem. ButtonDisabledOverlay e LoadingProgressUI passaram para `Assets/Script/UI/Components`. ButtonPressEffect passou para `Assets/Script/UI/Animations`. Os cinco scripts não referenciam outros arquivos C# do aplicativo. Os caminhos no inventário refletem essas mudanças. Os GUIDs e namespaces originais foram mantidos.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -14,7 +18,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Firebase | 29 | Autenticação, contratos, repositórios remotos, listeners e Storage |
 | Assets/Script/LiteDB | 26 | Registros locais, repositórios, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
-| Assets/Script/UI e Utils | 6 | Efeitos, carregamento, formatação química e tentativas |
+| Assets/Script/UI e Utilities | 6 | Efeitos, carregamento, formatação química e tentativas |
 | Assets/Scenes | 65 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
@@ -33,7 +37,7 @@ Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e s
 
 Cada célula conta pares distintos de arquivos de origem e destino. A linha usa a coluna. A diagonal conta referências entre arquivos da mesma área. As áreas sem entradas foram omitidas das colunas.
 
-| Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | UI | Utils | Editor |
+| Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Core | 50 | 25 | 23 | 13 | 4 | 0 | 0 | 0 | 0 |
 | Firebase | 26 | 34 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -42,7 +46,7 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | Scenes | 128 | 23 | 14 | 20 | 93 | 5 | 4 | 3 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 2 | 0 |
 | UI | 5 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Utils | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |
 | Editor | 71 | 8 | 27 | 30 | 29 | 7 | 0 | 1 | 43 |
 
