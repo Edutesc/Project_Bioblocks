@@ -34,20 +34,24 @@ Em `Assets/Script/Features/Avatars`, Models reúne AvatarDefinition e AvatarCata
 
 Em `Assets/Script/Features`, Bonus/Models reúne BonusInfo e BonusType. Player/Interfaces contém IPlayerLevelService e Player/Settings contém PlayerLevelConfig. PlayerLevelService continua em Core/Player. Os quatro arquivos mantêm o namespace global e os campos originais. Em Play Mode, conferir a sequência de cinco acertos, a mudança de nível e a manutenção dos pontos ao reabrir o app.
 
+### Etapa 4 — nono lote concluído
+
+Em `Assets/Script/Features/Questions`, Models reúne AnsweredQuestionList.cs, QuestionHint.cs e QuestionStats.cs. Settings contém QuestionLevelConfig.cs, que define os temas dos níveis de perguntas. O ativo QuestionLevelConfig.asset permanece na pasta da cena. O modelo Question e as chaves de armazenamento permanecem em Core/Models. Em Play Mode, conferir dicas, histórico de respostas e temas das alternativas em níveis diferentes.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 28 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 25 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
-| Assets/Script/QuestionSystem | 17 | Bancos locais em código, conjuntos, estatísticas e filtros |
+| Assets/Script/QuestionSystem | 16 | Bancos locais em código, conjuntos, estatísticas e filtros |
 | Assets/Script/Firebase | 29 | Autenticação, contratos, repositórios remotos, listeners e Storage |
 | Assets/Script/LiteDB | 26 | Registros locais, repositórios, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions/UI | 5 | Apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 9 | Modelos, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
@@ -56,7 +60,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Scenes | 42 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
-Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em três locais, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
+Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em quatro locais, incluindo `Core/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
 
 ### Fluxos que precisam permanecer estáveis
 
@@ -73,17 +77,17 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 40 | 25 | 23 | 13 | 4 | 0 | 6 | 0 | 3 | 0 |
-| Firebase | 24 | 34 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
-| LiteDB | 23 | 7 | 33 | 3 | 0 | 0 | 0 | 0 | 1 | 0 |
-| QuestionSystem | 18 | 1 | 1 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Scenes | 109 | 23 | 14 | 20 | 54 | 5 | 27 | 16 | 6 | 0 |
+| Core | 39 | 25 | 23 | 13 | 4 | 0 | 7 | 0 | 3 | 0 |
+| Firebase | 18 | 34 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | 0 |
+| LiteDB | 22 | 7 | 33 | 3 | 0 | 0 | 1 | 0 | 1 | 0 |
+| QuestionSystem | 17 | 1 | 1 | 25 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Scenes | 102 | 23 | 14 | 16 | 54 | 5 | 38 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
 | Features | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 |
 | UI | 3 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 1 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 63 | 8 | 27 | 30 | 26 | 7 | 8 | 1 | 3 | 43 |
+| Editor | 58 | 8 | 27 | 30 | 26 | 7 | 13 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
