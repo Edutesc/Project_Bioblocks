@@ -82,6 +82,10 @@ A pasta `Assets/Script/Features/Questions/Services` reúne QuestionFilterService
 
 A pasta `Assets/Script/Features/Questions/Interfaces` reúne IAnsweredQuestionsManager, IQuestionDatabase, IQuestionSource e IStatisticsProvider. As implementações permanecem nas pastas originais. O gerenciador simulado agora referencia o contrato fora da cena. Em Play Mode, conferir a origem das perguntas na prévia e em Dev, o histórico de respostas e o total de questões usado na progressão.
 
+### Etapa 4 — vigésimo primeiro lote concluído
+
+A pasta `Assets/Script/Features/Questions/Databases` reúne os dez bancos de perguntas definidos em C#. HardcodedQuestionSource continua em Core/Questions e usa os mesmos tipos no modo de prévia. Em Play Mode, conferir a seleção dos bancos e o carregamento de perguntas com texto e imagem na prévia.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -90,7 +94,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 |---|---:|---|
 | Assets/Script/Core | 20 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
-| Assets/Script/QuestionSystem | 13 | Bancos locais em código, conjuntos e estatísticas |
+| Assets/Script/QuestionSystem | 3 | Conjuntos e estatísticas |
 | Assets/Script/Features/Authentication | 3 | Contratos de autenticação e estado da sessão local |
 | Assets/Script/Firebase | 7 | Autenticação, contratos, repositórios remotos e listeners |
 | Assets/Script/Infrastructure/Firebase | 19 | App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
@@ -101,7 +105,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 8 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 16 | Painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 17 | Interfaces, modelos, serviços, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 27 | Bancos em código, interfaces, modelos, serviços, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 7 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking/UI | 2 | Linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
@@ -127,18 +131,18 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 31 | 8 | 7 | 31 | 11 | 2 | 0 | 18 | 0 | 3 | 0 |
+| Core | 31 | 8 | 7 | 31 | 1 | 2 | 0 | 28 | 0 | 3 | 0 |
 | Firebase | 10 | 6 | 0 | 16 | 0 | 0 | 0 | 8 | 0 | 1 | 0 |
 | LiteDB | 9 | 1 | 2 | 22 | 2 | 0 | 0 | 4 | 0 | 1 | 0 |
 | Infrastructure | 19 | 0 | 3 | 19 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
-| QuestionSystem | 14 | 1 | 0 | 1 | 12 | 0 | 0 | 12 | 0 | 0 | 0 |
+| QuestionSystem | 4 | 1 | 0 | 1 | 2 | 0 | 0 | 2 | 0 | 0 | 0 |
 | Scenes | 96 | 8 | 0 | 17 | 12 | 47 | 5 | 67 | 16 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 6 | 0 | 0 | 0 | 2 | 0 | 0 | 14 | 1 | 0 | 0 |
+| Features | 16 | 0 | 0 | 0 | 12 | 0 | 0 | 24 | 1 | 0 | 0 |
 | UI | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 3 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Databases | 1 | 0 | 0 | 0 | 10 | 0 | 0 | 1 | 0 | 0 | 0 |
-| Editor | 55 | 1 | 9 | 23 | 25 | 23 | 7 | 26 | 1 | 3 | 43 |
+| Databases | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 |
+| Editor | 55 | 1 | 9 | 23 | 5 | 23 | 7 | 46 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 

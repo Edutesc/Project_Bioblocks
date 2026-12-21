@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// IQuestionSource que carrega questões diretamente das classes C# hardcoded
-/// (os arquivos em Script/QuestionSystem/Databases/).
+/// (os arquivos em Script/Features/Questions/Databases/).
 ///
 /// Usado exclusivamente no questionPreviewMode para que criadores de conteúdo
 /// possam visualizar e editar questões sem nenhuma dependência de Firebase,
