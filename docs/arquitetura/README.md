@@ -28,7 +28,7 @@ RankingRowUI e WeekResetCountdown passaram para Ranking/UI, BonusUIElements para
 
 ### Etapa 4 — sétimo lote concluído
 
-Em `Assets/Script/Features/Avatars`, Models reúne AvatarDefinition e AvatarCatalog, Interfaces contém IAvatarSelectionService e UI contém AvatarCellController. AvatarSelectionService permanece em Core/Avatars e AvatarCatalogPanelController permanece em Scenes/Components/AvatarCatalog. Os recursos continuam em Assets/Resources/Avatars. Em Play Mode, conferir a seleção no catálogo, a atualização do cabeçalho e a persistência da escolha após reiniciar.
+Em `Assets/Script/Features/Avatars`, Models reúne AvatarDefinition e AvatarCatalog, Interfaces contém IAvatarSelectionService e UI contém AvatarCellController. Naquele lote, AvatarSelectionService permaneceu em Core/Avatars e AvatarCatalogPanelController em Scenes/Components/AvatarCatalog. Os recursos continuam em Assets/Resources/Avatars. Em Play Mode, conferir a seleção no catálogo, a atualização do cabeçalho e a persistência da escolha após reiniciar.
 
 ### Etapa 4 — oitavo lote concluído
 
@@ -130,13 +130,17 @@ ILiteDBManager e LiteDBManager passaram para Infrastructure/LiteDB. FirestoreQue
 
 A pasta Services passou de Assets/Script/LiteDB para Assets/Script/Infrastructure/Synchronization. ImageSyncService, QuestionSyncService, RankingSyncService e UserDataSyncService mantêm seus GUIDs e as referências na cena Initialization. A antiga pasta LiteDB ficou vazia e seu metadado de pasta foi removido após verificar que o GUID não era referenciado. Em Play Mode, conferir o funcionamento offline com cache e a atualização de imagens, perguntas, ranking e usuários após reconectar.
 
+### Etapa 4 — trigésimo terceiro lote concluído
+
+AvatarSelectionService passou para Features/Avatars/Services e AvatarCatalogPanelController para Features/Avatars/UI. A cena Initialization mantém os vínculos dos dois componentes. As pastas antigas Core/Avatars e Scenes/Components/AvatarCatalog ficaram vazias e seus metadados de pasta sem referências foram removidos. Os recursos, identificadores e operações de persistência dos avatares permanecem iguais. Em Play Mode, conferir abertura do catálogo, escolha, atualização do cabeçalho e recuperação da seleção após reiniciar.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 11 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 10 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
 | Assets/Script/Features/Authentication | 4 | Contratos, sessão local e interface de reautenticação |
@@ -155,9 +159,9 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Features/Ranking | 3 | Modelo, linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
 | Assets/Script/Features/Player | 7 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
-| Assets/Script/Features/Avatars | 5 | Catálogo, definição, contrato de seleção, sincronização e célula de avatar |
+| Assets/Script/Features/Avatars | 7 | Catálogo, definição, contrato e serviço de seleção, sincronização e interface de avatar |
 | Assets/Script/Features/Pathway/UI | 1 | Botão de seleção da trilha |
-| Assets/Scenes | 23 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Scenes | 22 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador em Features/Questions/Adapters. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -177,13 +181,13 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 16 | 6 | 38 | 1 | 1 | 0 | 35 | 0 | 2 | 0 |
+| Core | 15 | 5 | 37 | 1 | 1 | 0 | 32 | 0 | 2 | 0 |
 | Firebase | 1 | 2 | 17 | 0 | 0 | 0 | 18 | 0 | 1 | 0 |
 | Infrastructure | 1 | 1 | 45 | 0 | 1 | 0 | 36 | 0 | 1 | 0 |
 | QuestionSystem | 2 | 1 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
-| Scenes | 37 | 7 | 22 | 3 | 19 | 2 | 125 | 16 | 6 | 0 |
+| Scenes | 36 | 7 | 22 | 3 | 18 | 2 | 120 | 15 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 5 | 0 | 2 | 0 | 6 | 3 | 79 | 5 | 1 | 0 |
+| Features | 6 | 1 | 3 | 0 | 6 | 3 | 89 | 6 | 1 | 0 |
 | UI | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 4 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
