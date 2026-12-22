@@ -138,6 +138,10 @@ AvatarSelectionService passou para Features/Avatars/Services e AvatarCatalogPane
 
 TopBarManager passou para UI/Components/Navigation, junto das demais barras. QuestionUIManager passou para Features/Questions/UI e QuestionSceneBonusManager para Infrastructure/Firebase/BonusRepository. Todos os GUIDs, campos e regras de apresentação, navegação e bônus permanecem iguais. Em Play Mode, conferir a navegação superior, exibição de perguntas com texto e imagem e ativação dos bônus.
 
+### Etapa 4 — trigésimo quinto lote concluído
+
+IFirestoreRepository e UserRealtimeListenerService passaram para Infrastructure/Firebase/Firestore. FirestoreRepository permanece na pasta anterior. Os contratos, os caminhos de documentos e os callbacks de pontuação e questões respondidas permanecem iguais. Em Play Mode, conferir atualização do perfil, pontuação e histórico após reconectar, assim como cancelamento dos listeners ao sair da conta.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -148,8 +152,8 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
 | Assets/Script/Features/Authentication | 4 | Contratos, sessão local e interface de reautenticação |
-| Assets/Script/Firebase | 4 | Autenticação, contratos, repositórios remotos e listeners |
-| Assets/Script/Infrastructure/Firebase | 23 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
+| Assets/Script/Firebase | 2 | Repositórios de autenticação e Firestore |
+| Assets/Script/Infrastructure/Firebase | 25 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
 | Assets/Script/Infrastructure/ImageCache | 6 | Serviço de cache, manifesto, contrato, implementação de teste e repositório local de imagens |
 | Assets/Script/Infrastructure/LiteDB/Models | 4 | Registros locais de imagens, perguntas, ranking e usuários |
 | Assets/Script/Infrastructure/LiteDB/Repositories | 6 | Contratos e repositórios locais de perguntas, ranking e usuários |
@@ -185,17 +189,17 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 15 | 5 | 37 | 1 | 1 | 0 | 32 | 0 | 2 | 0 |
-| Firebase | 1 | 2 | 17 | 0 | 0 | 0 | 18 | 0 | 1 | 0 |
-| Infrastructure | 2 | 1 | 47 | 0 | 0 | 0 | 39 | 0 | 1 | 0 |
-| QuestionSystem | 2 | 1 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
-| Scenes | 33 | 7 | 22 | 3 | 14 | 2 | 113 | 13 | 5 | 0 |
+| Core | 15 | 2 | 40 | 1 | 1 | 0 | 32 | 0 | 2 | 0 |
+| Firebase | 1 | 0 | 19 | 0 | 0 | 0 | 10 | 0 | 0 | 0 |
+| Infrastructure | 2 | 0 | 48 | 0 | 0 | 0 | 47 | 0 | 2 | 0 |
+| QuestionSystem | 2 | 0 | 2 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
+| Scenes | 33 | 0 | 29 | 3 | 14 | 2 | 113 | 13 | 5 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 7 | 1 | 4 | 0 | 5 | 3 | 92 | 7 | 2 | 0 |
+| Features | 7 | 0 | 5 | 0 | 5 | 3 | 92 | 7 | 2 | 0 |
 | UI | 6 | 0 | 1 | 0 | 0 | 0 | 6 | 7 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Editor | 15 | 1 | 31 | 0 | 13 | 7 | 102 | 1 | 3 | 43 |
+| Editor | 15 | 0 | 32 | 0 | 13 | 7 | 102 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
