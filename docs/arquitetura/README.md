@@ -162,6 +162,14 @@ QuestionLoadManager e AnsweredQuestionsManager passaram para Features/Questions/
 
 AuthenticationRepository e FirestoreRepository passaram, respectivamente, para Infrastructure/Firebase/Authentication e Infrastructure/Firebase/Firestore. A antiga árvore Assets/Script/Firebase ficou vazia e seus metadados de pasta sem referências foram removidos. Os tipos, contratos, chaves e operações no Firebase permanecem iguais. Em Play Mode, conferir autenticação, recuperação da sessão, pontuação e sincronização em ambiente de desenvolvimento.
 
+### Recuperação do cache do Unity após o lote 40
+
+O Editor apresentou `CS2001` para caminhos anteriores de AuthenticationRepository e FirestoreRepository, além de erros `ExtensionOfNativeClass` durante o carregamento de cenas. A comparação com o estado anterior à reorganização confirmou que os GUIDs e os metadados de todos os scripts foram preservados e que as cenas, prefabs e ativos versionados estavam intactos.
+
+A atualização simples de ativos não corrigiu o cache. Com o Editor fechado, os diretórios gerados `Library/Bee` e `Library/ScriptAssemblies` foram movidos para uma cópia temporária. O Unity 6000.3.29f1 recompilou o projeto e executou a suíte EditMode, com 414 testes aprovados, nenhum reprovado e um ignorado. Ao reabrir o Editor, Initialization completou a configuração dos serviços e navegou para PathwayScene em Dev, com zero erros no Console.
+
+Antes de continuar a reorganização, recompilar no Unity e verificar a inicialização em Play Mode. Se os caminhos antigos persistirem após Refresh, fechar o Editor e reconstruir apenas os caches de compilação indicados acima. Manter Assets, ProjectSettings e os dados locais do jogador intactos. A validação de builds de dispositivos ainda requer uma execução específica por plataforma.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
