@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using BioBlocks.Content;
 
 namespace QuestionSystem
 {
@@ -74,6 +75,15 @@ namespace QuestionSystem
         {
             if (q == null) yield break;
             string topic = q.topic;
+
+            if (ContentDocumentValidator.TryValidate(q.questionContent, out _))
+            {
+                foreach (var block in q.questionContent.blocks)
+                {
+                    if (block.type == ContentBlockType.Image)
+                        yield return StripExtension(block.imagePath);
+                }
+            }
 
             if (q.questionType == QuestionType.Image && !string.IsNullOrEmpty(q.questionImagePath))
             {

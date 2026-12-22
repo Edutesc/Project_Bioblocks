@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using LiteDB;
 using QuestionSystem;
+using BioBlocks.Content;
+using UnityEngine;
 
 /// <summary>
 /// Modelo de persistência local (LiteDB) para questões baixadas do Firestore.
@@ -17,6 +19,8 @@ public class QuestionDB
     // ── Campos de domínio (espelho de Question) ───────────────────────────────
     public string   QuestionDatabankName  { get; set; }
     public string   QuestionText          { get; set; }
+    // Campo opcional. Documentos de cache antigos não possuem esta propriedade.
+    public string QuestionContentJson { get; set; }
     public string[] Answers               { get; set; }
     public int      CorrectIndex          { get; set; }
     public int      QuestionNumber        { get; set; }
@@ -60,6 +64,7 @@ public class QuestionDB
             GlobalId              = string.IsNullOrEmpty(q.globalId) ? $"{q.questionDatabankName}_{q.questionNumber:D3}" : q.globalId,
             QuestionDatabankName  = q.questionDatabankName  ?? "",
             QuestionText          = q.questionText          ?? "",
+            QuestionContentJson   = q.questionContent == null ? null : JsonUtility.ToJson(q.questionContent),
             Answers               = q.answers               ?? new string[0],
             CorrectIndex          = q.correctIndex,
             QuestionNumber        = q.questionNumber,
@@ -82,6 +87,20 @@ public class QuestionDB
         };
     }
 
+    private ContentDocument ReadContent()
+    {
+        if (string.IsNullOrWhiteSpace(QuestionContentJson)) return null;
+        try
+        {
+            var content = JsonUtility.FromJson<ContentDocument>(QuestionContentJson);
+            return ContentDocumentValidator.TryValidate(content, out _) ? content : null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
     public Question ToDomain()
     {
         return new Question
@@ -89,6 +108,7 @@ public class QuestionDB
             globalId              = GlobalId,
             questionDatabankName  = QuestionDatabankName,
             questionText          = QuestionText,
+            questionContent       = ReadContent(),
             answers               = Answers ?? new string[0],
             correctIndex          = CorrectIndex,
             questionNumber        = QuestionNumber,

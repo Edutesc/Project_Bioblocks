@@ -1,4 +1,5 @@
 using BioBlocks.Content;
+using UnityEngine;
 
 namespace QuestionSystem
 {
@@ -10,6 +11,13 @@ namespace QuestionSystem
             document = null;
             error = "Questão ausente ou tipo de enunciado desconhecido.";
             if (source == null) return false;
+            if (ContentDocumentValidator.TryValidate(source.questionContent, out _))
+            {
+                // O leitor recebe uma cópia independente, como na adaptação legada.
+                document = JsonUtility.FromJson<ContentDocument>(JsonUtility.ToJson(source.questionContent));
+                error = null;
+                return true;
+            }
 
             var block = new ContentBlock { blockId = "prompt" };
             switch (source.questionType)

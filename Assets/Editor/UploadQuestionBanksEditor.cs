@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using QuestionSystem;
+using BioBlocks.Content;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -229,6 +230,10 @@ public class UploadQuestionBanksEditor : EditorWindow
                                 : a)
                         : q.answers;
 
+                    if (q.questionContent != null &&
+                        !ContentDocumentValidator.TryValidate(q.questionContent, out var contentError))
+                        throw new InvalidOperationException($"Questão {q.globalId}: {contentError}");
+
                     var questionData = new QuestionData
                     {
                         globalId = string.IsNullOrEmpty(q.globalId)
@@ -237,6 +242,8 @@ public class UploadQuestionBanksEditor : EditorWindow
                         questionDatabankName = q.questionDatabankName,
                         questionNumber = q.questionNumber,
                         questionText = q.questionText,
+                        hasQuestionContent = q.questionContent != null,
+                        questionContent = q.questionContent,
                         answers = resolvedAnswers,
                         correctIndex = q.correctIndex,
                         questionType = q.questionType.ToString().ToLower(),
@@ -376,6 +383,9 @@ public class UploadQuestionBanksEditor : EditorWindow
         public string questionDatabankName;
         public int questionNumber;
         public string questionText;
+        // JsonUtility pode serializar referências nulas como objetos vazios.
+        public bool hasQuestionContent;
+        public ContentDocument questionContent;
         public string[] answers;
         public int correctIndex;
         public string questionType;

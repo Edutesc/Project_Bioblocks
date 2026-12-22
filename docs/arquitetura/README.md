@@ -197,7 +197,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Scenes | 15 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
-Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador em Features/Questions/Adapters. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
+Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador em Features/Questions/Adapters. As duas cenas de perguntas usam subpastas chamadas `Scripts` para seus coordenadores.
 
 ### Fluxos que precisam permanecer estáveis
 
@@ -215,13 +215,13 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | Origem | Core | Infrastructure | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Core | 11 | 39 | 0 | 0 | 18 | 0 | 2 | 0 |
-| Infrastructure | 3 | 67 | 0 | 0 | 57 | 0 | 2 | 0 |
+| Infrastructure | 3 | 67 | 0 | 5 | 57 | 0 | 2 | 0 |
 | Scenes | 28 | 25 | 4 | 2 | 100 | 13 | 3 | 0 |
 | Content | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 16 | 14 | 6 | 3 | 152 | 7 | 4 | 0 |
+| Features | 16 | 14 | 6 | 7 | 152 | 7 | 4 | 0 |
 | UI | 6 | 1 | 0 | 0 | 6 | 7 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 14 | 32 | 9 | 7 | 107 | 1 | 3 | 43 |
+| Editor | 14 | 33 | 9 | 9 | 108 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
@@ -235,7 +235,7 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 O [CSV](dependencias.csv) usa caminhos relativos à raiz e separa listas com `|`. Filtre a primeira coluna para encontrar as saídas de um arquivo. Busque o caminho completo na terceira coluna para localizar consumidores. A última coluna mostra ativos que apontam diretamente ao script. Uma célula vazia não prova que o script está sem uso.
 
-A análise encontrou 835 pares de arquivos e 113 pares script–ativo. Para repetir a medição na mesma configuração do Editor, use os seguintes critérios.
+A análise atualizada após a implementação de questionContent encontrou 848 pares de arquivos e 113 pares script–ativo. Para repetir a medição na mesma configuração do Editor, use os seguintes critérios.
 
 1. Ler os arquivos, símbolos de compilação e referências dos arquivos de resposta de Assembly-CSharp e Assembly-CSharp-Editor em `Library/Bee/artifacts`. Criar compilações Roslyn separadas com a primeira referenciada pela segunda. Conferir o conjunto com os arquivos C# versionados em Assets, excluindo os oito do plugin NativeGallery.
 2. Para cada SimpleNameSyntax resolvido por GetSymbolInfo, obter o tipo nomeado ou o tipo que declara o membro e os arquivos de declaração da definição original. Deduplicar por origem e destino, removendo autorreferências. Agrupar pelo diretório abaixo de Script ou por Scenes e Editor.

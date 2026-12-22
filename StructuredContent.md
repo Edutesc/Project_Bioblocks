@@ -4,7 +4,7 @@
 
 - Em Dev e Prod, AppContext conecta FirestoreQuestionSource ao serviço de sincronização. FirestoreQuestionRepository lê Questions. QuestionLocalRepository grava a coleção questions do LiteDB com QuestionDB.FromDomain e reconstrói o domínio com ToDomain.
 - No Preview de questões, HardcodedQuestionSource fornece o modelo Question. QuestionUIManager seleciona texto ou imagem conforme questionType.
-- Os blocos vivem em memória. O adaptador lê os campos existentes sem escrever em Question, QuestionDB, cache ou Firestore. A versão do documento pertence ao novo formato.
+- Question tem o campo opcional questionContent. O Firestore lê esse campo como mapa aninhado e QuestionDB guarda QuestionContentJson como JSON opcional no LiteDB. Documentos antigos continuam usando os campos questionText, questionType e questionImagePath. A versão do documento pertence ao novo formato.
 - O leitor não conhece a sessão, o usuário nem eventos de resposta. A apresentação em produção continua a cargo de QuestionScene e AnswerScene.
 
 ## Antes da integração
@@ -25,9 +25,17 @@ A cena fica fora do build. As imagens de demonstração são referências locais
 - Cada documento tem uma lista não vazia de blocos em ordem de leitura. Cada bloco tem um identificador único dentro do documento.
 - Text e Heading aceitam texto e a formatação de índices e cargas de ChemicalFormatter. Heading aceita níveis de 1 a 3. Ambos usam TextBlockView com prefabs distintos. Os caracteres exibidos dependem do atlas da fonte selecionada.
 - Image pede uma chave de imagem e largura maior que zero e até 100% da coluna útil. Admite legenda e descrição alternativa. Se o provedor não encontrar a imagem, o leitor mostra a descrição ou um aviso.
-- QuestionContentAdapter.TryCreate produz um único bloco por questão legada. Uma questão de imagem continua a usar a imagem como enunciado. O texto legado fica disponível como descrição alternativa.
+- QuestionContentAdapter.TryCreate prioriza uma cópia de questionContent válido e produz um único bloco por questão legada ou com conteúdo estruturado inválido. Uma questão de imagem continua a usar a imagem como enunciado. O texto legado fica disponível como descrição alternativa.
 - ContentRenderer.TryRender valida o documento antes de substituir o conteúdo atual. Um documento inválido preserva a leitura anterior e fornece um diagnóstico. O provedor síncrono da prévia serve apenas imagens locais. A sincronização assíncrona de imagens e a integração à QuestionScene ficam para as próximas fases.
 
 ## Testes
 
 No Test Runner do Unity, execute a suíte EditMode. StructuredContentTests cobre o modelo, a validação e a conversão de questões, inclusive a ida e volta por QuestionDB em memória. ContentRendererTests também entra em Play Mode para exercitar a cena de prévia, redimensionamento, legendas e imagem ausente.
+
+## Persistência do questionContent
+
+A versão 1 usa `schemaVersion: 1` e uma lista ordenada de blocos. Os tipos numéricos são 0 (Text), 1 (Image) e 2 (Heading). O campo Firestore `questionContent` é opcional. Um mapa inválido ou de versão desconhecida deixa disponíveis os campos legados; no cache, a propriedade opcional QuestionContentJson permite abrir os documentos já gravados sem migração destrutiva.
+
+Os blocos de imagem devem usar a chave relativa à raiz Question do Storage (por exemplo, proteins/coluna_cromatografica). O pré-carregamento também enumera essas chaves. O carregamento e a renderização assíncrona na QuestionScene ainda serão integrados em etapa posterior. Até lá, manter os campos legados preenchidos para a apresentação atual em produção.
+
+O uploader do Editor e o código local da Cloud Function uploadQuestionBanks aceitam o conteúdo estruturado. A função preserva o conteúdo existente quando um cliente legado não envia o campo. A função precisa ser implantada separadamente antes do primeiro upload estruturado. Nenhum documento remoto foi alterado nesta etapa.

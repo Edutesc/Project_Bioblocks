@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using BioBlocks.Content;
 using System.Threading.Tasks;
 using Firebase.Firestore;
 using UnityEngine;
@@ -163,6 +166,11 @@ public class FirestoreQuestionRepository : MonoBehaviour, IFirestoreQuestionRepo
                 questionHint          = GetHint(data, "questionHint")
             };
 
+            if (TryReadQuestionContent(data, out var content, out var contentError))
+                question.questionContent = content;
+            else
+                Debug.LogWarning($"[FirestoreQuestionRepository] Conteúdo estruturado inválido em '{doc.Id}': {contentError}. Usando enunciado legado.");
+
             return question;
         }
         catch (Exception e)
@@ -170,6 +178,99 @@ public class FirestoreQuestionRepository : MonoBehaviour, IFirestoreQuestionRepo
             Debug.LogWarning($"[FirestoreQuestionRepository] Erro ao converter documento '{doc.Id}': {e.Message}");
             return null;
         }
+    }
+
+    // O campo estruturado é opcional e fica independente dos campos legados.
+    // Firestore retorna inteiros como long e números fracionários como double.
+    public static bool TryReadQuestionContent(IDictionary<string, object> data,
+        out ContentDocument content, out string error)
+    {
+        content = null;
+        error = null;
+        if (!data.TryGetValue("questionContent", out object raw) || raw == null)
+            return true;
+
+        if (!(raw is IDictionary<string, object> map) ||
+            !map.TryGetValue("schemaVersion", out var version) ||
+            !TryInteger(version, out int schemaVersion) ||
+            !map.TryGetValue("blocks", out var blocks) || !(blocks is IList list))
+        {
+            error = "Formato de documento inválido.";
+            return false;
+        }
+
+        var candidate = new ContentDocument { schemaVersion = schemaVersion };
+        foreach (var item in list)
+        {
+            if (!(item is IDictionary<string, object> blockMap) ||
+                !TryReadBlock(blockMap, out var block))
+            {
+                error = "Formato de bloco inválido.";
+                return false;
+            }
+            candidate.blocks.Add(block);
+        }
+        if (!ContentDocumentValidator.TryValidate(candidate, out error)) return false;
+        content = candidate;
+        return true;
+    }
+
+    private static bool TryReadBlock(IDictionary<string, object> map, out ContentBlock block)
+    {
+        block = null;
+        if (!map.TryGetValue("type", out var rawType)) return false;
+        ContentBlockType type;
+        if (rawType is string name)
+        {
+            if (!Enum.TryParse(name, true, out type)) return false;
+        }
+        else
+        {
+            if (!TryInteger(rawType, out var value)) return false;
+            type = (ContentBlockType)value;
+        }
+
+        var candidate = new ContentBlock
+        {
+            type = type,
+            blockId = ReadBlockString(map, "blockId"),
+            text = ReadBlockString(map, "text"),
+            imagePath = ReadBlockString(map, "imagePath"),
+            caption = ReadBlockString(map, "caption"),
+            alternativeText = ReadBlockString(map, "alternativeText")
+        };
+        if (map.TryGetValue("widthPercent", out var width))
+        {
+            if (!TryNumber(width, out var number) || number < 0 || number > 100) return false;
+            candidate.widthPercent = (float)number;
+        }
+        if (map.TryGetValue("headingLevel", out var heading))
+        {
+            if (!TryInteger(heading, out int level)) return false;
+            candidate.headingLevel = level;
+        }
+        block = candidate;
+        return true;
+    }
+
+    private static string ReadBlockString(IDictionary<string, object> map, string key) =>
+        map.TryGetValue(key, out var value) ? value as string : null;
+
+    private static bool TryNumber(object value, out double number)
+    {
+        number = 0;
+        if (!(value is int || value is long || value is float || value is double)) return false;
+        number = Convert.ToDouble(value, CultureInfo.InvariantCulture);
+        return !double.IsNaN(number) && !double.IsInfinity(number);
+    }
+
+    private static bool TryInteger(object value, out int number)
+    {
+        number = 0;
+        if (!TryNumber(value, out var raw) || raw < int.MinValue || raw > int.MaxValue ||
+            raw != Math.Truncate(raw)) return false;
+        number = (int)raw;
+        return true;
     }
 
     // ── Helpers de extração de tipos ───────────────────────────────────────────

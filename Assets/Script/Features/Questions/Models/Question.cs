@@ -1,4 +1,5 @@
 using QuestionSystem;
+using BioBlocks.Content;
 using System.Collections.Generic;
 
 namespace QuestionSystem
@@ -36,6 +37,7 @@ namespace QuestionSystem
         public string subtopic;
         public string displayName;
         public string questionText;
+        public ContentDocument questionContent;
         public string[] answers;
         public int correctIndex;
         public int questionNumber;

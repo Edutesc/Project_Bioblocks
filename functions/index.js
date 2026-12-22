@@ -757,8 +757,42 @@ exports.uploadQuestionBanks = onRequest(
                 UploadedAt: FieldValue.serverTimestamp(),
               };
 
+              // O marcador do uploader diferencia null de um objeto vazio
+              // serializado pelo JsonUtility. Clientes que enviam o mapa diretamente
+              // também são aceitos.
+              const hasContent = q.hasQuestionContent === true ||
+                (q.hasQuestionContent == null && q.questionContent != null);
+              if (hasContent) {
+                const content = q.questionContent;
+                if (!content || content.schemaVersion !== 1 ||
+                    !Array.isArray(content.blocks) || content.blocks.length === 0) {
+                  throw new Error("questionContent inválido");
+                }
+                const ids = new Set();
+                for (const block of content.blocks) {
+                  if (!block || typeof block.blockId !== "string" ||
+                      !block.blockId.trim() || ids.has(block.blockId) ||
+                      ![0, 1, 2].includes(block.type)) {
+                    throw new Error("Bloco de conteúdo inválido");
+                  }
+                  ids.add(block.blockId);
+                  if (block.type === 1) {
+                    if (typeof block.imagePath !== "string" || !block.imagePath.trim() ||
+                        typeof block.widthPercent !== "number" ||
+                        !(block.widthPercent > 0 && block.widthPercent <= 100)) {
+                      throw new Error("Bloco de imagem inválido");
+                    }
+                  } else if (typeof block.text !== "string" || !block.text.trim() ||
+                    (block.type === 2 && ![1, 2, 3].includes(block.headingLevel))) {
+                    throw new Error("Bloco de texto inválido");
+                  }
+                }
+                firestoreDoc.questionContent = content;
+              }
+
               const ref = db.collection(QUESTIONS_COLLECTION).doc(q.globalId);
-              batch.set(ref, firestoreDoc, {merge: false});
+              // Um upload legado não deve apagar um conteúdo estruturado já existente.
+              batch.set(ref, firestoreDoc, {mergeFields: Object.keys(firestoreDoc)});
               batchCount++;
               bankReport.writtenQuestions++;
               report.totalQuestionsWritten++;
