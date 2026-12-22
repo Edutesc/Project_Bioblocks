@@ -134,6 +134,10 @@ A pasta Services passou de Assets/Script/LiteDB para Assets/Script/Infrastructur
 
 AvatarSelectionService passou para Features/Avatars/Services e AvatarCatalogPanelController para Features/Avatars/UI. A cena Initialization mantém os vínculos dos dois componentes. As pastas antigas Core/Avatars e Scenes/Components/AvatarCatalog ficaram vazias e seus metadados de pasta sem referências foram removidos. Os recursos, identificadores e operações de persistência dos avatares permanecem iguais. Em Play Mode, conferir abertura do catálogo, escolha, atualização do cabeçalho e recuperação da seleção após reiniciar.
 
+### Etapa 4 — trigésimo quarto lote concluído
+
+TopBarManager passou para UI/Components/Navigation, junto das demais barras. QuestionUIManager passou para Features/Questions/UI e QuestionSceneBonusManager para Infrastructure/Firebase/BonusRepository. Todos os GUIDs, campos e regras de apresentação, navegação e bônus permanecem iguais. Em Play Mode, conferir a navegação superior, exibição de perguntas com texto e imagem e ativação dos bônus.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -145,7 +149,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
 | Assets/Script/Features/Authentication | 4 | Contratos, sessão local e interface de reautenticação |
 | Assets/Script/Firebase | 4 | Autenticação, contratos, repositórios remotos e listeners |
-| Assets/Script/Infrastructure/Firebase | 22 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
+| Assets/Script/Infrastructure/Firebase | 23 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
 | Assets/Script/Infrastructure/ImageCache | 6 | Serviço de cache, manifesto, contrato, implementação de teste e repositório local de imagens |
 | Assets/Script/Infrastructure/LiteDB/Models | 4 | Registros locais de imagens, perguntas, ranking e usuários |
 | Assets/Script/Infrastructure/LiteDB/Repositories | 6 | Contratos e repositórios locais de perguntas, ranking e usuários |
@@ -153,15 +157,15 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Infrastructure/LiteDB | 2 | Gerenciador e contrato do banco local |
 | Assets/Script/Infrastructure/Synchronization/Services | 4 | Implementações de sincronização de imagens, perguntas, ranking e usuários |
 | Assets/Script/Databases | 1 | DatabaseExporter |
-| Assets/Script/UI e Utilities | 18 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 46 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/UI e Utilities | 19 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
+| Assets/Script/Features/Questions | 47 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 8 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking | 3 | Modelo, linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
 | Assets/Script/Features/Player | 7 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 7 | Catálogo, definição, contrato e serviço de seleção, sincronização e interface de avatar |
 | Assets/Script/Features/Pathway/UI | 1 | Botão de seleção da trilha |
-| Assets/Scenes | 22 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Scenes | 19 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador em Features/Questions/Adapters. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -183,12 +187,12 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Core | 15 | 5 | 37 | 1 | 1 | 0 | 32 | 0 | 2 | 0 |
 | Firebase | 1 | 2 | 17 | 0 | 0 | 0 | 18 | 0 | 1 | 0 |
-| Infrastructure | 1 | 1 | 45 | 0 | 1 | 0 | 36 | 0 | 1 | 0 |
+| Infrastructure | 2 | 1 | 47 | 0 | 0 | 0 | 39 | 0 | 1 | 0 |
 | QuestionSystem | 2 | 1 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
-| Scenes | 36 | 7 | 22 | 3 | 18 | 2 | 120 | 15 | 6 | 0 |
+| Scenes | 33 | 7 | 22 | 3 | 14 | 2 | 113 | 13 | 5 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 6 | 1 | 3 | 0 | 6 | 3 | 89 | 6 | 1 | 0 |
-| UI | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 4 | 0 | 0 |
+| Features | 7 | 1 | 4 | 0 | 5 | 3 | 92 | 7 | 2 | 0 |
+| UI | 6 | 0 | 1 | 0 | 0 | 0 | 6 | 7 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Editor | 15 | 1 | 31 | 0 | 13 | 7 | 102 | 1 | 3 | 43 |
