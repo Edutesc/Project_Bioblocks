@@ -44,7 +44,7 @@ Em `Assets/Script/Infrastructure/ImageCache`, ImageCacheManifest, IImageCacheSer
 
 ### Etapa 4 — décimo primeiro lote concluído
 
-As pastas BonusRepository, NicknameRepository e StorageRepository passaram juntas com suas interfaces para `Assets/Script/Infrastructure/Firebase`. A matriz agrupa esses arquivos e o cache de imagens em Infrastructure. Firebase representa os scripts que permanecem em `Assets/Script/Firebase`. FirebaseStorageImageRepository continua vinculado à cena Initialization. Em ambiente de desenvolvimento, conferir a leitura dos bônus, a consulta de disponibilidade de apelido e o carregamento de uma imagem sem cache.
+As pastas BonusRepository, NicknameRepository e StorageRepository passaram juntas com suas interfaces para `Assets/Script/Infrastructure/Firebase`. A matriz agrupa esses arquivos e o cache de imagens em Infrastructure. Naquele lote, Firebase representava os scripts que permaneciam em `Assets/Script/Firebase`. FirebaseStorageImageRepository continua vinculado à cena Initialization. Em ambiente de desenvolvimento, conferir a leitura dos bônus, a consulta de disponibilidade de apelido e o carregamento de uma imagem sem cache.
 
 ### Etapa 4 — décimo segundo lote concluído
 
@@ -140,7 +140,7 @@ TopBarManager passou para UI/Components/Navigation, junto das demais barras. Que
 
 ### Etapa 4 — trigésimo quinto lote concluído
 
-IFirestoreRepository e UserRealtimeListenerService passaram para Infrastructure/Firebase/Firestore. FirestoreRepository permanece na pasta anterior. Os contratos, os caminhos de documentos e os callbacks de pontuação e questões respondidas permanecem iguais. Em Play Mode, conferir atualização do perfil, pontuação e histórico após reconectar, assim como cancelamento dos listeners ao sair da conta.
+IFirestoreRepository e UserRealtimeListenerService passaram para Infrastructure/Firebase/Firestore. Naquele lote, FirestoreRepository permaneceu na pasta anterior. Os contratos, os caminhos de documentos e os callbacks de pontuação e questões respondidas permanecem iguais. Em Play Mode, conferir atualização do perfil, pontuação e histórico após reconectar, assim como cancelamento dos listeners ao sair da conta.
 
 ### Etapa 4 — trigésimo sexto lote concluído
 
@@ -158,6 +158,10 @@ HardcodedQuestionSource passou para Features/Questions/Adapters, junto das outra
 
 QuestionLoadManager e AnsweredQuestionsManager passaram para Features/Questions/Services. As referências das cenas Initialization, PathwayScene e QuestionScene permanecem iguais, assim como a seleção de perguntas, registro de acertos e operações de cache e sincronização. A antiga pasta AnsweredQuestions ficou vazia e seu metadado de pasta sem referências foi removido. Em Play Mode, conferir o carregamento de questões em modo de prévia, o histórico de respostas offline e as contagens após reconectar.
 
+### Etapa 4 — quadragésimo lote concluído
+
+AuthenticationRepository e FirestoreRepository passaram, respectivamente, para Infrastructure/Firebase/Authentication e Infrastructure/Firebase/Firestore. A antiga árvore Assets/Script/Firebase ficou vazia e seus metadados de pasta sem referências foram removidos. Os tipos, contratos, chaves e operações no Firebase permanecem iguais. Em Play Mode, conferir autenticação, recuperação da sessão, pontuação e sincronização em ambiente de desenvolvimento.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -167,8 +171,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Core | 8 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
 | Assets/Script/Features/Authentication | 4 | Contratos, sessão local e interface de reautenticação |
-| Assets/Script/Firebase | 2 | Repositórios de autenticação e Firestore |
-| Assets/Script/Infrastructure/Firebase | 25 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
+| Assets/Script/Infrastructure/Firebase | 27 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
 | Assets/Script/Infrastructure/ImageCache | 6 | Serviço de cache, manifesto, contrato, implementação de teste e repositório local de imagens |
 | Assets/Script/Infrastructure/LiteDB/Models | 4 | Registros locais de imagens, perguntas, ranking e usuários |
 | Assets/Script/Infrastructure/LiteDB/Repositories | 6 | Contratos e repositórios locais de perguntas, ranking e usuários |
@@ -201,17 +204,16 @@ Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e s
 
 Cada célula conta pares distintos de arquivos de origem e destino. A linha usa a coluna. A diagonal conta referências entre arquivos da mesma área. As áreas sem entradas foram omitidas das colunas.
 
-| Origem | Core | Firebase | Infrastructure | Scenes | Content | Features | UI | Utilities | Editor |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 11 | 2 | 37 | 0 | 0 | 18 | 0 | 2 | 0 |
-| Firebase | 1 | 0 | 19 | 0 | 0 | 10 | 0 | 0 | 0 |
-| Infrastructure | 2 | 0 | 48 | 0 | 0 | 47 | 0 | 2 | 0 |
-| Scenes | 28 | 0 | 25 | 4 | 2 | 100 | 13 | 3 | 0 |
-| Content | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 16 | 0 | 14 | 6 | 3 | 152 | 7 | 4 | 0 |
-| UI | 6 | 0 | 1 | 0 | 0 | 6 | 7 | 0 | 0 |
-| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 14 | 0 | 32 | 9 | 7 | 107 | 1 | 3 | 43 |
+| Origem | Core | Infrastructure | Scenes | Content | Features | UI | Utilities | Editor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Core | 11 | 39 | 0 | 0 | 18 | 0 | 2 | 0 |
+| Infrastructure | 3 | 67 | 0 | 0 | 57 | 0 | 2 | 0 |
+| Scenes | 28 | 25 | 4 | 2 | 100 | 13 | 3 | 0 |
+| Content | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
+| Features | 16 | 14 | 6 | 3 | 152 | 7 | 4 | 0 |
+| UI | 6 | 1 | 0 | 0 | 6 | 7 | 0 | 0 |
+| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Editor | 14 | 32 | 9 | 7 | 107 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
