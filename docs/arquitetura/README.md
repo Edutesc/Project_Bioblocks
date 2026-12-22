@@ -32,7 +32,7 @@ Em `Assets/Script/Features/Avatars`, Models reúne AvatarDefinition e AvatarCata
 
 ### Etapa 4 — oitavo lote concluído
 
-Em `Assets/Script/Features`, Bonus/Models reúne BonusInfo e BonusType. Player/Interfaces contém IPlayerLevelService e Player/Settings contém PlayerLevelConfig. PlayerLevelService continua em Core/Player. Os quatro arquivos mantêm o namespace global e os campos originais. Em Play Mode, conferir a sequência de cinco acertos, a mudança de nível e a manutenção dos pontos ao reabrir o app.
+Em `Assets/Script/Features`, Bonus/Models reúne BonusInfo e BonusType. Player/Interfaces contém IPlayerLevelService e Player/Settings contém PlayerLevelConfig. Naquele lote, PlayerLevelService permaneceu em Core/Player. Os quatro arquivos mantêm o namespace global e os campos originais. Em Play Mode, conferir a sequência de cinco acertos, a mudança de nível e a manutenção dos pontos ao reabrir o app.
 
 ### Etapa 4 — nono lote concluído
 
@@ -146,15 +146,18 @@ IFirestoreRepository e UserRealtimeListenerService passaram para Infrastructure/
 
 QuestionAnswerManager e QuestionBonusManager passaram para Features/Questions/UI. As referências da AnswerScene e da QuestionScene, os campos serializados, a sequência de cinco acertos e a duração do bônus permanecem iguais. Em Play Mode, conferir alternativas de texto e imagem, o bloqueio após escolher uma resposta e a ativação do bônus após cinco acertos consecutivos.
 
+### Etapa 4 — trigésimo sétimo lote concluído
+
+DatabaseStatisticsManager passou para Features/Questions/Services e PlayerLevelService para Features/Player/Services. Ambos preservam os GUIDs e os cálculos de total de questões, nível e bônus. As pastas vazias QuestionSystem e Core/Player foram removidas com seus metadados de pasta sem referências. Em Play Mode, conferir o denominador de estatísticas, a progressão de nível e a concessão de bônus após atingir o próximo nível.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
 
 | Área atual | Arquivos C# | Responsabilidade observada |
 |---|---:|---|
-| Assets/Script/Core | 10 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
+| Assets/Script/Core | 9 | Composição, navegação, configuração, modelos, jogador, avatares e fontes de perguntas |
 | Assets/Script/Content | 9 | Documentos, blocos, validação, apresentação e estilo |
-| Assets/Script/QuestionSystem | 1 | Gerenciador de estatísticas |
 | Assets/Script/Features/Authentication | 4 | Contratos, sessão local e interface de reautenticação |
 | Assets/Script/Firebase | 2 | Repositórios de autenticação e Firestore |
 | Assets/Script/Infrastructure/Firebase | 25 | Autenticação, App Check, exceções e repositórios de administração, bônus, apelidos, imagens, ranking, usuários, perguntas e estatísticas |
@@ -166,11 +169,11 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Infrastructure/Synchronization/Services | 4 | Implementações de sincronização de imagens, perguntas, ranking e usuários |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 19 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 49 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 50 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 8 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking | 3 | Modelo, linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
-| Assets/Script/Features/Player | 7 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
+| Assets/Script/Features/Player | 8 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 7 | Catálogo, definição, contrato e serviço de seleção, sincronização e interface de avatar |
 | Assets/Script/Features/Pathway/UI | 1 | Botão de seleção da trilha |
 | Assets/Scenes | 17 | Controladores, componentes comuns, contratos e regras de negócio |
@@ -191,7 +194,18 @@ Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e s
 
 Cada célula conta pares distintos de arquivos de origem e destino. A linha usa a coluna. A diagonal conta referências entre arquivos da mesma área. As áreas sem entradas foram omitidas das colunas.
 
-| Origem | Core | Firebase | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
+| Origem | Core | Firebase | Infrastructure | Scenes | Content | Features | UI | Utilities | Editor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Core | 12 | 2 | 37 | 1 | 0 | 29 | 0 | 2 | 0 |
+| Firebase | 1 | 0 | 19 | 0 | 0 | 10 | 0 | 0 | 0 |
+| Infrastructure | 2 | 0 | 48 | 0 | 0 | 47 | 0 | 2 | 0 |
+| Scenes | 32 | 0 | 27 | 8 | 2 | 111 | 13 | 4 | 0 |
+| Content | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
+| Features | 12 | 0 | 12 | 7 | 3 | 111 | 7 | 3 | 0 |
+| UI | 6 | 0 | 1 | 0 | 0 | 6 | 7 | 0 | 0 |
+| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Databases | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
+| Editor | 14 | 0 | 32 | 10 | 7 | 106 | 1 | 3 | 43 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Core | 15 | 2 | 40 | 1 | 1 | 0 | 32 | 0 | 2 | 0 |
 | Firebase | 1 | 0 | 19 | 0 | 0 | 0 | 10 | 0 | 0 | 0 |
