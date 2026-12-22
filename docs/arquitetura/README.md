@@ -142,6 +142,10 @@ TopBarManager passou para UI/Components/Navigation, junto das demais barras. Que
 
 IFirestoreRepository e UserRealtimeListenerService passaram para Infrastructure/Firebase/Firestore. FirestoreRepository permanece na pasta anterior. Os contratos, os caminhos de documentos e os callbacks de pontuação e questões respondidas permanecem iguais. Em Play Mode, conferir atualização do perfil, pontuação e histórico após reconectar, assim como cancelamento dos listeners ao sair da conta.
 
+### Etapa 4 — trigésimo sexto lote concluído
+
+QuestionAnswerManager e QuestionBonusManager passaram para Features/Questions/UI. As referências da AnswerScene e da QuestionScene, os campos serializados, a sequência de cinco acertos e a duração do bônus permanecem iguais. Em Play Mode, conferir alternativas de texto e imagem, o bloqueio após escolher uma resposta e a ativação do bônus após cinco acertos consecutivos.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -162,14 +166,14 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Infrastructure/Synchronization/Services | 4 | Implementações de sincronização de imagens, perguntas, ranking e usuários |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 19 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 47 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 49 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 8 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking | 3 | Modelo, linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
 | Assets/Script/Features/Player | 7 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 7 | Catálogo, definição, contrato e serviço de seleção, sincronização e interface de avatar |
 | Assets/Script/Features/Pathway/UI | 1 | Botão de seleção da trilha |
-| Assets/Scenes | 19 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Scenes | 17 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador em Features/Questions/Adapters. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -193,13 +197,13 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | Firebase | 1 | 0 | 19 | 0 | 0 | 0 | 10 | 0 | 0 | 0 |
 | Infrastructure | 2 | 0 | 48 | 0 | 0 | 0 | 47 | 0 | 2 | 0 |
 | QuestionSystem | 2 | 0 | 2 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
-| Scenes | 33 | 0 | 29 | 3 | 14 | 2 | 113 | 13 | 5 | 0 |
+| Scenes | 32 | 0 | 27 | 3 | 8 | 2 | 108 | 13 | 4 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 7 | 0 | 5 | 0 | 5 | 3 | 92 | 7 | 2 | 0 |
+| Features | 8 | 0 | 7 | 0 | 7 | 3 | 101 | 7 | 3 | 0 |
 | UI | 6 | 0 | 1 | 0 | 0 | 0 | 6 | 7 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Editor | 15 | 0 | 32 | 0 | 13 | 7 | 102 | 1 | 3 | 43 |
+| Editor | 15 | 0 | 32 | 0 | 10 | 7 | 105 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
