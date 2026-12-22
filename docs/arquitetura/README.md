@@ -114,6 +114,10 @@ Question passou para Features/Questions/Models. UserData passou para Features/Pl
 
 AnswerButtonThemeManager e QuestionBackgroundThemeManager passaram para Features/Questions/UI. QuestionCounterManager passou para Features/Questions/Services e QuestionSession para Features/Questions/Models. Os quatro scripts preservam seus GUIDs e conteúdos, inclusive as referências das cenas existentes. Em Play Mode, conferir temas das perguntas e alternativas, contagem e avanço da sessão.
 
+### Etapa 4 — vigésimo nono lote concluído
+
+QuestionBonusUIFeedback, QuestionBottomUIManager, QuestionCanvasGroupManager e QuestionTimerManager passaram para Features/Questions/UI. Os quatro componentes possuem referências diretas na QuestionScene. Seus GUIDs e os eventos, campos e temporizações permanecem iguais. Em Play Mode, conferir a contagem de tempo, o feedback de bônus, a visibilidade dos grupos e a navegação entre perguntas.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -133,14 +137,14 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/LiteDB | 7 | Gerenciador, cache e sincronização |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 18 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 38 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 42 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 8 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking | 3 | Modelo, linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
 | Assets/Script/Features/Player | 7 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 5 | Catálogo, definição, contrato de seleção, sincronização e célula de avatar |
 | Assets/Script/Features/Pathway/UI | 1 | Botão de seleção da trilha |
-| Assets/Scenes | 30 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Scenes | 26 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador dentro de QuestionScene. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -165,13 +169,13 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | LiteDB | 2 | 1 | 1 | 21 | 0 | 0 | 0 | 13 | 0 | 1 | 0 |
 | Infrastructure | 0 | 0 | 4 | 20 | 0 | 1 | 0 | 26 | 0 | 0 | 0 |
 | QuestionSystem | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
-| Scenes | 40 | 7 | 0 | 22 | 3 | 33 | 5 | 121 | 20 | 6 | 0 |
+| Scenes | 39 | 7 | 0 | 22 | 3 | 24 | 5 | 125 | 17 | 6 | 0 |
 | Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 1 | 0 | 0 | 1 | 0 | 4 | 0 | 68 | 1 | 1 | 0 |
+| Features | 2 | 0 | 0 | 1 | 0 | 5 | 0 | 72 | 4 | 1 | 0 |
 | UI | 5 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 4 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Databases | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Editor | 15 | 1 | 8 | 24 | 0 | 19 | 7 | 95 | 1 | 3 | 43 |
+| Editor | 15 | 1 | 8 | 24 | 0 | 16 | 7 | 98 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
