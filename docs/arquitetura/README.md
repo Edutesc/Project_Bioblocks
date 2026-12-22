@@ -72,7 +72,7 @@ A pasta `Assets/Script/Infrastructure/LiteDB/Repositories` reúne Questions, Ran
 
 ### Etapa 4 — décimo oitavo lote concluído
 
-A pasta `Assets/Script/Infrastructure/Synchronization/Interfaces` reúne IImageSyncService, IQuestionSyncService, IRankingSyncService e IUserDataSyncService. As implementações permanecem em `Assets/Script/LiteDB/Services`. Em Play Mode, conferir o carregamento de dados e imagens em cache sem conexão e a atualização de perguntas, perfil e ranking após reconectar.
+A pasta `Assets/Script/Infrastructure/Synchronization/Interfaces` reúne IImageSyncService, IQuestionSyncService, IRankingSyncService e IUserDataSyncService. Naquele lote, as implementações permaneceram em `Assets/Script/LiteDB/Services`. Em Play Mode, conferir o carregamento de dados e imagens em cache sem conexão e a atualização de perguntas, perfil e ranking após reconectar.
 
 ### Etapa 4 — décimo nono lote concluído
 
@@ -126,6 +126,10 @@ AnswerModalManager e QuestionHintButtonManager passaram para Features/Questions/
 
 ILiteDBManager e LiteDBManager passaram para Infrastructure/LiteDB. FirestoreQuestionDatabase passou para Features/Questions/Adapters. O nome app_cache.db, as coleções e os contratos permanecem iguais. As cenas Initialization e QuestionScene mantêm as referências aos componentes. Em Play Mode, conferir a abertura do banco local e o carregamento de perguntas com cache existente e sem conexão.
 
+### Etapa 4 — trigésimo segundo lote concluído
+
+A pasta Services passou de Assets/Script/LiteDB para Assets/Script/Infrastructure/Synchronization. ImageSyncService, QuestionSyncService, RankingSyncService e UserDataSyncService mantêm seus GUIDs e as referências na cena Initialization. A antiga pasta LiteDB ficou vazia e seu metadado de pasta foi removido após verificar que o GUID não era referenciado. Em Play Mode, conferir o funcionamento offline com cache e a atualização de imagens, perguntas, ranking e usuários após reconectar.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -143,7 +147,7 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Infrastructure/LiteDB/Repositories | 6 | Contratos e repositórios locais de perguntas, ranking e usuários |
 | Assets/Script/Infrastructure/Synchronization/Interfaces | 4 | Contratos de sincronização de imagens, perguntas, ranking e usuários |
 | Assets/Script/Infrastructure/LiteDB | 2 | Gerenciador e contrato do banco local |
-| Assets/Script/LiteDB | 4 | Serviços de sincronização |
+| Assets/Script/Infrastructure/Synchronization/Services | 4 | Implementações de sincronização de imagens, perguntas, ranking e usuários |
 | Assets/Script/Databases | 1 | DatabaseExporter |
 | Assets/Script/UI e Utilities | 18 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
 | Assets/Script/Features/Questions | 46 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
@@ -171,20 +175,19 @@ Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e s
 
 Cada célula conta pares distintos de arquivos de origem e destino. A linha usa a coluna. A diagonal conta referências entre arquivos da mesma área. As áreas sem entradas foram omitidas das colunas.
 
-| Origem | Core | Firebase | LiteDB | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 16 | 6 | 4 | 34 | 1 | 1 | 0 | 35 | 0 | 2 | 0 |
-| Firebase | 1 | 2 | 0 | 17 | 0 | 0 | 0 | 18 | 0 | 1 | 0 |
-| LiteDB | 1 | 1 | 0 | 12 | 0 | 0 | 0 | 10 | 0 | 1 | 0 |
-| Infrastructure | 0 | 0 | 0 | 33 | 0 | 1 | 0 | 26 | 0 | 0 | 0 |
-| QuestionSystem | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
-| Scenes | 37 | 7 | 0 | 22 | 3 | 19 | 2 | 125 | 16 | 6 | 0 |
-| Content | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 5 | 0 | 0 | 2 | 0 | 6 | 3 | 79 | 5 | 1 | 0 |
-| UI | 5 | 0 | 0 | 1 | 0 | 0 | 0 | 4 | 4 | 0 | 0 |
-| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Databases | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Editor | 15 | 1 | 6 | 25 | 0 | 13 | 7 | 102 | 1 | 3 | 43 |
+| Origem | Core | Firebase | Infrastructure | QuestionSystem | Scenes | Content | Features | UI | Utilities | Editor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Core | 16 | 6 | 38 | 1 | 1 | 0 | 35 | 0 | 2 | 0 |
+| Firebase | 1 | 2 | 17 | 0 | 0 | 0 | 18 | 0 | 1 | 0 |
+| Infrastructure | 1 | 1 | 45 | 0 | 1 | 0 | 36 | 0 | 1 | 0 |
+| QuestionSystem | 2 | 1 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
+| Scenes | 37 | 7 | 22 | 3 | 19 | 2 | 125 | 16 | 6 | 0 |
+| Content | 0 | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
+| Features | 5 | 0 | 2 | 0 | 6 | 3 | 79 | 5 | 1 | 0 |
+| UI | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 4 | 0 | 0 |
+| Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Databases | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
+| Editor | 15 | 1 | 31 | 0 | 13 | 7 | 102 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
