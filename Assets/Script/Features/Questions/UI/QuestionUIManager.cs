@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using BioBlocks.Content;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -10,6 +13,10 @@ public class QuestionUIManager : MonoBehaviour
     [Header("UI Components")]
     [SerializeField] private TextMeshProUGUI questionText;
     [SerializeField] private Image questionImage;
+    [SerializeField] private ContentRenderer structuredReaderPrefab;
+
+    private ContentRenderer structuredReader;
+    private readonly List<(Sprite sprite, Texture2D ownedTexture)> structuredImages = new();
 
 
     private string preloadedPath;
@@ -53,13 +60,38 @@ public class QuestionUIManager : MonoBehaviour
 
     public void ShowRetry() => questionScrollView.SetLabel("Falha nas imagens. Tentar de novo");
 
+    public bool UsesStructuredContent(Question question) =>
+        structuredReaderPrefab && structuredReaderPrefab.IsConfigured &&
+        question != null && ContentDocumentValidator.TryValidate(question.questionContent, out _);
+
+    public bool UsesLegacyImage(Question question) =>
+        !UsesStructuredContent(question) && question.questionType == QuestionType.Image;
+
     public void ShowQuestion(Question question)
     {
         // A estrutura é criada uma vez e reaproveitada em toda a sessão.
         questionScrollView ??= QuestionScrollView.Create(questionText, questionImage);
         CancelActiveLoad();
+        ClearStructuredContent();
         questionScrollView?.SetLabel("Ver alternativas");
-        showingImageQuestion = question.questionType == QuestionType.Image;
+        showingImageQuestion = UsesLegacyImage(question);
+
+        if (UsesStructuredContent(question) && QuestionContentAdapter.TryCreate(question, out var document, out _))
+        {
+            structuredReader = questionScrollView.CreateStructuredReader(structuredReaderPrefab);
+            questionScrollView.SetStructuredVisible(true);
+            if (structuredReader.TryRender(document, null, out var error, loadingImages: true))
+            {
+                questionImage.gameObject.SetActive(false);
+                questionScrollView.Refresh(false, resetPosition: true);
+                _activeLoadCts = new CancellationTokenSource();
+                _ = LoadStructuredImagesAsync(document, _activeLoadCts.Token);
+                return;
+            }
+            Debug.LogWarning($"[QuestionUIManager] {error}. Usando enunciado legado.");
+            ClearStructuredContent();
+            showingImageQuestion = question.questionType == QuestionType.Image;
+        }
 
         if (showingImageQuestion)
         {
@@ -71,6 +103,86 @@ public class QuestionUIManager : MonoBehaviour
         }
 
         questionScrollView?.Refresh(showingImageQuestion, resetPosition: true);
+    }
+
+    private async Task LoadStructuredImagesAsync(ContentDocument document, CancellationToken ct)
+    {
+        foreach (var block in document.blocks)
+        {
+            if (block.type != ContentBlockType.Image) continue;
+            if (ct.IsCancellationRequested || !this) return;
+
+            Sprite sprite = null;
+            Texture2D ownedTexture = null;
+            bool ownsSprite = false;
+            try
+            {
+                if (AppContext.ImageSync == null)
+                {
+                    sprite = Resources.Load<Sprite>(block.imagePath);
+                    if (!sprite)
+                    {
+                        var resource = Resources.Load<Texture2D>(block.imagePath);
+                        if (resource)
+                        {
+                            sprite = CreateSprite(resource);
+                            ownsSprite = true;
+                        }
+                    }
+                }
+                else
+                {
+                    ownedTexture = await AppContext.ImageSync.GetImageAsync(block.imagePath, ct);
+                    if (ct.IsCancellationRequested || !this)
+                    {
+                        if (ownedTexture) Destroy(ownedTexture);
+                        return;
+                    }
+                    if (ownedTexture)
+                    {
+                        sprite = CreateSprite(ownedTexture);
+                        ownsSprite = true;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                if (!ct.IsCancellationRequested)
+                    Debug.LogWarning($"[QuestionUIManager] Imagem de conteúdo '{block.imagePath}': {e.Message}");
+            }
+
+            if (ct.IsCancellationRequested || !this || !structuredReader ||
+                !structuredReader.SetImage(block.blockId, sprite))
+            {
+                if (ownsSprite && sprite) Destroy(sprite);
+                if (ownedTexture) Destroy(ownedTexture);
+                return;
+            }
+            if (ownsSprite || ownedTexture)
+                structuredImages.Add((ownsSprite ? sprite : null, ownedTexture));
+
+            questionScrollView.Refresh(false, resetPosition: false);
+        }
+    }
+
+    private static Sprite CreateSprite(Texture2D texture) => Sprite.Create(texture,
+        new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+
+    private void ClearStructuredContent()
+    {
+        if (structuredReader) structuredReader.Clear();
+        questionScrollView?.SetStructuredVisible(false);
+        ReleaseStructuredImages();
+    }
+
+    private void ReleaseStructuredImages()
+    {
+        foreach (var (sprite, texture) in structuredImages)
+        {
+            if (sprite) Destroy(sprite);
+            if (texture) Destroy(texture);
+        }
+        structuredImages.Clear();
     }
 
     private void ShowImageQuestion(Question question)
@@ -152,9 +264,9 @@ public class QuestionUIManager : MonoBehaviour
 
     public async Task PreloadQuestionImage(Question questionToPreload)
     {
-        if (questionToPreload.questionType != QuestionType.Image || string.IsNullOrEmpty(questionToPreload.questionImagePath))
+        if (!UsesLegacyImage(questionToPreload) || string.IsNullOrEmpty(questionToPreload.questionImagePath))
         {
-            preloadedQuestionImage = null;
+            ClearPreloadedResources();
             return;
         }
 
@@ -254,6 +366,7 @@ public class QuestionUIManager : MonoBehaviour
     private void OnDestroy()
     {
         CancelActiveLoad();
+        ReleaseStructuredImages();
         ClearPreloadedResources();
 
         if (questionImage != null && questionImage.sprite != null)

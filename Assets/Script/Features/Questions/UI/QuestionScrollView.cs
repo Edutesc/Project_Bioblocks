@@ -1,3 +1,4 @@
+using BioBlocks.Content;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,6 +17,7 @@ public sealed class QuestionScrollView
     private readonly RectTransform imageContainer;
     private readonly TextMeshProUGUI questionText;
     private readonly Image questionImage;
+    private ContentRenderer structuredReader;
 
     private const float TextHorizontalPadding = 70f;
     private const float TextVerticalPadding = 56f;
@@ -103,6 +105,20 @@ public sealed class QuestionScrollView
     private RectTransform hintButton;
     private Vector2 lastSize;
 
+    public ContentRenderer CreateStructuredReader(ContentRenderer prefab)
+    {
+        if (!structuredReader)
+            structuredReader = Object.Instantiate(prefab, textContainer, false);
+        structuredReader.gameObject.name = "StructuredQuestionContent";
+        return structuredReader;
+    }
+
+    public void SetStructuredVisible(bool visible)
+    {
+        if (structuredReader) structuredReader.gameObject.SetActive(visible);
+        if (questionText) questionText.gameObject.SetActive(!visible);
+    }
+
     public void Configure(RectTransform hint, RectTransform bar, UnityEngine.Events.UnityAction clicked)
     {
         bottom = bar;
@@ -185,7 +201,13 @@ public sealed class QuestionScrollView
         float width = Mathf.Max(1f, viewport.rect.width);
         float height = minHeight;
 
-        if (isImage)
+        bool structured = structuredReader && structuredReader.gameObject.activeSelf;
+        if (structured)
+        {
+            structuredReader.RefreshLayout();
+            height = Mathf.Max(minHeight, ((RectTransform)structuredReader.transform).rect.height);
+        }
+        else if (isImage)
         {
             if (questionImage.gameObject.activeSelf && questionImage.sprite != null)
             {
@@ -202,7 +224,7 @@ public sealed class QuestionScrollView
             height = Mathf.Max(minHeight, preferred.y + margin.y + margin.w + 2f * TextVerticalPadding);
         }
 
-        var visibleContainer = isImage ? imageContainer : textContainer;
+        var visibleContainer = isImage && !structured ? imageContainer : textContainer;
         visibleContainer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
         if (reveal != null)
         {

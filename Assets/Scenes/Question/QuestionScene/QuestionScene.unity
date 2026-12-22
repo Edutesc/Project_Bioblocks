@@ -3324,6 +3324,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   questionText: {fileID: 1779807391}
   questionImage: {fileID: 1314853348}
+  structuredReaderPrefab: {fileID: 1703037381, guid: 3ca0ebc79d534907a2318a045b48ddd7, type: 3}
 --- !u!1 &1209478205
 GameObject:
   m_ObjectHideFlags: 0

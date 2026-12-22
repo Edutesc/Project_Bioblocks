@@ -10,16 +10,28 @@ namespace BioBlocks.Content
         [SerializeField] private TextMeshProUGUI caption;
         private float fraction;
         private float gap;
+        private ContentBlock block;
+        private ContentStyleConfig style;
 
-        public void Bind(ContentBlock block, ContentStyleConfig style, Sprite sprite)
+
+        public void Bind(ContentBlock block, ContentStyleConfig style, Sprite sprite, bool loading = false)
         {
+            this.block = block;
+            this.style = style;
             fraction = block.widthPercent / 100;
             gap = style.captionSpacing;
+            SetImage(sprite, loading);
+        }
+
+        public void SetImage(Sprite sprite, bool loading = false)
+        {
             image.sprite = sprite;
             image.preserveAspect = true;
             image.gameObject.SetActive(sprite != null);
             string description = block.caption;
-            if (!sprite)
+            if (!sprite && loading)
+                description = "Carregando imagem…";
+            else if (!sprite)
                 description = string.IsNullOrWhiteSpace(block.alternativeText)
                     ? "Imagem indisponível" : block.alternativeText;
             caption.gameObject.SetActive(!string.IsNullOrWhiteSpace(description));

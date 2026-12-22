@@ -9,14 +9,16 @@ namespace BioBlocks.Content
         [SerializeField] private TextBlockView headingPrefab;
         [SerializeField] private ImageBlockView imagePrefab;
 
+        public bool IsConfigured => textPrefab && headingPrefab && imagePrefab;
+
         public ContentBlockView Create(ContentBlock block, ContentStyleConfig style,
-            Transform parent, Func<string, Sprite> resolveImage)
+            Transform parent, Func<string, Sprite> resolveImage, bool loadingImages = false)
         {
             if (block.type == ContentBlockType.Image)
             {
                 var sprite = resolveImage?.Invoke(block.imagePath);
                 var image = Instantiate(imagePrefab, parent, false);
-                image.Bind(block, style, sprite);
+                image.Bind(block, style, sprite, loadingImages && !sprite);
                 return image;
             }
 

@@ -11,33 +11,54 @@ namespace BioBlocks.Content
         private readonly List<ContentBlockView> views = new();
         private RectTransform Root => (RectTransform)transform;
         private float lastWidth;
+        public bool IsConfigured => style && GetComponent<ContentBlockFactory>()?.IsConfigured == true;
+
 
         // O provedor mantém a propriedade dos sprites. Apenas os blocos pertencem ao leitor.
-        public bool TryRender(ContentDocument document, Func<string, Sprite> resolveImage, out string error)
+        public bool TryRender(ContentDocument document, Func<string, Sprite> resolveImage, out string error, bool loadingImages = false)
         {
             if (!ContentDocumentValidator.TryValidate(document, out error)) return false;
-            if (!style)
+            if (!IsConfigured)
             {
-                error = "Estilo de conteúdo ausente.";
+                error = "Estilo ou prefabs de conteúdo ausentes.";
                 return false;
             }
 
             var factory = GetComponent<ContentBlockFactory>();
-            foreach (var view in views)
-            {
-                view.gameObject.SetActive(false);
-                if (Application.isPlaying) Destroy(view.gameObject);
-                else DestroyImmediate(view.gameObject);
-            }
-            views.Clear();
+            Clear();
             foreach (var block in document.blocks)
             {
-                var view = factory.Create(block, style, transform, resolveImage);
+                var view = factory.Create(block, style, transform, resolveImage, loadingImages);
                 view.name = block.blockId;
                 views.Add(view);
             }
             RefreshLayout();
             return true;
+        }
+
+        // O sprite é emprestado pelo provedor. A atualização não recria os outros blocos.
+        public bool SetImage(string blockId, Sprite sprite)
+        {
+            foreach (var view in views)
+            {
+                if (view.name != blockId || !(view is ImageBlockView image)) continue;
+                image.SetImage(sprite);
+                RefreshLayout();
+                return true;
+            }
+            return false;
+        }
+
+        public void Clear()
+        {
+            foreach (var view in views)
+            {
+                if (!view) continue;
+                view.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(view.gameObject);
+                else DestroyImmediate(view.gameObject);
+            }
+            views.Clear();
         }
 
         private void LateUpdate()

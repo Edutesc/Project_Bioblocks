@@ -203,7 +203,7 @@ Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e s
 
 - **Inicialização.** [AppContext](../../Assets/Script/Core/AppContext.cs) localiza componentes com GetComponent, constrói repositórios, injeta dependências e expõe serviços estáticos. Remover um componente do objeto pode interromper a inicialização mesmo com o projeto compilando.
 - **Perguntas.** Em Dev e Prod, FirestoreQuestionSource usa QuestionSyncService, que coordena FirestoreQuestionRepository, QuestionLocalRepository e sincronização de imagens. **Há perguntas no LiteDB.** [QuestionDB](../../Assets/Script/Infrastructure/LiteDB/Models/QuestionDB.cs) faz a conversão com Question via FromDomain e ToDomain. QuestionPreviewMode usa HardcodedQuestionSource e FakeAnsweredQuestionsManager. Testar apenas a prévia deixa o armazenamento real sem cobertura.
-- **Blocos.** [QuestionContentAdapter](../../Assets/Script/Features/Questions/Adapters/QuestionContentAdapter.cs) faz a ponte em memória. QuestionUIManager ainda decide o layout por QuestionType.Image. ContentPreviewController exercita a renderização em separado. A imagem com o enunciado incorporado continua sendo um único recurso até haver texto e ilustração separados. Ver [conteúdo estruturado](../../StructuredContent.md).
+- **Blocos.** [QuestionContentAdapter](../../Assets/Script/Features/Questions/Adapters/QuestionContentAdapter.cs) faz a ponte em memória. QuestionUIManager apresenta o conteúdo estruturado válido na ScrollView e mantém os containers originais para questões legadas. ContentPreviewController exercita a renderização em separado. A imagem com o enunciado incorporado continua sendo um único recurso até haver texto e ilustração separados. Ver [conteúdo estruturado](../../StructuredContent.md).
 - **Interação.** QuestionManager coordena sessão, tempo e seleção. AnswerModalManager controla a cena aditiva. Verificar arraste antes da escolha com tempo correndo, bloqueio após a escolha, reabertura com a seleção preservada e feedback persistente. Confirmar que avançar limpa o estado e que rever uma resposta não pontua duas vezes.
 - **Progressão.** QuestionManager registra a sequência em QuestionBonusManager, cujo limiar padrão é cinco acertos. QuestionScoreManager chama PlayerLevelService.CheckAndHandleLevelUp, que consulta PlayerLevelConfig e concede bônus de nível. Há também bônus por conclusão de lista. Validar cada gatilho isolado e a coincidência de sequência e mudança de nível.
 - **Perfil e ranking.** UserDataStore concentra estado compartilhado. UserAvatarSyncHelper conhece UserHeaderManager. RankingManager obtém RankingSyncService via AppContext e lê o cache local. Verificar avatar após reiniciar, pontos semanais, ranking offline e atualização após reconectar.
@@ -217,11 +217,11 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 | Core | 11 | 39 | 0 | 0 | 18 | 0 | 2 | 0 |
 | Infrastructure | 3 | 67 | 0 | 5 | 57 | 0 | 2 | 0 |
 | Scenes | 28 | 25 | 4 | 2 | 100 | 13 | 3 | 0 |
-| Content | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 16 | 14 | 6 | 7 | 152 | 7 | 4 | 0 |
+| Content | 0 | 0 | 0 | 22 | 0 | 0 | 2 | 0 |
+| Features | 16 | 14 | 6 | 12 | 153 | 7 | 4 | 0 |
 | UI | 6 | 1 | 0 | 0 | 6 | 7 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 14 | 33 | 9 | 9 | 108 | 1 | 3 | 43 |
+| Editor | 15 | 34 | 9 | 14 | 112 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
@@ -235,11 +235,11 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 O [CSV](dependencias.csv) usa caminhos relativos à raiz e separa listas com `|`. Filtre a primeira coluna para encontrar as saídas de um arquivo. Busque o caminho completo na terceira coluna para localizar consumidores. A última coluna mostra ativos que apontam diretamente ao script. Uma célula vazia não prova que o script está sem uso.
 
-A análise atualizada após a implementação de questionContent encontrou 848 pares de arquivos e 113 pares script–ativo. Para repetir a medição na mesma configuração do Editor, use os seguintes critérios.
+A análise atualizada após a integração do ContentRenderer encontrou 866 pares de arquivos e 115 pares script–ativo. Para repetir a medição na mesma configuração do Editor, use os seguintes critérios.
 
 1. Ler os arquivos, símbolos de compilação e referências dos arquivos de resposta de Assembly-CSharp e Assembly-CSharp-Editor em `Library/Bee/artifacts`. Criar compilações Roslyn separadas com a primeira referenciada pela segunda. Conferir o conjunto com os arquivos C# versionados em Assets, excluindo os oito do plugin NativeGallery.
 2. Para cada SimpleNameSyntax resolvido por GetSymbolInfo, obter o tipo nomeado ou o tipo que declara o membro e os arquivos de declaração da definição original. Deduplicar por origem e destino, removendo autorreferências. Agrupar pelo diretório abaixo de Script ou por Scenes e Editor.
-3. Cruzar o GUID do .meta de cada script com m_Script em 14 cenas, 29 prefabs e 17 arquivos .asset versionados em Assets. Deduplicar por script e caminho. Conferir também os perfis de build.
+3. Cruzar o GUID do .meta de cada script com m_Script em 14 cenas, 30 prefabs e 17 arquivos .asset versionados em Assets. Deduplicar por script e caminho. Conferir também os perfis de build.
 
 A análise estática não cobre todas as chamadas implícitas, reflexão, eventos configurados no Inspector, referências indiretas via prefab, nomes de cena em strings ou outros símbolos de plataforma. As contagens medem vínculos, não frequência de execução.
 

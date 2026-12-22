@@ -1,4 +1,5 @@
 using System.Linq;
+using BioBlocks.Content;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -33,6 +34,10 @@ public class QuestionSceneIntegrationTests
                 Assert.AreSame(graphic, hint.GetComponent<Button>().targetGraphic);
                 Assert.IsNull(hint.GetComponent<Image>());
                 Assert.IsTrue(Find<QuestionCanvasGroupManager>().Single().AreAllCanvasGroupsAssigned());
+                var ui = new SerializedObject(Find<QuestionUIManager>().Single());
+                var reader = ui.FindProperty("structuredReaderPrefab").objectReferenceValue as ContentRenderer;
+                Assert.IsNotNull(reader);
+                Assert.IsTrue(reader.IsConfigured);
                 var manager = new SerializedObject(Find<QuestionManager>().Single());
                 foreach (var field in new[] { "hintButtonManager", "questionUIManager", "timerManager",
                     "questionBottomBarManager", "scoreManager", "transitionManager", "feedbackElements" })

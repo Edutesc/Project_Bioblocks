@@ -81,7 +81,7 @@ namespace QuestionSystem
                 foreach (var block in q.questionContent.blocks)
                 {
                     if (block.type == ContentBlockType.Image)
-                        yield return StripExtension(block.imagePath);
+                        yield return block.imagePath;
                 }
             }
 

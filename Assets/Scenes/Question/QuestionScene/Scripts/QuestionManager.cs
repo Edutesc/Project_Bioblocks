@@ -360,7 +360,7 @@ public class QuestionManager : MonoBehaviour
 
     private async Task PreloadQuestionResources(Question question)
     {
-        if (question.questionType == QuestionType.Image)
+        if (questionUIManager.UsesLegacyImage(question))
             await questionUIManager.PreloadQuestionImage(question);
     }
 
@@ -373,7 +373,7 @@ public class QuestionManager : MonoBehaviour
 
     private void Present(Question question)
     {
-        questionCanvasGroupManager.ShowQuestion(question.questionType == QuestionType.Image,
+        questionCanvasGroupManager.ShowQuestion(questionUIManager.UsesLegacyImage(question),
             question.questionLevel);
         questionUIManager.ShowQuestion(question);
         preparation = answers.Prepare(question);
