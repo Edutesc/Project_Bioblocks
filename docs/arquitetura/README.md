@@ -154,6 +154,10 @@ DatabaseStatisticsManager passou para Features/Questions/Services e PlayerLevelS
 
 HardcodedQuestionSource passou para Features/Questions/Adapters, junto das outras fontes de perguntas. DatabaseExporter passou para Features/Questions/Services. As pastas antigas Core/Questions e Databases ficaram vazias e seus metadados de pasta sem referências foram removidos. Os tipos de bancos, formatos de exportação e comportamento da prévia permanecem iguais. Em Play Mode, conferir a seleção de bancos no modo de prévia. A matriz de dependências foi regenerada a partir do CSV para eliminar uma duplicação de linhas.
 
+### Etapa 4 — trigésimo nono lote concluído
+
+QuestionLoadManager e AnsweredQuestionsManager passaram para Features/Questions/Services. As referências das cenas Initialization, PathwayScene e QuestionScene permanecem iguais, assim como a seleção de perguntas, registro de acertos e operações de cache e sincronização. A antiga pasta AnsweredQuestions ficou vazia e seu metadado de pasta sem referências foi removido. Em Play Mode, conferir o carregamento de questões em modo de prévia, o histórico de respostas offline e as contagens após reconectar.
+
 ## 1. Auditoria
 
 A organização atual mistura infraestrutura, funcionalidades e cenas. Para localizar uma regra, comece pelo fluxo abaixo e consulte o [inventário por arquivo](dependencias.csv) antes de mover o script.
@@ -172,14 +176,14 @@ A organização atual mistura infraestrutura, funcionalidades e cenas. Para loca
 | Assets/Script/Infrastructure/LiteDB | 2 | Gerenciador e contrato do banco local |
 | Assets/Script/Infrastructure/Synchronization/Services | 4 | Implementações de sincronização de imagens, perguntas, ranking e usuários |
 | Assets/Script/UI e Utilities | 19 | Navegação, painéis, alertas, efeitos, carregamento, formatação química e tentativas |
-| Assets/Script/Features/Questions | 52 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
+| Assets/Script/Features/Questions | 54 | Adaptadores, bancos em código, interfaces, modelos, serviços, simuladores, temas e apresentação de perguntas e respostas |
 | Assets/Script/Features/UserFeedback | 8 | Modelo, contratos, banco de perguntas e controles de avaliação |
 | Assets/Script/Features/Ranking | 3 | Modelo, linha do ranking e contagem regressiva semanal |
 | Assets/Script/Features/Bonus | 3 | Modelos e elementos visuais de bônus |
 | Assets/Script/Features/Player | 8 | Modelo, estado compartilhado, contratos de nível e atualização em tempo real, configuração, progresso e painel de exclusão de conta |
 | Assets/Script/Features/Avatars | 7 | Catálogo, definição, contrato e serviço de seleção, sincronização e interface de avatar |
 | Assets/Script/Features/Pathway/UI | 1 | Botão de seleção da trilha |
-| Assets/Scenes | 17 | Controladores, componentes comuns, contratos e regras de negócio |
+| Assets/Scenes | 15 | Controladores, componentes comuns, contratos e regras de negócio |
 | Assets/Editor | 50 | Ferramentas e testes, incluindo auxiliares |
 
 Dos 242 arquivos, 226 usam o namespace global, nove usam `BioBlocks.Content` e sete usam `QuestionSystem`. Este último aparece em várias pastas, incluindo `Features/Questions/Models/Question.cs` e o adaptador em Features/Questions/Adapters. As duas cenas de perguntas têm subpastas chamadas `AnswerScripts`. O nome da pasta sozinho não identifica a responsabilidade do arquivo.
@@ -199,23 +203,23 @@ Cada célula conta pares distintos de arquivos de origem e destino. A linha usa 
 
 | Origem | Core | Firebase | Infrastructure | Scenes | Content | Features | UI | Utilities | Editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Core | 11 | 2 | 37 | 1 | 0 | 17 | 0 | 2 | 0 |
+| Core | 11 | 2 | 37 | 0 | 0 | 18 | 0 | 2 | 0 |
 | Firebase | 1 | 0 | 19 | 0 | 0 | 10 | 0 | 0 | 0 |
 | Infrastructure | 2 | 0 | 48 | 0 | 0 | 47 | 0 | 2 | 0 |
-| Scenes | 32 | 0 | 27 | 8 | 2 | 111 | 13 | 4 | 0 |
+| Scenes | 28 | 0 | 25 | 4 | 2 | 100 | 13 | 3 | 0 |
 | Content | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 2 | 0 |
-| Features | 12 | 0 | 12 | 7 | 3 | 136 | 7 | 3 | 0 |
+| Features | 16 | 0 | 14 | 6 | 3 | 152 | 7 | 4 | 0 |
 | UI | 6 | 0 | 1 | 0 | 0 | 6 | 7 | 0 | 0 |
 | Utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Editor | 14 | 0 | 32 | 10 | 7 | 106 | 1 | 3 | 43 |
+| Editor | 14 | 0 | 32 | 9 | 7 | 107 | 1 | 3 | 43 |
 
 ### Prioridades antes de separar assemblies
 
-1. **Core e cenas.** AppContext usa AnsweredQuestionsManager e IAnsweredQuestionsManager. FakeAnsweredQuestionsManager usa a mesma interface. UserAvatarSyncHelper acessa o cabeçalho. O contrato já está em Features/Questions. AppContext ainda referencia a implementação da cena. Fazer a UI observar a alteração de avatar reduziria o acoplamento com o cabeçalho. Manter a montagem dos componentes em um único ponto.
+1. **Core e cenas.** AppContext usa AnsweredQuestionsManager e IAnsweredQuestionsManager. FakeAnsweredQuestionsManager usa a mesma interface. UserAvatarSyncHelper acessa o cabeçalho. O contrato já está em Features/Questions. AppContext referencia a implementação agora em Features/Questions/Services. Fazer a UI observar a alteração de avatar reduziria o acoplamento com o cabeçalho. Manter a montagem dos componentes em um único ponto.
 2. **Persistência.** AuthenticationRepository conhece IUserDataLocalRepository. Serviços em LiteDB também usam Firebase. Separar contratos de negócio e coordenação de sincronização antes de criar assemblies por tecnologia. Os ciclos da matriz são entre pastas, sem implicar ciclos entre cada par de classes.
 3. **Modelos compartilhados.** Entre arquivos de execução, 43 referenciam Question.cs, 33 referenciam UserData.cs e 27 referenciam AppContext.cs. Migrar esses tipos em mudanças pequenas, preservando nomes de campos, chaves, coleções, IDs e conversões.
 4. **Build iOS.** [A lista global](../../ProjectSettings/EditorBuildSettings.asset) habilita QuestionHintScene. [O perfil iOS](../../Assets/Settings/Build%20Profiles/iOS%20Profile.asset) usa `m_OverrideGlobalSceneList: 1` e omite essa cena, referenciada pelo campo hintSceneName de QuestionScene. Há risco de falha ao abrir a dica com esse perfil. Confirmar em build antes de corrigir em tarefa separada.
-5. **Editor.** QuestionSceneIntegrationTests e ContentRendererTests usam caminhos literais. Há dois tipos FakeAnsweredQuestionsManager em assemblies distintos, um em Core e outro em QuestionScoreManagerTests. Manter essa separação ao introduzir namespaces.
+5. **Editor.** QuestionSceneIntegrationTests e ContentRendererTests usam caminhos literais. Há dois tipos FakeAnsweredQuestionsManager em assemblies distintos, um em Features/Questions/Mocks e outro em QuestionScoreManagerTests. Manter essa separação ao introduzir namespaces.
 
 ### Como consultar e atualizar o inventário
 
