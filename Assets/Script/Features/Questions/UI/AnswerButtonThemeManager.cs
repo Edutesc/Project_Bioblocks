@@ -23,11 +23,9 @@ public class AnswerButtonThemeManager : MonoBehaviour
 
     [Header("Text Answer Buttons")]
     [SerializeField] private AnswerButton[] textAnswerButtons = new AnswerButton[4];
-    private Sprite[] originalButtonBackgrounds = new Sprite[4];
 
     [Header("Image Answer Buttons")]
     [SerializeField] private ImageAnswerButton[] imageAnswerButtons = new ImageAnswerButton[4];
-    private Sprite[] originalImageButtonBackgrounds = new Sprite[4];
 
     public void ApplyTheme(int questionLevel, bool isImageAnswer)
     {
@@ -65,8 +63,8 @@ public class AnswerButtonThemeManager : MonoBehaviour
 
             if (button.buttonBackground != null)
             {
-                button.buttonBackground.sprite = theme.answerButtonBackground;
-                originalButtonBackgrounds[i] = theme.answerButtonBackground;
+                button.buttonBackground.sprite = levelConfig.sharedAnswerButtonBackground;
+                ApplyLegend(button.buttonBackground, theme.answerLegend, false);
             }
 
             if (button.letterText != null)
@@ -97,10 +95,41 @@ public class AnswerButtonThemeManager : MonoBehaviour
         {
             if (imageAnswerButtons[i].buttonBackground != null)
             {
-                imageAnswerButtons[i].buttonBackground.sprite = theme.answerImageButtonBackground;
-                originalImageButtonBackgrounds[i] = theme.answerImageButtonBackground;
+                var background = imageAnswerButtons[i].buttonBackground;
+                background.sprite = levelConfig.sharedAnswerImageButtonBackground;
+                ApplyLegend(background, theme.answerLegend, true);
+                var letter = background.transform.parent.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (letter) letter.color = theme.letterTextColor;
             }
         }
+    }
+
+    private static void ApplyLegend(Image background, Sprite sprite, bool imageAnswer)
+    {
+        var child = background.transform.Find("AnswerLegend");
+        Image legend;
+        if (child) legend = child.GetComponent<Image>();
+        else
+        {
+            var obj = new GameObject("AnswerLegend", typeof(RectTransform), typeof(Image));
+            legend = obj.GetComponent<Image>();
+            var rect = legend.rectTransform;
+            rect.SetParent(background.transform, false);
+            obj.layer = background.gameObject.layer;
+            // Posições das legendas nas artes de texto e de imagem.
+            rect.anchorMin = imageAnswer ? new Vector2(19f / 431, 330f / 430) : new Vector2(56f / 1080, 48f / 210);
+            rect.anchorMax = imageAnswer ? new Vector2(103f / 431, 414f / 430) : new Vector2(170f / 1080, 162f / 210);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            legend.raycastTarget = false;
+        }
+        legend.sprite = sprite;
+        legend.gameObject.SetActive(sprite != null);
+    }
+
+    private static void HideLegend(Image background)
+    {
+        var legend = background.transform.Find("AnswerLegend");
+        if (legend) legend.gameObject.SetActive(false);
     }
 
     public void MarkButtonAsAnswered(int buttonIndex, bool isCorrect, int questionLevel, bool isImageAnswer)
@@ -145,6 +174,7 @@ public class AnswerButtonThemeManager : MonoBehaviour
 
             if (feedbackSprite != null)
             {
+                HideLegend(button.buttonBackground);
                 button.buttonBackground.sprite = feedbackSprite;
                 Debug.Log($"Botão de texto {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
             }
@@ -165,6 +195,7 @@ public class AnswerButtonThemeManager : MonoBehaviour
 
             if (feedbackSprite != null)
             {
+                HideLegend(button.buttonBackground);
                 button.buttonBackground.sprite = feedbackSprite;
                 Debug.Log($"Botão de imagem {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
             }
@@ -177,64 +208,7 @@ public class AnswerButtonThemeManager : MonoBehaviour
 
     public void ResetAllButtonBackgrounds(int questionLevel, bool isImageAnswer)
     {
-        if (levelConfig == null)
-        {
-            Debug.LogError("QuestionLevelConfig não está atribuído!");
-            return;
-        }
-
-        var theme = levelConfig.GetThemeForLevel(questionLevel);
-
-        if (theme == null)
-        {
-            Debug.LogError($"Theme não encontrado para level {questionLevel}");
-            return;
-        }
-
-        if (isImageAnswer)
-        {
-            ResetImageButtonBackgrounds(theme);
-        }
-        else
-        {
-            ResetTextButtonBackgrounds(theme);
-        }
-    }
-
-    private void ResetTextButtonBackgrounds(QuestionLevelConfig.LevelTheme theme)
-    {
-        Debug.Log($"Resetando backgrounds dos botões de texto para o tema do level {theme.level}");
-
-        for (int i = 0; i < textAnswerButtons.Length; i++)
-        {
-            var button = textAnswerButtons[i];
-
-            if (button.buttonBackground != null)
-            {
-                Sprite spriteToUse = originalButtonBackgrounds[i] != null 
-                    ? originalButtonBackgrounds[i] 
-                    : theme.answerButtonBackground;
-
-                button.buttonBackground.sprite = spriteToUse;
-            }
-        }
-    }
-
-    private void ResetImageButtonBackgrounds(QuestionLevelConfig.LevelTheme theme)
-    {
-        Debug.Log($"Resetando backgrounds dos botões de imagem para o tema do level {theme.level}");
-
-        for (int i = 0; i < imageAnswerButtons.Length; i++)
-        {
-            if (imageAnswerButtons[i].buttonBackground != null)
-            {
-                Sprite spriteToUse = originalImageButtonBackgrounds[i] != null 
-                    ? originalImageButtonBackgrounds[i] 
-                    : theme.answerImageButtonBackground;
-
-                imageAnswerButtons[i].buttonBackground.sprite = spriteToUse;
-            }
-        }
+        ApplyTheme(questionLevel, isImageAnswer);
     }
 
     private void OnValidate()

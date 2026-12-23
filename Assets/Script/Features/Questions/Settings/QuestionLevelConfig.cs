@@ -17,6 +17,7 @@ public class QuestionLevelConfig : ScriptableObject
         [Header("Answer Sprites")]
         public Sprite answerButtonBackground;
         public Sprite answerImageButtonBackground;
+        public Sprite answerLegend;
 
         [Header("Answer Feedback Sprites")]
         public Sprite correctAnswerBackground;
@@ -32,6 +33,10 @@ public class QuestionLevelConfig : ScriptableObject
         public Color feedbackCorrectColor = Color.green;
         public Color feedbackIncorrectColor = Color.red;
     }
+
+    [Header("Fundos comuns das alternativas")]
+    public Sprite sharedAnswerButtonBackground;
+    public Sprite sharedAnswerImageButtonBackground;
 
     public LevelTheme[] levelThemes = new LevelTheme[3];
 

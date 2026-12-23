@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7123abafa06be2f42920e72eab0eabe1, type: 3}
   m_Name: QuestionLevelConfig
   m_EditorClassIdentifier: 
+  sharedAnswerButtonBackground: {fileID: 21300000, guid: 320ef6f3c66440b2be8c7b5a16c150bd, type: 3}
+  sharedAnswerImageButtonBackground: {fileID: 21300000, guid: 3a624e627185427a9a415ca9e93c0654, type: 3}
   levelThemes:
   - level: 1
     levelName: "b\xE1sico"
@@ -19,6 +21,7 @@ MonoBehaviour:
     questionImageBackground: {fileID: 21300000, guid: c7dde122f97ed47ab96ba2c16d470e11, type: 3}
     answerButtonBackground: {fileID: 21300000, guid: 985d726f1845411468c68ceb4c18be2c, type: 3}
     answerImageButtonBackground: {fileID: 21300000, guid: cf441a32a3fd948c19873a9daf036190, type: 3}
+    answerLegend: {fileID: 21300000, guid: 7c76b7180aef4e2e9b5ab50c52779fa4, type: 3}
     correctAnswerBackground: {fileID: 21300000, guid: 57f452de434d04901a56bfde695f0a2d, type: 3}
     incorrectAnswerBackground: {fileID: 21300000, guid: 3f1512455e5e346cbbc9cac6cd83d04a, type: 3}
     correctAnswerImageBackground: {fileID: 21300000, guid: 369613ffddff6434397e5161ed6b8569, type: 3}
@@ -33,6 +36,7 @@ MonoBehaviour:
     questionImageBackground: {fileID: 21300000, guid: 249141eeadba243d6a33a274be44a803, type: 3}
     answerButtonBackground: {fileID: 21300000, guid: 5d3bcbd9f25e87a429b977453eeec48a, type: 3}
     answerImageButtonBackground: {fileID: 21300000, guid: 1acbec49477c94393b007fe784f5eb46, type: 3}
+    answerLegend: {fileID: 21300000, guid: 0e20259fc3a4401e99d6bcddbecd93c7, type: 3}
     correctAnswerBackground: {fileID: 21300000, guid: 95c20cd077623470fb3e9490e7fd7736, type: 3}
     incorrectAnswerBackground: {fileID: 21300000, guid: 0a642938bc3594f92804af5664811869, type: 3}
     correctAnswerImageBackground: {fileID: 21300000, guid: a471d69269a7048bab13a6f3b8f6c043, type: 3}
@@ -47,6 +51,7 @@ MonoBehaviour:
     questionImageBackground: {fileID: 21300000, guid: 3306d20a5f553485a830a4c845503e99, type: 3}
     answerButtonBackground: {fileID: 21300000, guid: 97dad18e7fb02c642add423b57d9f5c2, type: 3}
     answerImageButtonBackground: {fileID: 21300000, guid: 0710412f2ee94403db988c429eccc7f0, type: 3}
+    answerLegend: {fileID: 21300000, guid: 28c5304133614ab1ac25322cc58a2a0f, type: 3}
     correctAnswerBackground: {fileID: 21300000, guid: ff3e01cb3b83346db8c84387318a0fde, type: 3}
     incorrectAnswerBackground: {fileID: 21300000, guid: 0f4562a9be3e5468eaabe973efd050ea, type: 3}
     correctAnswerImageBackground: {fileID: 21300000, guid: 29c8555d30421430097d73c43627d23c, type: 3}
