@@ -31,8 +31,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     public void SetTimeout(bool timedOut)
     {
         instruction.text = timedOut
-            ? "Tempo esgotado. Arraste para cima para fechar"
-            : "Arraste para cima para fechar";
+            ? "Tempo esgotado. Arraste para a direita para fechar"
+            : "Arraste para a direita para fechar";
     }
 
     public void Initialize(CanvasGroup text, CanvasGroup images)
@@ -139,8 +139,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     {
         this.progress = progress;
         blocker.color = new Color(0, 0, 0, .16f * progress);
-        // Desloca o painel inteiro por uma altura da área recortada, inclusive ao redimensionar.
-        var shift = Vector2.up * (1 - progress);
+        // Desloca o painel pela largura da área visível, inclusive ao redimensionar.
+        var shift = Vector2.right * (1 - progress);
         panel.anchorMin = shift;
         panel.anchorMax = Vector2.one + shift;
         panel.offsetMin = panel.offsetMax = Vector2.zero;
@@ -168,8 +168,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     public void OnDrag(PointerEventData data)
     {
         if (pointer != data.pointerId) return;
-        float height = Mathf.Max(1, viewport.rect.height * canvas.scaleFactor);
-        Pose(1 - Mathf.Clamp01((data.position.y - data.pressPosition.y) / height));
+        float width = Mathf.Max(1, viewport.rect.width * canvas.scaleFactor);
+        Pose(1 - Mathf.Clamp01((data.position.x - data.pressPosition.x) / width));
     }
 
     public async void OnEndDrag(PointerEventData data)

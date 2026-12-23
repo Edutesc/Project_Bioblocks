@@ -47,14 +47,14 @@ public class QuestionModalTests
         var drag = new PointerEventData(EventSystem.current)
         {
             pressPosition = start,
-            position = start + Vector2.up * viewport.rect.height * modal.GetComponent<Canvas>().scaleFactor * fraction,
+            position = start + Vector2.right * viewport.rect.width * modal.GetComponent<Canvas>().scaleFactor * fraction,
             eligibleForClick = true
         };
         modal.OnBeginDrag(drag);
         modal.OnDrag(drag);
         Assert.IsFalse(drag.eligibleForClick);
         Assert.IsFalse(modal.CanSelect);
-        Assert.AreEqual(fraction, viewport.Find("AnswerModalPanel").GetComponent<RectTransform>().anchorMin.y, .01f);
+        Assert.AreEqual(fraction, viewport.Find("AnswerModalPanel").GetComponent<RectTransform>().anchorMin.x, .01f);
         modal.OnEndDrag(drag);
     }
 
@@ -94,13 +94,13 @@ public class QuestionModalTests
         if (!background.sprite) Assert.AreEqual(1, panel.GetComponent<AnswerPanelImage>().color.a);
         foreach (var button in buttons) Assert.IsTrue(button.transform.IsChildOf(panel));
         Assert.AreEqual(2, panel.GetComponentsInChildren<CanvasGroup>(true).Length);
-        Assert.AreEqual(1, panel.anchorMin.y);
+        Assert.AreEqual(1, panel.anchorMin.x);
         var open = controller.Modal.Slide(true);
         Assert.IsTrue(canvas.enabled);
         Assert.IsTrue(buttons.All(button => !button.interactable));
         while (!open.IsCompleted) yield return null;
         open.GetAwaiter().GetResult();
-        Assert.AreEqual(0, panel.anchorMin.y);
+        Assert.AreEqual(0, panel.anchorMin.x);
         Assert.AreEqual(-406, viewport.offsetMax.y, .1f);
         Assert.AreEqual(235, viewport.offsetMin.y, .1f);
         Assert.AreEqual(viewport.rect.height, panel.rect.height, .1f);
@@ -109,7 +109,7 @@ public class QuestionModalTests
         float deadline = Time.realtimeSinceStartup + 3;
         while (!controller.Modal.CanSelect && Time.realtimeSinceStartup < deadline) yield return null;
         Assert.IsTrue(controller.Modal.CanSelect);
-        Assert.AreEqual(0, panel.anchorMin.y);
+        Assert.AreEqual(0, panel.anchorMin.x);
         controller.Answers.EnableAllButtons();
         Assert.IsTrue(buttons.All(button => button.IsInteractable()));
         int selection = Click(controller.Answers, buttons[0]);
@@ -118,7 +118,7 @@ public class QuestionModalTests
         Swipe(controller.Modal, viewport, .3f);
         deadline = Time.realtimeSinceStartup + 3;
         while (canvas.enabled && Time.realtimeSinceStartup < deadline) yield return null;
-        Assert.AreEqual(1, panel.anchorMin.y);
+        Assert.AreEqual(1, panel.anchorMin.x);
         Assert.IsFalse(canvas.enabled);
         Assert.AreSame(controller, AnswerSceneController.Load().GetAwaiter().GetResult());
         yield return new ExitPlayMode();
