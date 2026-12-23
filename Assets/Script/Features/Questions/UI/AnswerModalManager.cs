@@ -16,6 +16,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     private RectTransform panel;
     private RectTransform readingArea;
     private RectTransform bottomBar;
+    private RectTransform closeHandle;
+    private Button closeButton;
     private Image blocker;
     private Canvas canvas;
     private GraphicRaycaster[] suspended;
@@ -31,8 +33,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     public void SetTimeout(bool timedOut)
     {
         instruction.text = timedOut
-            ? "Tempo esgotado. Arraste para a direita para fechar"
-            : "Arraste para a direita para fechar";
+            ? "Tempo esgotado. Feche para continuar"
+            : "Arraste a alça para a direita para fechar";
     }
 
     public void Initialize(CanvasGroup text, CanvasGroup images)
@@ -69,7 +71,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         var rect = instruction.rectTransform;
         rect.SetParent(panel, false);
         rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
-        rect.sizeDelta = new Vector2(930, 80);
+        rect.sizeDelta = new Vector2(780, 100);
         rect.anchoredPosition = Vector2.up * 105;
         instruction.font = text.GetComponentInChildren<TextMeshProUGUI>(true).font;
         instruction.fontSize = 34;
@@ -82,6 +84,54 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         images.transform.SetParent(panel, false);
         ((RectTransform)text.transform).anchoredPosition = new Vector2(0, 65);
         ((RectTransform)images.transform).anchoredPosition = new Vector2(-222, 172);
+        CreateCloseControls();
+    }
+
+    private void CreateCloseControls()
+    {
+        // A alça fica na faixa inferior, fora da área das alternativas.
+        closeHandle = new GameObject("CloseHandle", typeof(RectTransform), typeof(Image))
+            .GetComponent<RectTransform>();
+        closeHandle.SetParent(panel, false);
+        closeHandle.anchorMin = closeHandle.anchorMax = new Vector2(1, 0);
+        closeHandle.sizeDelta = new Vector2(100, 110);
+        closeHandle.anchoredPosition = new Vector2(-60, 105);
+        var handleImage = closeHandle.GetComponent<Image>();
+        handleImage.color = new Color(0.31f, 0.23f, 0.48f, .16f);
+        AddControlLabel(closeHandle, "›", 58);
+
+        var close = new GameObject("CloseButton", typeof(RectTransform), typeof(Image), typeof(Button));
+        var closeRect = close.GetComponent<RectTransform>();
+        closeRect.SetParent(panel, false);
+        closeRect.anchorMin = closeRect.anchorMax = Vector2.one;
+        closeRect.sizeDelta = new Vector2(90, 90);
+        closeRect.anchoredPosition = new Vector2(-55, -55);
+        close.GetComponent<Image>().color = new Color(0.31f, 0.23f, 0.48f, .16f);
+        closeButton = close.GetComponent<Button>();
+        closeButton.targetGraphic = close.GetComponent<Image>();
+        closeButton.interactable = false;
+        closeButton.onClick.AddListener(RequestClose);
+        AddControlLabel(closeRect, "×", 58);
+    }
+
+    private void AddControlLabel(RectTransform parent, string value, float fontSize)
+    {
+        var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI))
+            .GetComponent<TextMeshProUGUI>();
+        Stretch(label.rectTransform, parent);
+        label.font = instruction.font;
+        label.text = value;
+        label.fontSize = fontSize;
+        label.alignment = TextAlignmentOptions.Center;
+        label.color = instruction.color;
+        label.raycastTarget = false;
+    }
+
+    private async void RequestClose()
+    {
+        if (!CanSelect) return;
+        try { await Slide(false); }
+        catch (System.OperationCanceledException) when (!this) { }
     }
 
     private void Stretch(RectTransform rect, Transform parent)
@@ -126,6 +176,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     {
         settled = false;
         pointer = null;
+        if (closeButton) closeButton.interactable = false;
         if (canvas) canvas.enabled = false;
         if (suspended == null) return;
         foreach (var raycaster in suspended)
@@ -148,18 +199,19 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
 
     public void OnBeginDrag(PointerEventData data)
     {
-        if (!CanSelect || data.button != PointerEventData.InputButton.Left ||
-            !RectTransformUtility.RectangleContainsScreenPoint(viewport, data.pressPosition)) return;
-
-        // ButtonPressEffect também dispara onClick ao terminar a animação de soltura.
-        // O EventSystem envia PointerUp ao botão quando transfere o gesto ao painel.
+        if (!CanSelect || data.button != PointerEventData.InputButton.Left) return;
+        // A transferência do gesto para o painel não deve acionar uma alternativa.
         var pressed = data.pointerPress;
         if (pressed && pressed.TryGetComponent<ButtonPressEffect>(out var effect))
         {
             ExecuteEvents.Execute(pressed, data, ExecuteEvents.pointerUpHandler);
             effect.ForceStopAnimation();
             data.pointerPress = null;
+            data.eligibleForClick = false;
         }
+        if (!closeHandle ||
+            !RectTransformUtility.RectangleContainsScreenPoint(closeHandle, data.pressPosition, data.pressEventCamera)) return;
+
         pointer = data.pointerId;
         data.eligibleForClick = false;
         EventSystem.current?.SetSelectedGameObject(null);
@@ -188,6 +240,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     public async Task Slide(bool opening)
     {
         settled = false;
+        if (closeButton) closeButton.interactable = false;
         float start = progress;
         float target = opening ? 1 : 0;
         float duration = (opening ? .46f : .34f) * Mathf.Sqrt(Mathf.Abs(target - start));
@@ -200,6 +253,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         }
         Pose(target);
         settled = opening;
+        if (closeButton) closeButton.interactable = opening;
         if (!opening)
         {
             Release();

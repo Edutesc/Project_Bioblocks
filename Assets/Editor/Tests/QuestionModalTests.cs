@@ -43,7 +43,8 @@ public class QuestionModalTests
 
     private static void Swipe(AnswerModalManager modal, RectTransform viewport, float fraction)
     {
-        var start = RectTransformUtility.WorldToScreenPoint(null, viewport.TransformPoint(viewport.rect.center));
+        var handle = viewport.Find("AnswerModalPanel/CloseHandle").GetComponent<RectTransform>();
+        var start = RectTransformUtility.WorldToScreenPoint(null, handle.TransformPoint(handle.rect.center));
         var drag = new PointerEventData(EventSystem.current)
         {
             pressPosition = start,
@@ -69,7 +70,7 @@ public class QuestionModalTests
         Assert.IsFalse(canvas.enabled);
         var question = new Question { questionLevel = 1, answers = new[] { "A", "B", "C", "D" } };
         Assert.IsTrue(controller.Prepare(question).GetAwaiter().GetResult());
-        var buttons = controller.GetComponentsInChildren<Button>();
+        var buttons = controller.GetComponentsInChildren<Button>().Where(b => b.name != "CloseButton").ToArray();
         Assert.AreEqual(4, buttons.Length);
         var area = new GameObject("ReadingArea", typeof(RectTransform)).GetComponent<RectTransform>();
         area.SetParent(canvas.transform, false);
@@ -105,6 +106,11 @@ public class QuestionModalTests
         Assert.AreEqual(235, viewport.offsetMin.y, .1f);
         Assert.AreEqual(viewport.rect.height, panel.rect.height, .1f);
         CheckPanelCorners(panel);
+        var bodyStart = RectTransformUtility.WorldToScreenPoint(null, viewport.TransformPoint(viewport.rect.center));
+        var bodyDrag = new PointerEventData(EventSystem.current) { pressPosition = bodyStart, position = bodyStart + Vector2.right * 100 };
+        controller.Modal.OnBeginDrag(bodyDrag);
+        Assert.IsTrue(controller.Modal.CanSelect);
+        Assert.IsNotNull(panel.Find("CloseButton").GetComponent<Button>());
         Swipe(controller.Modal, viewport, .05f);
         float deadline = Time.realtimeSinceStartup + 3;
         while (!controller.Modal.CanSelect && Time.realtimeSinceStartup < deadline) yield return null;
