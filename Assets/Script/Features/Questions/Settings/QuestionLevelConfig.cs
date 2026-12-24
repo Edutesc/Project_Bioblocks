@@ -14,32 +14,35 @@ public class QuestionLevelConfig : ScriptableObject
         public Sprite questionBackground;
         public Sprite questionImageBackground;
 
-        [Header("Answer Sprites")]
-        public Sprite answerButtonBackground;
-        public Sprite answerImageButtonBackground;
-
-        [Header("Answer Feedback Sprites")]
-        public Sprite correctAnswerBackground;
-        public Sprite incorrectAnswerBackground;
-        public Sprite correctAnswerImageBackground;
-        public Sprite incorrectAnswerImageBackground;
-
         [Header("Text Colors")]
         public Color letterTextColor = Color.white;
         public Color answerTextColor = Color.black;
-        public Color answerLegendColor = Color.white;
-        public Color correctLegendColor = Color.green;
-        public Color incorrectLegendColor = Color.red;
 
         [Header("Feedback Colors")]
         public Color feedbackCorrectColor = Color.green;
         public Color feedbackIncorrectColor = Color.red;
     }
 
-    [Header("Fundos comuns das alternativas")]
-    public Sprite sharedAnswerButtonBackground;
-    public Sprite sharedAnswerImageButtonBackground;
-    public Sprite answerLegendSprite;
+    [System.Serializable]
+    public class AnswerButtonSprites
+    {
+        public Sprite basic;
+        public Sprite intermediate;
+        public Sprite advanced;
+        public Sprite correct;
+        public Sprite wrong;
+
+        public Sprite ForLevel(int level) => level switch
+        {
+            1 => basic,
+            2 => intermediate,
+            3 => advanced,
+            _ => basic
+        };
+    }
+
+    [Header("Legendas das alternativas")]
+    public AnswerButtonSprites answerButtons = new();
 
     public LevelTheme[] levelThemes = new LevelTheme[3];
 

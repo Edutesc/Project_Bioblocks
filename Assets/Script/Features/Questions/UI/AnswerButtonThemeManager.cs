@@ -63,8 +63,7 @@ public class AnswerButtonThemeManager : MonoBehaviour
 
             if (button.buttonBackground != null)
             {
-                button.buttonBackground.sprite = levelConfig.sharedAnswerButtonBackground;
-                ApplyLegend(button.buttonBackground, theme.answerLegendColor, false);
+                ApplyLegend(button.buttonBackground, levelConfig.answerButtons.ForLevel(questionLevel), false);
             }
 
             if (button.letterText != null)
@@ -96,15 +95,23 @@ public class AnswerButtonThemeManager : MonoBehaviour
             if (imageAnswerButtons[i].buttonBackground != null)
             {
                 var background = imageAnswerButtons[i].buttonBackground;
-                background.sprite = levelConfig.sharedAnswerImageButtonBackground;
-                ApplyLegend(background, theme.answerLegendColor, true);
+                ApplyLegend(background, levelConfig.answerButtons.ForLevel(questionLevel), true);
                 var letter = background.transform.parent.GetComponentInChildren<TextMeshProUGUI>(true);
-                if (letter) letter.color = theme.letterTextColor;
+                if (letter)
+                {
+                    letter.color = theme.letterTextColor;
+                    string[] labels = { "A", "B", "C", "D" };
+                    letter.text = labels[i];
+                    var rect = letter.rectTransform;
+                    rect.anchorMin = rect.anchorMax = new Vector2(.14f, .86f);
+                    rect.anchoredPosition = Vector2.zero;
+                    rect.sizeDelta = new Vector2(80, 80);
+                }
             }
         }
     }
 
-    private void ApplyLegend(Image background, Color color, bool imageAnswer)
+    public static void ApplyLegend(Image background, Sprite sprite, bool imageAnswer)
     {
         var child = background.transform.Find("AnswerLegend");
         Image legend;
@@ -117,23 +124,26 @@ public class AnswerButtonThemeManager : MonoBehaviour
             rect.SetParent(background.transform, false);
             obj.layer = background.gameObject.layer;
             // Posições das legendas nas artes de texto e de imagem.
-            rect.anchorMin = imageAnswer ? new Vector2(19f / 431, 330f / 430) : new Vector2(56f / 1080, 48f / 210);
-            rect.anchorMax = imageAnswer ? new Vector2(103f / 431, 414f / 430) : new Vector2(170f / 1080, 162f / 210);
+            rect.anchorMin = imageAnswer ? new Vector2(.035f, .755f) : new Vector2(.052f, .23f);
+            rect.anchorMax = imageAnswer ? new Vector2(.245f, .965f) : new Vector2(.157f, .77f);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             legend.raycastTarget = false;
         }
-        legend.sprite = levelConfig.answerLegendSprite;
-        legend.color = color;
-        legend.gameObject.SetActive(legend.sprite != null);
+        legend.sprite = sprite;
+        legend.color = Color.white;
+        legend.gameObject.SetActive(sprite != null);
+        background.sprite = null;
+        background.color = new Color(1, 1, 1, 0);
+        background.raycastTarget = true;
     }
 
-    private void SetLegendFeedback(Image background, QuestionLevelConfig.LevelTheme theme, bool isCorrect)
+    private void SetLegendFeedback(Image background, bool isCorrect)
     {
         var legend = background.transform.Find("AnswerLegend");
         if (!legend) return;
         var image = legend.GetComponent<Image>();
-        image.color = isCorrect ? theme.correctLegendColor : theme.incorrectLegendColor;
-        image.gameObject.SetActive(true);
+        image.sprite = isCorrect ? levelConfig.answerButtons.correct : levelConfig.answerButtons.wrong;
+        image.gameObject.SetActive(image.sprite != null);
     }
 
     public void MarkButtonAsAnswered(int buttonIndex, bool isCorrect, int questionLevel, bool isImageAnswer)
@@ -150,39 +160,31 @@ public class AnswerButtonThemeManager : MonoBehaviour
             return;
         }
 
-        var theme = levelConfig.GetThemeForLevel(questionLevel);
-
-        if (theme == null)
-        {
-            Debug.LogError($"Theme não encontrado para level {questionLevel}");
-            return;
-        }
-
         if (isImageAnswer)
         {
-            MarkImageButtonAsAnswered(buttonIndex, isCorrect, theme);
+            MarkImageButtonAsAnswered(buttonIndex, isCorrect);
         }
         else
         {
-            MarkTextButtonAsAnswered(buttonIndex, isCorrect, theme);
+            MarkTextButtonAsAnswered(buttonIndex, isCorrect);
         }
     }
 
-    private void MarkTextButtonAsAnswered(int buttonIndex, bool isCorrect, QuestionLevelConfig.LevelTheme theme)
+    private void MarkTextButtonAsAnswered(int buttonIndex, bool isCorrect)
     {
         var button = textAnswerButtons[buttonIndex];
 
         if (button.buttonBackground == null) return;
-        SetLegendFeedback(button.buttonBackground, theme, isCorrect);
+        SetLegendFeedback(button.buttonBackground, isCorrect);
         Debug.Log($"Botão de texto {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
     }
 
-    private void MarkImageButtonAsAnswered(int buttonIndex, bool isCorrect, QuestionLevelConfig.LevelTheme theme)
+    private void MarkImageButtonAsAnswered(int buttonIndex, bool isCorrect)
     {
         var button = imageAnswerButtons[buttonIndex];
 
         if (button.buttonBackground == null) return;
-        SetLegendFeedback(button.buttonBackground, theme, isCorrect);
+        SetLegendFeedback(button.buttonBackground, isCorrect);
         Debug.Log($"Botão de imagem {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
     }
 

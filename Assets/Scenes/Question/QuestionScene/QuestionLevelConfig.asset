@@ -12,58 +12,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7123abafa06be2f42920e72eab0eabe1, type: 3}
   m_Name: QuestionLevelConfig
   m_EditorClassIdentifier: 
-  sharedAnswerButtonBackground: {fileID: 21300000, guid: 320ef6f3c66440b2be8c7b5a16c150bd, type: 3}
-  sharedAnswerImageButtonBackground: {fileID: 21300000, guid: 3a624e627185427a9a415ca9e93c0654, type: 3}
-  answerLegendSprite: {fileID: 21300000, guid: 7c76b7180aef4e2e9b5ab50c52779fa4, type: 3}
+  answerButtons:
+    basic: {fileID: 21300000, guid: 2f98c777639234055b0ae0866a6b3e96, type: 3}
+    intermediate: {fileID: 21300000, guid: 5ff38012441d64ca8a6332560a5499b1, type: 3}
+    advanced: {fileID: 21300000, guid: 2a410f71163bc4874b46316a6698af5d, type: 3}
+    correct: {fileID: 21300000, guid: 32d77b65edd65450cb3a8a6f59d3d920, type: 3}
+    wrong: {fileID: 21300000, guid: bc6649847815e4d1384b2db533cfc1ab, type: 3}
   levelThemes:
   - level: 1
     levelName: "b\xE1sico"
     questionBackground: {fileID: 21300000, guid: c7dde122f97ed47ab96ba2c16d470e11, type: 3}
     questionImageBackground: {fileID: 21300000, guid: c7dde122f97ed47ab96ba2c16d470e11, type: 3}
-    answerButtonBackground: {fileID: 21300000, guid: 985d726f1845411468c68ceb4c18be2c, type: 3}
-    answerImageButtonBackground: {fileID: 21300000, guid: cf441a32a3fd948c19873a9daf036190, type: 3}
-    correctAnswerBackground: {fileID: 21300000, guid: 57f452de434d04901a56bfde695f0a2d, type: 3}
-    incorrectAnswerBackground: {fileID: 21300000, guid: 3f1512455e5e346cbbc9cac6cd83d04a, type: 3}
-    correctAnswerImageBackground: {fileID: 21300000, guid: 369613ffddff6434397e5161ed6b8569, type: 3}
-    incorrectAnswerImageBackground: {fileID: 21300000, guid: 0926f6e63ebee42ef8930bbb914b5736, type: 3}
     letterTextColor: {r: 1, g: 1, b: 1, a: 1}
     answerTextColor: {r: 0.06828761, g: 0.09273541, b: 0.2603773, a: 1}
-    answerLegendColor: {r: 0.12549, g: 0.59216, b: 0.95294, a: 1}
-    correctLegendColor: {r: 0.20, g: 0.78, b: 0.36, a: 1}
-    incorrectLegendColor: {r: 0.93, g: 0.20, b: 0.19, a: 1}
     feedbackCorrectColor: {r: 0, g: 1, b: 0, a: 1}
     feedbackIncorrectColor: {r: 1, g: 0, b: 0, a: 1}
   - level: 2
     levelName: "intermedi\xE1rio"
     questionBackground: {fileID: 21300000, guid: 249141eeadba243d6a33a274be44a803, type: 3}
     questionImageBackground: {fileID: 21300000, guid: 249141eeadba243d6a33a274be44a803, type: 3}
-    answerButtonBackground: {fileID: 21300000, guid: 5d3bcbd9f25e87a429b977453eeec48a, type: 3}
-    answerImageButtonBackground: {fileID: 21300000, guid: 1acbec49477c94393b007fe784f5eb46, type: 3}
-    correctAnswerBackground: {fileID: 21300000, guid: 95c20cd077623470fb3e9490e7fd7736, type: 3}
-    incorrectAnswerBackground: {fileID: 21300000, guid: 0a642938bc3594f92804af5664811869, type: 3}
-    correctAnswerImageBackground: {fileID: 21300000, guid: a471d69269a7048bab13a6f3b8f6c043, type: 3}
-    incorrectAnswerImageBackground: {fileID: 21300000, guid: fb0ee6428b0bf4ca29224002b69962d0, type: 3}
     letterTextColor: {r: 1, g: 1, b: 1, a: 1}
     answerTextColor: {r: 0.06666667, g: 0.09411766, b: 0.25882354, a: 1}
-    answerLegendColor: {r: 0.89804, g: 0.52549, b: 0.87059, a: 1}
-    correctLegendColor: {r: 0.20, g: 0.78, b: 0.36, a: 1}
-    incorrectLegendColor: {r: 0.93, g: 0.20, b: 0.19, a: 1}
     feedbackCorrectColor: {r: 0, g: 1, b: 0, a: 1}
     feedbackIncorrectColor: {r: 1, g: 0, b: 0, a: 1}
   - level: 3
     levelName: "avan\xE7ado"
     questionBackground: {fileID: 21300000, guid: 3306d20a5f553485a830a4c845503e99, type: 3}
     questionImageBackground: {fileID: 21300000, guid: 3306d20a5f553485a830a4c845503e99, type: 3}
-    answerButtonBackground: {fileID: 21300000, guid: 97dad18e7fb02c642add423b57d9f5c2, type: 3}
-    answerImageButtonBackground: {fileID: 21300000, guid: 0710412f2ee94403db988c429eccc7f0, type: 3}
-    correctAnswerBackground: {fileID: 21300000, guid: ff3e01cb3b83346db8c84387318a0fde, type: 3}
-    incorrectAnswerBackground: {fileID: 21300000, guid: 0f4562a9be3e5468eaabe973efd050ea, type: 3}
-    correctAnswerImageBackground: {fileID: 21300000, guid: 29c8555d30421430097d73c43627d23c, type: 3}
-    incorrectAnswerImageBackground: {fileID: 21300000, guid: bd4c5f2a5acfa43b79d0075f35302874, type: 3}
     letterTextColor: {r: 1, g: 1, b: 1, a: 1}
     answerTextColor: {r: 0.06666667, g: 0.09411766, b: 0.25882354, a: 1}
-    answerLegendColor: {r: 0.99216, g: 0.78039, b: 0.16863, a: 1}
-    correctLegendColor: {r: 0.20, g: 0.78, b: 0.36, a: 1}
-    incorrectLegendColor: {r: 0.93, g: 0.20, b: 0.19, a: 1}
     feedbackCorrectColor: {r: 0.3315272, g: 0.93962264, b: 0.5605795, a: 1}
     feedbackIncorrectColor: {r: 0.89433956, g: 0.28855106, b: 0.28855106, a: 1}

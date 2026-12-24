@@ -165,7 +165,8 @@ public class QuestionAnswerManager : MonoBehaviour
         {
             if (textButtonBackgrounds[i] != null)
             {
-                textButtonBackgrounds[i].sprite = theme.answerButtonBackground;
+                AnswerButtonThemeManager.ApplyLegend(
+                    textButtonBackgrounds[i], levelConfig.answerButtons.ForLevel(theme.level), false);
             }
         }
 
@@ -194,7 +195,8 @@ public class QuestionAnswerManager : MonoBehaviour
         {
             if (imageButtonBackgrounds[i] != null)
             {
-                imageButtonBackgrounds[i].sprite = theme.answerImageButtonBackground;
+                AnswerButtonThemeManager.ApplyLegend(
+                    imageButtonBackgrounds[i], levelConfig.answerButtons.ForLevel(theme.level), true);
                 Debug.Log($"Background do botão de imagem {i} aplicado");
             }
             else
