@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: QuestionLevelConfig
   m_EditorClassIdentifier: 
   answerButtons:
-    basic: {fileID: 21300000, guid: 2f98c777639234055b0ae0866a6b3e96, type: 3}
-    intermediate: {fileID: 21300000, guid: 5ff38012441d64ca8a6332560a5499b1, type: 3}
-    advanced: {fileID: 21300000, guid: 2a410f71163bc4874b46316a6698af5d, type: 3}
-    correct: {fileID: 21300000, guid: 32d77b65edd65450cb3a8a6f59d3d920, type: 3}
-    wrong: {fileID: 21300000, guid: bc6649847815e4d1384b2db533cfc1ab, type: 3}
+    basic: {fileID: 8326642443393474203, guid: 2f98c777639234055b0ae0866a6b3e96, type: 3}
+    intermediate: {fileID: -3821927872171373379, guid: 5ff38012441d64ca8a6332560a5499b1, type: 3}
+    advanced: {fileID: -1561171219648391403, guid: 2a410f71163bc4874b46316a6698af5d, type: 3}
+    correct: {fileID: -2644002528401526125, guid: 32d77b65edd65450cb3a8a6f59d3d920, type: 3}
+    wrong: {fileID: -4107914412439001726, guid: bc6649847815e4d1384b2db533cfc1ab, type: 3}
   levelThemes:
   - level: 1
     levelName: "b\xE1sico"
     questionBackground: {fileID: 21300000, guid: c7dde122f97ed47ab96ba2c16d470e11, type: 3}
     questionImageBackground: {fileID: 21300000, guid: c7dde122f97ed47ab96ba2c16d470e11, type: 3}
-    letterTextColor: {r: 1, g: 1, b: 1, a: 1}
+    letterTextColor: {r: 0, g: 0.47843137, b: 1, a: 1}
     answerTextColor: {r: 0.06828761, g: 0.09273541, b: 0.2603773, a: 1}
     feedbackCorrectColor: {r: 0, g: 1, b: 0, a: 1}
     feedbackIncorrectColor: {r: 1, g: 0, b: 0, a: 1}
@@ -31,7 +31,7 @@ MonoBehaviour:
     levelName: "intermedi\xE1rio"
     questionBackground: {fileID: 21300000, guid: 249141eeadba243d6a33a274be44a803, type: 3}
     questionImageBackground: {fileID: 21300000, guid: 249141eeadba243d6a33a274be44a803, type: 3}
-    letterTextColor: {r: 1, g: 1, b: 1, a: 1}
+    letterTextColor: {r: 0.6156863, g: 0.3647059, b: 0.7647059, a: 1}
     answerTextColor: {r: 0.06666667, g: 0.09411766, b: 0.25882354, a: 1}
     feedbackCorrectColor: {r: 0, g: 1, b: 0, a: 1}
     feedbackIncorrectColor: {r: 1, g: 0, b: 0, a: 1}
@@ -39,7 +39,7 @@ MonoBehaviour:
     levelName: "avan\xE7ado"
     questionBackground: {fileID: 21300000, guid: 3306d20a5f553485a830a4c845503e99, type: 3}
     questionImageBackground: {fileID: 21300000, guid: 3306d20a5f553485a830a4c845503e99, type: 3}
-    letterTextColor: {r: 1, g: 1, b: 1, a: 1}
+    letterTextColor: {r: 0.990566, g: 0.56078434, b: 0.0046724924, a: 1}
     answerTextColor: {r: 0.06666667, g: 0.09411766, b: 0.25882354, a: 1}
     feedbackCorrectColor: {r: 0.3315272, g: 0.93962264, b: 0.5605795, a: 1}
     feedbackIncorrectColor: {r: 0.89433956, g: 0.28855106, b: 0.28855106, a: 1}
