@@ -38,6 +38,50 @@ public class FirestoreQuestionRepository : MonoBehaviour, IFirestoreQuestionRepo
 
     // ── Leitura ────────────────────────────────────────────────────────────────
 
+    public async Task<HashSet<string>> GetChangedIds(long fromExclusive, long toInclusive)
+    {
+        EnsureInitialized();
+        var snapshot = await db.Collection("QuestionChanges")
+            .WhereGreaterThan("version", fromExclusive)
+            .WhereLessThanOrEqualTo("version", toInclusive)
+            .OrderBy("version").GetSnapshotAsync(Source.Server);
+
+        long expected = fromExclusive;
+        var ids = new HashSet<string>();
+        foreach (var doc in snapshot.Documents)
+        {
+            if (!doc.TryGetValue<long>("version", out var version) || version != ++expected ||
+                !doc.TryGetValue<string>("questionId", out var id) || string.IsNullOrWhiteSpace(id) ||
+                (doc.TryGetValue<bool>("requiresFullSync", out var full) && full))
+                return null;
+            ids.Add(id);
+        }
+        return expected == toInclusive ? ids : null;
+    }
+
+    public async Task<List<Question>> GetQuestionsByIds(HashSet<string> ids)
+    {
+        EnsureInitialized();
+        // Releia o estado atual: eventos de exclusão e recriação podem chegar fora de ordem.
+        var keys = new List<string>(ids);
+        var questions = new List<Question>();
+        const int batchSize = 10;
+        for (int i = 0; i < keys.Count; i += batchSize)
+        {
+            var batch = keys.GetRange(i, Math.Min(batchSize, keys.Count - i));
+            var snapshot = await db.Collection(COLLECTION)
+                .WhereIn(FieldPath.DocumentId, batch).GetSnapshotAsync(Source.Server);
+            foreach (var doc in snapshot.Documents)
+            {
+                var question = ConvertFromFirestore(doc);
+                if (question == null || question.globalId != doc.Id)
+                    throw new InvalidOperationException($"Questão inválida: {doc.Id}");
+                questions.Add(question);
+            }
+        }
+        return questions;
+    }
+
     public async Task<List<Question>> GetAllQuestions()
     {
         EnsureInitialized();
@@ -46,7 +90,7 @@ public class FirestoreQuestionRepository : MonoBehaviour, IFirestoreQuestionRepo
         {
             Debug.Log("[FirestoreQuestionRepository] Baixando todas as questões do Firestore...");
 
-            QuerySnapshot snapshot = await db.Collection(COLLECTION).GetSnapshotAsync();
+            QuerySnapshot snapshot = await db.Collection(COLLECTION).GetSnapshotAsync(Source.Server);
             var questions = new List<Question>(snapshot.Count);
 
             foreach (DocumentSnapshot doc in snapshot.Documents)
@@ -54,8 +98,8 @@ public class FirestoreQuestionRepository : MonoBehaviour, IFirestoreQuestionRepo
                 if (!doc.Exists) continue;
 
                 Question q = ConvertFromFirestore(doc);
-                if (q != null)
-                    questions.Add(q);
+                if (q == null) throw new InvalidOperationException($"Questão inválida: {doc.Id}");
+                questions.Add(q);
             }
 
             Debug.Log($"[FirestoreQuestionRepository] {questions.Count} questões carregadas do Firestore.");
@@ -110,7 +154,7 @@ public class FirestoreQuestionRepository : MonoBehaviour, IFirestoreQuestionRepo
             DocumentSnapshot doc = await db
                 .Collection(CONFIG_COLLECTION)
                 .Document(STATS_DOCUMENT)
-                .GetSnapshotAsync();
+                .GetSnapshotAsync(Source.Server);
 
             if (!doc.Exists)
             {

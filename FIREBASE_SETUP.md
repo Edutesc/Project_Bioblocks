@@ -124,3 +124,26 @@ Se encontrar problemas durante o setup, verifique:
 2. Se o projeto Firebase corresponde ao ambiente
 3. Se há conexão com a internet
 4. Se o Unity foi reaberto após adicionar os arquivos
+
+## Sincronização incremental das questões
+
+Publique primeiro as regras do Firestore e as funções `syncQuestionStats` e
+`uploadQuestionBanks` no ambiente escolhido. Em seguida, distribua o novo app.
+Clientes antigos continuam usando a versão para atualizar o banco inteiro.
+
+Cada alteração de conteúdo em `Questions/{globalId}` gera um documento em
+`QuestionChanges/{eventId}` na mesma transação que incrementa
+`Config/QuestionStats.Version` e atualiza `UpdatedAt`. O histórico armazena
+o ID da questão e a versão, sem copiar o enunciado. A alteração isolada de
+`UploadedAt` é ignorada. Após um upload, as contagens são atualizadas
+assincronamente pelos eventos. Aguarde o processamento antes de conferir os totais.
+
+Para corrigir uma resposta, altere apenas `correctIndex`. Na próxima inicialização
+online autenticada, o app consulta as mudanças posteriores à versão local e
+busca o estado atual de cada ID uma vez. IDs ausentes no servidor são removidos
+do LiteDB. O app salva a versão após concluir a transação local.
+
+Na primeira instalação ou se houver uma lacuna no histórico, o app baixa o banco
+completo. Incrementar a versão manualmente ou executar `rebuildQuestionStats`
+gera essa lacuna. Se a rede falhar, a versão anterior permanece disponível para
+uma nova tentativa. O cache das imagens segue independente.

@@ -36,40 +36,31 @@ public class QuestionLocalRepository : MonoBehaviour, IQuestionLocalRepository
             return;
         }
 
+        ApplyChanges(questions, new HashSet<string>());
+    }
+
+    public void ApplyChanges(List<Question> questions, HashSet<string> deletedIds)
+    {
         EnsureInjected();
-
-        try
+        var docs = questions.Select(QuestionDB.FromDomain).ToList();
+        _db.ExecuteWrite(database =>
         {
-            List<QuestionDB> docs = questions
-                .Select(QuestionDB.FromDomain)
-                .ToList();
-
-            _db.ExecuteWrite(database =>
+            var collection = database.GetCollection<QuestionDB>(QUESTIONS_COLLECTION);
+            database.BeginTrans();
+            try
             {
-                ILiteCollection<QuestionDB> collection =
-                    database.GetCollection<QuestionDB>(QUESTIONS_COLLECTION);
-
-                database.BeginTrans();
-
-                try
-                {
-                    int saved = collection.Upsert(docs);
-                    database.Commit();
-
-                    Debug.Log($"[QuestionLocalRepository] {saved} questões salvas/atualizadas no LiteDB.");
-                }
-                catch
-                {
-                    database.Rollback();
-                    throw;
-                }
-            });
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"[QuestionLocalRepository] Erro ao salvar questões: {e.Message}");
-            throw;
-        }
+                foreach (string id in deletedIds)
+                    collection.Delete(id);
+                if (docs.Count > 0)
+                    collection.Upsert(docs);
+                database.Commit();
+            }
+            catch
+            {
+                database.Rollback();
+                throw;
+            }
+        });
     }
 
     /// <summary>

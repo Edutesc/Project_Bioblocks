@@ -359,3 +359,57 @@ public class QuestionSyncServiceTests
         db.Close();
     }
 }
+
+[TestFixture]
+public class QuestionCacheRefreshTests
+{
+    [Test]
+    public async System.Threading.Tasks.Task AtualizaInsereRemoveEPreservaSemDownloadCompleto()
+    {
+        var local = new FakeQuestionLocalRepository();
+        local.SetQuestions(QuestionTestHelpers.MakeQuestions(nivel1: 3));
+        local.SetCachedVersion(10);
+        var remote = new FakeFirestoreQuestionRepository
+        {
+            ChangedIds = new HashSet<string> { "TestDB_001", "TestDB_002", "TestDB_004" }
+        };
+        var corrected = QuestionTestHelpers.MakeQuestion(1);
+        corrected.correctIndex = 2;
+        remote.SetQuestions(new List<Question> { corrected, QuestionTestHelpers.MakeQuestion(4) });
+
+        Assert.IsTrue(await QuestionCacheRefresh.ApplyAsync(remote, local, 14));
+        Assert.AreEqual(0, remote.GetAllQuestionsCallCount);
+        var result = local.GetAllQuestions().ToDictionary(q => q.globalId);
+        CollectionAssert.AreEquivalent(new[] { "TestDB_001", "TestDB_003", "TestDB_004" }, result.Keys);
+        Assert.AreEqual(2, result["TestDB_001"].correctIndex);
+        Assert.AreEqual(14, local.GetCachedVersion());
+    }
+
+    [Test]
+    public async System.Threading.Tasks.Task HistoricoIncompletoSubstituiCache()
+    {
+        var local = new FakeQuestionLocalRepository();
+        local.SetQuestions(QuestionTestHelpers.MakeQuestions(nivel1: 3));
+        local.SetCachedVersion(10);
+        var remote = new FakeFirestoreQuestionRepository();
+        remote.SetQuestions(QuestionTestHelpers.MakeQuestions(nivel1: 1));
+        Assert.IsFalse(await QuestionCacheRefresh.ApplyAsync(remote, local, 12));
+        Assert.AreEqual(1, local.GetAllQuestions().Count);
+        Assert.AreEqual(12, local.GetCachedVersion());
+    }
+
+    [Test]
+    public async System.Threading.Tasks.Task FalhaLocalNaoAvancaVersao()
+    {
+        var local = new FakeQuestionLocalRepository { ShouldThrowOnSave = true };
+        local.SetCachedVersion(10);
+        var remote = new FakeFirestoreQuestionRepository { ChangedIds = new HashSet<string> { "TestDB_001" } };
+        try
+        {
+            await QuestionCacheRefresh.ApplyAsync(remote, local, 11);
+            Assert.Fail("Esperava falha de gravação");
+        }
+        catch (System.Exception ex) when (ex == local.ExceptionToThrow) { }
+        Assert.AreEqual(10, local.GetCachedVersion());
+    }
+}

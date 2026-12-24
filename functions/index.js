@@ -1,6 +1,7 @@
 const {onRequest} = require("firebase-functions/v2/https");
 const {onDocumentWritten} = require("firebase-functions/v2/firestore");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
+const {isDeepStrictEqual} = require("node:util");
 const admin = require("firebase-admin");
 const {FieldValue} = require("firebase-admin/firestore");
 const {defineSecret} = require("firebase-functions/params");
@@ -259,52 +260,51 @@ exports.resetWeeklyScoresManual = onRequest(
 // TRIGGER: Mantém Config/QuestionStats em sincronia com Questions
 // ─────────────────────────────────────────────────────────────
 exports.syncQuestionStats = onDocumentWritten(
-    `${QUESTIONS_COLLECTION}/{questionId}`,
+    {document: `${QUESTIONS_COLLECTION}/{questionId}`, retry: true},
     async (event) => {
       const before = event.data.before?.exists ? event.data.before.data() : null;
       const after = event.data.after?.exists ? event.data.after.data() : null;
 
-      const beforeBank = before?.[DATABANK_FIELD] ?? null;
-      const afterBank = after?.[DATABANK_FIELD] ?? null;
+      // Republicar o mesmo conteúdo só altera o timestamp do uploader.
+      if (before && after) {
+        const content = (data) => ({...data, UploadedAt: null});
+        if (isDeepStrictEqual(content(before), content(after))) return;
+      }
 
-      let totalDelta = 0;
+      const beforeBank = before?.[DATABANK_FIELD];
+      const afterBank = after?.[DATABANK_FIELD];
+      const totalDelta = Number(!!after) - Number(!!before);
       const perBankDelta = {};
-
-      if (!before && after) {
-        totalDelta = 1;
-        if (afterBank) perBankDelta[afterBank] = 1;
-      } else if (before && !after) {
-        totalDelta = -1;
+      if (beforeBank !== afterBank) {
         if (beforeBank) perBankDelta[beforeBank] = -1;
-      } else if (before && after) {
-        if (beforeBank === afterBank) {
-          console.log(`[syncQuestionStats] Sem mudança de banco em ${event.params.questionId} — ignorando.`);
-          return;
+        if (afterBank) perBankDelta[afterBank] = 1;
+      }
+
+      const db = admin.firestore();
+      const stats = db.collection(QUESTION_STATS_COLLECTION).doc(QUESTION_STATS_DOC_ID);
+      // O ID do evento permanece igual em reentregas do mesmo evento.
+      const change = db.collection("QuestionChanges").doc(event.id);
+      await db.runTransaction(async (tx) => {
+        if ((await tx.get(change)).exists) return;
+        const current = await tx.get(stats);
+        const version = Number(current.get("Version") ?? 0) + 1;
+        if (!Number.isSafeInteger(version)) throw new Error("Version inválida");
+
+        const update = {Version: version, UpdatedAt: FieldValue.serverTimestamp()};
+        if (totalDelta) update.TotalQuestions = FieldValue.increment(totalDelta);
+        for (const [bank, delta] of Object.entries(perBankDelta)) {
+          if (!update.PerBank) update.PerBank = {};
+          update.PerBank[bank] = FieldValue.increment(delta);
         }
-        if (beforeBank) perBankDelta[beforeBank] = (perBankDelta[beforeBank] || 0) - 1;
-        if (afterBank) perBankDelta[afterBank] = (perBankDelta[afterBank] || 0) + 1;
-      } else {
-        return;
-      }
-
-      const updatePayload = {
-        Version: FieldValue.increment(1),
-        UpdatedAt: FieldValue.serverTimestamp(),
-      };
-
-      if (totalDelta !== 0) {
-        updatePayload.TotalQuestions = FieldValue.increment(totalDelta);
-      }
-      for (const [bank, delta] of Object.entries(perBankDelta)) {
-        if (delta === 0) continue;
-        updatePayload[`PerBank.${bank}`] = FieldValue.increment(delta);
-      }
-
-      const ref = admin.firestore()
-          .collection(QUESTION_STATS_COLLECTION)
-          .doc(QUESTION_STATS_DOC_ID);
-
-      await ref.set(updatePayload, {merge: true});
+        tx.set(stats, update, {merge: true});
+        tx.create(change, {
+          version,
+          questionId: event.params.questionId,
+          // IDs legados divergentes exigem reconstrução do índice local.
+          requiresFullSync: [before, after].some((q) =>
+            q && q.globalId != null && q.globalId !== event.params.questionId),
+        });
+      });
 
       console.log(
           `[syncQuestionStats] question=${event.params.questionId} totalDelta=${totalDelta} ` +
@@ -819,30 +819,9 @@ exports.uploadQuestionBanks = onRequest(
 
         await commitBatch();
 
-        console.log("[uploadQuestionBanks] Reconstruindo Config/QuestionStats...");
-        const snap = await db.collection(QUESTIONS_COLLECTION).get();
-        const perBank = {};
-        let total = 0;
-        for (const doc of snap.docs) {
-          const bank = doc.get("questionDatabankName");
-          total += 1;
-          if (bank) perBank[bank] = (perBank[bank] || 0) + 1;
-        }
-
-        await db.collection(QUESTION_STATS_COLLECTION)
-            .doc(QUESTION_STATS_DOC_ID)
-            .set({
-              TotalQuestions: total,
-              PerBank: perBank,
-              Version: FieldValue.increment(1),
-              UpdatedAt: FieldValue.serverTimestamp(),
-            }, {merge: true});
-
-        report.statsRebuilt = {
-          totalQuestions: total,
-          banksCount: Object.keys(perBank).length,
-          perBank,
-        };
+        // syncQuestionStats registra cada mudança real. Reconstruir aqui
+        // duplicaria contagens de eventos pendentes e criaria uma lacuna no histórico.
+        report.statsUpdate = "async";
 
         console.log(
             `[uploadQuestionBanks] Upload completo — ` +

@@ -100,6 +100,14 @@ public class FakeQuestionLocalRepository : IQuestionLocalRepository
 
     // ── Escrita ────────────────────────────────────────────────────────────────
 
+    public void ApplyChanges(List<Question> questions, HashSet<string> deletedIds)
+    {
+        if (ShouldThrowOnSave) throw ExceptionToThrow;
+        var replaced = new HashSet<string>(questions.Select(q => q.globalId));
+        replaced.UnionWith(deletedIds);
+        SetQuestions(GetAllQuestions().Where(q => !replaced.Contains(q.globalId)).Concat(questions).ToList());
+    }
+
     /// <summary>
     /// Simula upsert incremental de questões no cache.
     /// Não remove questões antigas que não estejam na lista recebida.

@@ -70,6 +70,14 @@ public class FakeFirestoreQuestionRepository : IFirestoreQuestionRepository
 
     // ── IFirestoreQuestionRepository ──────────────────────────────────────────
 
+    public HashSet<string> ChangedIds { get; set; }
+
+    public Task<HashSet<string>> GetChangedIds(long fromExclusive, long toInclusive)
+        => Task.FromResult(ChangedIds);
+
+    public Task<List<Question>> GetQuestionsByIds(HashSet<string> ids)
+        => Task.FromResult(_questions.Where(q => ids.Contains(q.globalId)).ToList());
+
     public Task<List<Question>> GetAllQuestions()
     {
         GetAllQuestionsCallCount++;

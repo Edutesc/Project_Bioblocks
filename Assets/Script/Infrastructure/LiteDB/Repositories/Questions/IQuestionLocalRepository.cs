@@ -5,6 +5,7 @@ using QuestionSystem;
 public interface IQuestionLocalRepository
 {
     // ── Escrita ────────────────────────────────────────────────────────────────
+    void ApplyChanges(List<Question> questions, HashSet<string> deletedIds);
     void SaveQuestions(List<Question> questions);
 
     /// <summary>

@@ -4,6 +4,10 @@ using QuestionSystem;
 
 public interface IFirestoreQuestionRepository
 {
+    // null indica histórico incompleto ou incompatível.
+    Task<HashSet<string>> GetChangedIds(long fromExclusive, long toInclusive);
+    Task<List<Question>> GetQuestionsByIds(HashSet<string> ids);
+
     Task<List<Question>> GetAllQuestions();
     Task<List<Question>> GetQuestionsByDatabankName(string databankName);
 

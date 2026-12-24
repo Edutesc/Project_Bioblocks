@@ -96,12 +96,7 @@ public class QuestionSyncService : MonoBehaviour, IQuestionSyncService
             return;
         }
 
-        // Se já existe cache válido, não precisamos disparar outra sincronização.
-        // A chamada a _local passa pelo LiteDBManager e será serializada com as
-        // demais operações do LiteDB.
-        if (IsCacheReady && _local.HasAnyQuestions() && !IsCacheStale())
-            return;
-
+        // A sessão pode ter sido restaurada depois do bootstrap offline.
         Debug.Log("[QuestionSyncService] Auth state mudou para autenticado — verificando sincronização de questões.");
         await InitializeAsync();
     }
@@ -322,34 +317,15 @@ public class QuestionSyncService : MonoBehaviour, IQuestionSyncService
         }
     }
 
-    /// <summary>
-    /// Atualização em background das questões.
-    /// 
-    /// Preferencialmente usa ReplaceAllQuestions quando o repositório concreto
-    /// expõe esse método, pois isso troca o cache em uma única transação. Se a
-    /// interface ainda não tiver sido atualizada, mantém fallback compatível:
-    /// ClearAll() + SaveQuestions().
-    /// </summary>
     private async Task RefreshCacheInBackground(long newVersion = -1L)
     {
         BeginSyncOperation();
 
         try
         {
-            List<Question> questions = await _firestore.GetAllQuestions();
-
-            if (questions == null || questions.Count == 0)
-            {
-                Debug.LogWarning("[QuestionSyncService] Refresh em background retornou lista vazia — cache antigo mantido.");
-                return;
-            }
-
-            ReplaceLocalQuestionCache(questions);
-            SaveVersionSafe(newVersion);
-
-            Debug.Log($"[QuestionSyncService] Cache atualizado em background com {questions.Count} questões (versão {newVersion}).");
-
-            _ = PrewarmImagesAsync(questions);
+            bool incremental = await QuestionCacheRefresh.ApplyAsync(_firestore, _local, newVersion);
+            Debug.Log($"[QuestionSyncService] Cache atualizado para {newVersion} (incremental={incremental}).");
+            _ = PrewarmImagesAsync(_local.GetAllQuestions());
         }
         catch (Exception e)
         {
@@ -359,11 +335,6 @@ public class QuestionSyncService : MonoBehaviour, IQuestionSyncService
         {
             EndSyncOperation();
         }
-    }
-
-    private void ReplaceLocalQuestionCache(List<Question> questions)
-    {
-        _local.ReplaceAllQuestions(questions);
     }
 
     private void SaveVersionSafe(long version)
@@ -449,5 +420,40 @@ public class QuestionSyncService : MonoBehaviour, IQuestionSyncService
             _activeSyncOperations = Math.Max(0, _activeSyncOperations - 1);
             IsSyncing = _activeSyncOperations > 0;
         }
+    }
+}
+
+/// <summary>Aplica uma versão ao cache existente. Retorna true para atualização incremental.</summary>
+public static class QuestionCacheRefresh
+{
+    public static async Task<bool> ApplyAsync(
+        IFirestoreQuestionRepository remote, IQuestionLocalRepository local, long target)
+    {
+        long current = local.GetCachedVersion();
+        var ids = current >= 0 && target > current
+            ? await remote.GetChangedIds(current, target)
+            : null;
+
+        if (ids != null)
+        {
+            var changed = await remote.GetQuestionsByIds(ids);
+            // Só inferir exclusões depois que todos os lotes vierem do servidor.
+            var deleted = new HashSet<string>(ids);
+            foreach (var question in changed)
+                deleted.Remove(question.globalId);
+            local.ApplyChanges(changed, deleted);
+        }
+        else
+        {
+            // Versão legada, reconstrução manual ou lacuna no histórico.
+            var all = await remote.GetAllQuestions();
+            if (all == null || all.Count == 0)
+                throw new InvalidOperationException("Banco remoto vazio. Cache anterior preservado.");
+            local.ReplaceAllQuestions(all);
+        }
+
+        // Uma interrupção antes de persistir a versão só repete operações idempotentes.
+        local.SaveCachedVersion(target);
+        return ids != null;
     }
 }
