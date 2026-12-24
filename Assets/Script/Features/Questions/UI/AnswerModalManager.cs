@@ -22,20 +22,14 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     private Canvas canvas;
     private GraphicRaycaster[] suspended;
 
-    private TextMeshProUGUI instruction;
+    private TMP_FontAsset controlFont;
+    private readonly Color controlColor = new Color32(78, 59, 118, 255);
     private float progress;
     private int? pointer;
     private bool settled;
     public bool IsOpen => canvas && canvas.enabled;
     public bool CanSelect => IsOpen && settled && !pointer.HasValue;
     public event System.Action Dismissed;
-
-    public void SetTimeout(bool timedOut)
-    {
-        instruction.text = timedOut
-            ? "Tempo esgotado. Feche para continuar"
-            : "Arraste a alça para a direita para fechar";
-    }
 
     public void Initialize(CanvasGroup text, CanvasGroup images)
     {
@@ -65,20 +59,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
             surface.raycastTarget = false;
         }
 
-        var prompt = new GameObject("SwipeInstruction", typeof(RectTransform), typeof(TextMeshProUGUI));
-        prompt.layer = gameObject.layer;
-        instruction = prompt.GetComponent<TextMeshProUGUI>();
-        var rect = instruction.rectTransform;
-        rect.SetParent(panel, false);
-        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
-        rect.sizeDelta = new Vector2(780, 100);
-        rect.anchoredPosition = Vector2.up * 105;
-        instruction.font = text.GetComponentInChildren<TextMeshProUGUI>(true).font;
-        instruction.fontSize = 34;
-        instruction.alignment = TextAlignmentOptions.Center;
-        instruction.color = new Color32(78, 59, 118, 255);
-        instruction.raycastTarget = false;
-        SetTimeout(false);
+        controlFont = text.GetComponentInChildren<TextMeshProUGUI>(true).font;
 
         text.transform.SetParent(panel, false);
         images.transform.SetParent(panel, false);
@@ -97,8 +78,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         closeHandle.sizeDelta = new Vector2(100, 110);
         closeHandle.anchoredPosition = new Vector2(-60, 105);
         var handleImage = closeHandle.GetComponent<Image>();
-        handleImage.color = new Color(0.31f, 0.23f, 0.48f, .16f);
-        AddControlLabel(closeHandle, "›", 58);
+        handleImage.color = Color.clear;
+        handleImage.raycastTarget = true;
 
         var close = new GameObject("CloseButton", typeof(RectTransform), typeof(Image), typeof(Button));
         var closeRect = close.GetComponent<RectTransform>();
@@ -111,7 +92,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         closeButton.targetGraphic = close.GetComponent<Image>();
         closeButton.interactable = false;
         closeButton.onClick.AddListener(RequestClose);
-        AddControlLabel(closeRect, "×", 58);
+        AddControlLabel(closeRect, "→", 58);
     }
 
     private void AddControlLabel(RectTransform parent, string value, float fontSize)
@@ -119,11 +100,11 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI))
             .GetComponent<TextMeshProUGUI>();
         Stretch(label.rectTransform, parent);
-        label.font = instruction.font;
+        label.font = controlFont;
         label.text = value;
         label.fontSize = fontSize;
         label.alignment = TextAlignmentOptions.Center;
-        label.color = instruction.color;
+        label.color = controlColor;
         label.raycastTarget = false;
     }
 

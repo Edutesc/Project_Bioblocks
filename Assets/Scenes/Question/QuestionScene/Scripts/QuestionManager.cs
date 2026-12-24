@@ -295,7 +295,6 @@ public class QuestionManager : MonoBehaviour
         bool bonus = correct && scoreManager.HasBonusActive();
         if (selection.HasValue)
             answerManager.MarkSelectedButton(selection.Value, correct);
-        answers.Modal.SetTimeout(!selection.HasValue);
 
         if (selection.HasValue)
             FindFirstObjectByType<QuestionBonusManager>()?.RecordSelection(correct);
@@ -387,7 +386,6 @@ public class QuestionManager : MonoBehaviour
 
     private void BeginReading()
     {
-        answers.Modal.SetTimeout(false);
         State = QuestionState.Reading;
         questionUIManager.SetControls(true, false);
     }
