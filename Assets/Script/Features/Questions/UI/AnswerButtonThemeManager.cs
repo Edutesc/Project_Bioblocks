@@ -64,7 +64,7 @@ public class AnswerButtonThemeManager : MonoBehaviour
             if (button.buttonBackground != null)
             {
                 button.buttonBackground.sprite = levelConfig.sharedAnswerButtonBackground;
-                ApplyLegend(button.buttonBackground, theme.answerLegend, false);
+                ApplyLegend(button.buttonBackground, theme.answerLegendColor, false);
             }
 
             if (button.letterText != null)
@@ -97,14 +97,14 @@ public class AnswerButtonThemeManager : MonoBehaviour
             {
                 var background = imageAnswerButtons[i].buttonBackground;
                 background.sprite = levelConfig.sharedAnswerImageButtonBackground;
-                ApplyLegend(background, theme.answerLegend, true);
+                ApplyLegend(background, theme.answerLegendColor, true);
                 var letter = background.transform.parent.GetComponentInChildren<TextMeshProUGUI>(true);
                 if (letter) letter.color = theme.letterTextColor;
             }
         }
     }
 
-    private static void ApplyLegend(Image background, Sprite sprite, bool imageAnswer)
+    private void ApplyLegend(Image background, Color color, bool imageAnswer)
     {
         var child = background.transform.Find("AnswerLegend");
         Image legend;
@@ -122,14 +122,18 @@ public class AnswerButtonThemeManager : MonoBehaviour
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             legend.raycastTarget = false;
         }
-        legend.sprite = sprite;
-        legend.gameObject.SetActive(sprite != null);
+        legend.sprite = levelConfig.answerLegendSprite;
+        legend.color = color;
+        legend.gameObject.SetActive(legend.sprite != null);
     }
 
-    private static void HideLegend(Image background)
+    private void SetLegendFeedback(Image background, QuestionLevelConfig.LevelTheme theme, bool isCorrect)
     {
         var legend = background.transform.Find("AnswerLegend");
-        if (legend) legend.gameObject.SetActive(false);
+        if (!legend) return;
+        var image = legend.GetComponent<Image>();
+        image.color = isCorrect ? theme.correctLegendColor : theme.incorrectLegendColor;
+        image.gameObject.SetActive(true);
     }
 
     public void MarkButtonAsAnswered(int buttonIndex, bool isCorrect, int questionLevel, bool isImageAnswer)
@@ -168,42 +172,18 @@ public class AnswerButtonThemeManager : MonoBehaviour
     {
         var button = textAnswerButtons[buttonIndex];
 
-        if (button.buttonBackground != null)
-        {
-            Sprite feedbackSprite = isCorrect ? theme.correctAnswerBackground : theme.incorrectAnswerBackground;
-
-            if (feedbackSprite != null)
-            {
-                HideLegend(button.buttonBackground);
-                button.buttonBackground.sprite = feedbackSprite;
-                Debug.Log($"Botão de texto {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
-            }
-            else
-            {
-                Debug.LogWarning($"Sprite de feedback {(isCorrect ? "correto" : "incorreto")} não está atribuído no level {theme.level}!");
-            }
-        }
+        if (button.buttonBackground == null) return;
+        SetLegendFeedback(button.buttonBackground, theme, isCorrect);
+        Debug.Log($"Botão de texto {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
     }
 
     private void MarkImageButtonAsAnswered(int buttonIndex, bool isCorrect, QuestionLevelConfig.LevelTheme theme)
     {
         var button = imageAnswerButtons[buttonIndex];
 
-        if (button.buttonBackground != null)
-        {
-            Sprite feedbackSprite = isCorrect ? theme.correctAnswerImageBackground : theme.incorrectAnswerImageBackground;
-
-            if (feedbackSprite != null)
-            {
-                HideLegend(button.buttonBackground);
-                button.buttonBackground.sprite = feedbackSprite;
-                Debug.Log($"Botão de imagem {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
-            }
-            else
-            {
-                Debug.LogWarning($"Sprite de feedback de imagem {(isCorrect ? "correto" : "incorreto")} não está atribuído no level {theme.level}!");
-            }
-        }
+        if (button.buttonBackground == null) return;
+        SetLegendFeedback(button.buttonBackground, theme, isCorrect);
+        Debug.Log($"Botão de imagem {buttonIndex} marcado como {(isCorrect ? "CORRETO" : "INCORRETO")}");
     }
 
     public void ResetAllButtonBackgrounds(int questionLevel, bool isImageAnswer)
