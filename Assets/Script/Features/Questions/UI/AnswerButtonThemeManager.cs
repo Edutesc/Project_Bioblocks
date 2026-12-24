@@ -102,6 +102,9 @@ public class AnswerButtonThemeManager : MonoBehaviour
                     letter.color = theme.letterTextColor;
                     string[] labels = { "A", "B", "C", "D" };
                     letter.text = labels[i];
+                    letter.alignment = TextAlignmentOptions.Center;
+                    letter.margin = Vector4.zero;
+                    letter.raycastTarget = false;
                     var rect = letter.rectTransform;
                     rect.anchorMin = rect.anchorMax = new Vector2(.14f, .86f);
                     rect.anchoredPosition = Vector2.zero;
