@@ -143,7 +143,8 @@ online autenticada, o app consulta as mudanças posteriores à versão local e
 busca o estado atual de cada ID uma vez. IDs ausentes no servidor são removidos
 do LiteDB. O app salva a versão após concluir a transação local.
 
-Na primeira instalação ou se houver uma lacuna no histórico, o app baixa o banco
-completo. Incrementar a versão manualmente ou executar `rebuildQuestionStats`
+Na primeira instalação, se houver uma lacuna no histórico ou se as regras negarem
+acesso a `QuestionChanges`, o app tenta baixar o banco completo de `Questions`.
+Incrementar a versão manualmente ou executar `rebuildQuestionStats`
 gera essa lacuna. Se a rede falhar, a versão anterior permanece disponível para
 uma nova tentativa. O cache das imagens segue independente.

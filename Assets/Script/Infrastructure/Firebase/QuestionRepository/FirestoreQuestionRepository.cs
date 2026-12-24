@@ -41,10 +41,20 @@ public class FirestoreQuestionRepository : MonoBehaviour, IFirestoreQuestionRepo
     public async Task<HashSet<string>> GetChangedIds(long fromExclusive, long toInclusive)
     {
         EnsureInitialized();
-        var snapshot = await db.Collection("QuestionChanges")
-            .WhereGreaterThan("version", fromExclusive)
-            .WhereLessThanOrEqualTo("version", toInclusive)
-            .OrderBy("version").GetSnapshotAsync(Source.Server);
+        QuerySnapshot snapshot;
+        try
+        {
+            snapshot = await db.Collection("QuestionChanges")
+                .WhereGreaterThan("version", fromExclusive)
+                .WhereLessThanOrEqualTo("version", toInclusive)
+                .OrderBy("version").GetSnapshotAsync(Source.Server);
+        }
+        catch (FirestoreException ex) when (ex.ErrorCode == FirestoreError.PermissionDenied)
+        {
+            // Ambientes com regras antigas ainda permitem ler Questions.
+            Debug.LogWarning("[FirestoreQuestionRepository] Leitura de QuestionChanges negada. Tentando download completo de Questions.");
+            return null;
+        }
 
         long expected = fromExclusive;
         var ids = new HashSet<string>();
