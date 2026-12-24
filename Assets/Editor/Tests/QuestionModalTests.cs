@@ -43,8 +43,7 @@ public class QuestionModalTests
 
     private static void Swipe(AnswerModalManager modal, RectTransform viewport, float fraction)
     {
-        var handle = viewport.Find("AnswerModalPanel/CloseHandle").GetComponent<RectTransform>();
-        var start = RectTransformUtility.WorldToScreenPoint(null, handle.TransformPoint(handle.rect.center));
+        var start = RectTransformUtility.WorldToScreenPoint(null, viewport.TransformPoint(viewport.rect.center));
         var drag = new PointerEventData(EventSystem.current)
         {
             pressPosition = start,
@@ -107,8 +106,11 @@ public class QuestionModalTests
         Assert.AreEqual(viewport.rect.height, panel.rect.height, .1f);
         CheckPanelCorners(panel);
         var bodyStart = RectTransformUtility.WorldToScreenPoint(null, viewport.TransformPoint(viewport.rect.center));
-        var bodyDrag = new PointerEventData(EventSystem.current) { pressPosition = bodyStart, position = bodyStart + Vector2.right * 100 };
+        var bodyDrag = new PointerEventData(EventSystem.current) { pressPosition = bodyStart, position = bodyStart + Vector2.up * 100 };
         controller.Modal.OnBeginDrag(bodyDrag);
+        controller.Modal.OnDrag(bodyDrag);
+        Assert.IsFalse(controller.Modal.CanSelect);
+        controller.Modal.OnEndDrag(bodyDrag);
         Assert.IsTrue(controller.Modal.CanSelect);
         Assert.IsNotNull(panel.Find("CloseButton").GetComponent<Button>());
         Swipe(controller.Modal, viewport, .05f);

@@ -16,7 +16,6 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     private RectTransform panel;
     private RectTransform readingArea;
     private RectTransform bottomBar;
-    private RectTransform closeHandle;
     private Button closeButton;
     private Image blocker;
     private Canvas canvas;
@@ -26,6 +25,9 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     private readonly Color controlColor = new Color32(78, 59, 118, 255);
     private float progress;
     private int? pointer;
+    private Vector2 dragStart;
+    private bool dragDirectionResolved;
+    private bool horizontalDrag;
     private bool settled;
     public bool IsOpen => canvas && canvas.enabled;
     public bool CanSelect => IsOpen && settled && !pointer.HasValue;
@@ -70,17 +72,6 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
 
     private void CreateCloseControls()
     {
-        // A alça fica na faixa inferior, fora da área das alternativas.
-        closeHandle = new GameObject("CloseHandle", typeof(RectTransform), typeof(Image))
-            .GetComponent<RectTransform>();
-        closeHandle.SetParent(panel, false);
-        closeHandle.anchorMin = closeHandle.anchorMax = new Vector2(1, 0);
-        closeHandle.sizeDelta = new Vector2(100, 110);
-        closeHandle.anchoredPosition = new Vector2(-60, 105);
-        var handleImage = closeHandle.GetComponent<Image>();
-        handleImage.color = Color.clear;
-        handleImage.raycastTarget = true;
-
         var close = new GameObject("CloseButton", typeof(RectTransform), typeof(Image), typeof(Button));
         var closeRect = close.GetComponent<RectTransform>();
         closeRect.SetParent(panel, false);
@@ -180,7 +171,9 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
 
     public void OnBeginDrag(PointerEventData data)
     {
-        if (!CanSelect || data.button != PointerEventData.InputButton.Left) return;
+        if (!CanSelect || data.button != PointerEventData.InputButton.Left ||
+            !RectTransformUtility.RectangleContainsScreenPoint(viewport, data.pressPosition, data.pressEventCamera)) return;
+
         // A transferência do gesto para o painel não deve acionar uma alternativa.
         var pressed = data.pointerPress;
         if (pressed && pressed.TryGetComponent<ButtonPressEffect>(out var effect))
@@ -190,10 +183,11 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
             data.pointerPress = null;
             data.eligibleForClick = false;
         }
-        if (!closeHandle ||
-            !RectTransformUtility.RectangleContainsScreenPoint(closeHandle, data.pressPosition, data.pressEventCamera)) return;
 
         pointer = data.pointerId;
+        dragStart = data.pressPosition;
+        dragDirectionResolved = false;
+        horizontalDrag = false;
         data.eligibleForClick = false;
         EventSystem.current?.SetSelectedGameObject(null);
     }
@@ -201,8 +195,17 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     public void OnDrag(PointerEventData data)
     {
         if (pointer != data.pointerId) return;
+        Vector2 delta = data.position - dragStart;
+        float directionThreshold = 24f * canvas.scaleFactor;
+        if (!dragDirectionResolved && delta.sqrMagnitude >= directionThreshold * directionThreshold)
+        {
+            horizontalDrag = Mathf.Abs(delta.x) >= Mathf.Abs(delta.y);
+            dragDirectionResolved = true;
+        }
+        if (!horizontalDrag) return;
+
         float width = Mathf.Max(1, viewport.rect.width * canvas.scaleFactor);
-        Pose(1 - Mathf.Clamp01((data.position.x - data.pressPosition.x) / width));
+        Pose(1 - Mathf.Clamp01(delta.x / width));
     }
 
     public async void OnEndDrag(PointerEventData data)
@@ -212,8 +215,9 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         pointer = null;
         try
         {
-            // Um gesto curto devolve o painel à posição de leitura.
-            await Slide(progress > .85f);
+            // Movimentos verticais e arrastes horizontais curtos mantêm o painel aberto.
+            bool close = horizontalDrag && dragDirectionResolved && progress <= .85f;
+            await Slide(!close);
         }
         catch (System.OperationCanceledException) when (!this) { }
     }
