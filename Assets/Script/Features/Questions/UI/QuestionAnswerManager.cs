@@ -79,8 +79,8 @@ public class QuestionAnswerManager : MonoBehaviour
                 letter.anchorMin = letter.anchorMax = new Vector2(0, .5f);
                 letter.sizeDelta = new Vector2(80, 80);
                 letter.anchoredPosition = new Vector2(60, 0);
-                letter.alignment = TextAlignmentOptions.Center;
-                letter.raycastTarget = false;
+                letterTexts[i].alignment = TextAlignmentOptions.Center;
+                letterTexts[i].raycastTarget = false;
             }
             y += h + gap;
         }
