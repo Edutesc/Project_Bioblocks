@@ -12,11 +12,12 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     [SerializeField] private Image backgroundImage;
     [SerializeField] private RectTransform sheetPanel;
     [SerializeField] private CanvasGroup navigationBar;
+    [SerializeField] private Image feedbackImage;
     [SerializeField, Range(.01f, .95f)] private float headerTextureFraction = 374f / 2048f;
     [SerializeField, Min(1)] private float cornerTexturePixels = 100f;
     [SerializeField, Min(0)] private float bottomRadius = 120f;
-    [SerializeField, Min(0)] private float sideInset = 35f;
-    [SerializeField, Min(0)] private float bottomInset = 35f;
+    [SerializeField, Min(0)] private float sideInset = 0f;
+    [SerializeField, Min(0)] private float bottomInset = 0f;
     [SerializeField, Min(0)] private float handleHeight = 42f;
     [SerializeField, Min(0)] private float barPadding = 12f;
 
@@ -28,17 +29,21 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     private int feedbackSibling;
     private int originalSibling;
     private Vector2 originalMin, originalMax, originalPivot, originalSize, originalPosition;
+    private Vector2 feedbackMin, feedbackMax, feedbackPivot, feedbackSize, feedbackPosition;
     private ScrollRect scroll;
-    private bool initialized, bound, dragging, animating, expanded, completion;
+    public enum SheetStage { Collapsed, Half, Full }
+    public SheetStage Stage { get; private set; }
+    private bool initialized, bound, dragging, animating, completion;
     private int? pointer;
     private float height, startHeight, minHeight, maxHeight, baseHeaderHeight;
     private Vector2 dragStart;
     private int animationVersion;
 
-    public bool IsOpen => expanded;
-    public bool CanSelect => bound && expanded && !dragging && !animating;
+    public bool IsOpen => Stage != SheetStage.Collapsed;
+    public bool CanSelect => bound && IsOpen && !dragging && !animating;
     public RectTransform Content => content;
     public CanvasGroup NavigationBar => navigationBar;
+    public Image FeedbackImage => feedbackImage;
     public event System.Action Expanded;
     public event System.Action<RectTransform> SheetMoved;
     public event System.Action Dismissed;
@@ -148,11 +153,11 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
             float barHeight = bar.rect.height;
             minHeight = baseHeaderHeight = handleHeight + barHeight + 2 * barPadding;
             bar.SetParent(header, false);
-            bar.anchorMin = new Vector2(0, 0);
+            bar.anchorMin = new Vector2(0, 1);
             bar.anchorMax = Vector2.one;
-            bar.pivot = new Vector2(.5f, .5f);
-            bar.offsetMin = new Vector2(barPadding, barPadding);
-            bar.offsetMax = new Vector2(-barPadding, -handleHeight - barPadding);
+            bar.pivot = new Vector2(.5f, 1);
+            bar.sizeDelta = new Vector2(-2 * barPadding, barHeight);
+            bar.anchoredPosition = new Vector2(0, -handleHeight - barPadding);
             header.sizeDelta = new Vector2(0, minHeight);
             bound = true;
         }
@@ -179,7 +184,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     {
         height = Mathf.Clamp(value, minHeight, maxHeight);
         panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
-        scroll.enabled = expanded && !dragging && !animating;
+        scroll.enabled = IsOpen && !dragging && !animating;
         SheetMoved?.Invoke(panel);
     }
 
@@ -187,7 +192,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     {
         if (!bound || !canvas || !canvas.enabled) return;
         RefreshBounds();
-        SetHeight(expanded ? maxHeight : minHeight);
+        SetHeight(StageHeight(Stage));
     }
 
     public void OnBeginDrag(PointerEventData data) => BeginSheetDrag(data);
@@ -219,12 +224,29 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         dragging = false;
         pointer = null;
         float delta = height - startHeight;
-        bool open = Mathf.Abs(delta) < 35 ? expanded : delta > 0;
-        try { await Slide(open); }
+        var target = Stage;
+        if (Mathf.Abs(delta) >= 35)
+        {
+            float half = StageHeight(SheetStage.Half);
+            target = height < (minHeight + half) / 2 ? SheetStage.Collapsed :
+                height < (half + maxHeight) / 2 ? SheetStage.Half : SheetStage.Full;
+            if (target == Stage)
+                target = (SheetStage)Mathf.Clamp((int)Stage + (delta > 0 ? 1 : -1), 0, 2);
+        }
+        try { await MoveToStage(target); }
         catch (System.OperationCanceledException) when (!this) { }
     }
 
-    public async Task Slide(bool opening)
+    private float StageHeight(SheetStage stage)
+    {
+        if (stage == SheetStage.Full) return maxHeight;
+        if (stage == SheetStage.Half) return Mathf.Clamp(maxHeight * .5f, minHeight, maxHeight);
+        return minHeight;
+    }
+
+    public Task Slide(bool opening) => MoveToStage(opening ? SheetStage.Half : SheetStage.Collapsed);
+
+    public async Task MoveToStage(SheetStage targetStage)
     {
         if (!bound) return;
         int version = ++animationVersion;
@@ -232,7 +254,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         scroll.enabled = false;
         scroll.StopMovement();
         float start = height;
-        float target = opening ? maxHeight : minHeight;
+        float target = StageHeight(targetStage);
         float duration = .28f * Mathf.Sqrt(Mathf.Abs(target - start) / Mathf.Max(1, maxHeight - minHeight));
         for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
@@ -242,18 +264,19 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
             await Awaitable.NextFrameAsync(destroyCancellationToken);
         }
         if (version != animationVersion) return;
-        bool changed = expanded != opening;
-        expanded = opening;
+        bool wasOpen = IsOpen;
+        Stage = targetStage;
         animating = false;
         SetHeight(target);
-        if (changed && opening) Expanded?.Invoke();
-        if (changed && !opening) Dismissed?.Invoke();
+        if (!wasOpen && IsOpen) Expanded?.Invoke();
+        if (wasOpen && !IsOpen) Dismissed?.Invoke();
     }
 
     public void ResetSheet()
     {
         ++animationVersion;
-        dragging = animating = expanded = false;
+        dragging = animating = false;
+        Stage = SheetStage.Collapsed;
         pointer = null;
         if (!bound) return;
         ClearFeedback();
@@ -284,6 +307,11 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         feedback = item;
         feedbackParent = item.parent as RectTransform;
         feedbackSibling = item.GetSiblingIndex();
+        feedbackMin = item.anchorMin;
+        feedbackMax = item.anchorMax;
+        feedbackPivot = item.pivot;
+        feedbackSize = item.sizeDelta;
+        feedbackPosition = item.anchoredPosition;
         float feedbackHeight = item.rect.height;
         float feedbackWidth = Mathf.Min(item.rect.width, Mathf.Max(1, panel.rect.width - 2 * barPadding));
         item.SetParent(header, false);
@@ -294,7 +322,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         minHeight = baseHeaderHeight + feedbackHeight + 2 * barPadding;
         header.sizeDelta = new Vector2(0, minHeight);
         RefreshBounds();
-        SetHeight(expanded ? maxHeight : minHeight);
+        SetHeight(StageHeight(Stage));
     }
 
     private void ClearFeedback()
@@ -303,6 +331,12 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         {
             feedback.SetParent(feedbackParent, false);
             feedback.SetSiblingIndex(feedbackSibling);
+            feedback.anchorMin = feedbackMin;
+            feedback.anchorMax = feedbackMax;
+            feedback.pivot = feedbackPivot;
+            feedback.sizeDelta = feedbackSize;
+            feedback.anchoredPosition = feedbackPosition;
+            feedback.gameObject.SetActive(false);
         }
         feedback = feedbackParent = null;
         minHeight = baseHeaderHeight;
@@ -356,7 +390,9 @@ public sealed class AnswerSheetScrollRelay : MonoBehaviour, IBeginDragHandler, I
     public void OnBeginDrag(PointerEventData data)
     {
         float dy = data.position.y - data.pressPosition.y;
-        movingSheet = !sheet.IsOpen || (dy < 0 && scroll.verticalNormalizedPosition >= .999f);
+        movingSheet = !sheet.IsOpen ||
+            (dy > 0 && sheet.Stage != AnswerModalManager.SheetStage.Full) ||
+            (dy < 0 && scroll.verticalNormalizedPosition >= .999f);
         if (movingSheet) sheet.BeginSheetDrag(data);
         else scroll.OnBeginDrag(data);
     }

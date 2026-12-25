@@ -61,6 +61,8 @@ public class QuestionManager : MonoBehaviour
             if (!this) return;
             answerManager = answers.Answers;
             var bar = answers.Modal.NavigationBar;
+            feedbackElements.BindPanel(answers.Modal.FeedbackImage);
+            questionCanvasGroupManager.BindFeedbackPanel(answers.Modal.FeedbackImage);
             questionCanvasGroupManager.BindBottomBar(bar);
             questionBottomBarManager.BindBar(bar);
             timerManager.BindBar(bar);

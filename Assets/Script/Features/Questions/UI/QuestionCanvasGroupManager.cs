@@ -281,6 +281,7 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     public CanvasGroup QuestionsCompletedFeedback => questionsCompletedFeedback;
     public CanvasGroup BottomBar => questionBottomBar;
     public void BindBottomBar(CanvasGroup bar) => questionBottomBar = bar;
+    public void BindFeedbackPanel(Image panel) => feedbackPanel = panel;
     public CanvasGroup QuestionTextContainer => questionTextContainer;
     public CanvasGroup QuestionImageContainer => questionImageContainer;
     public CanvasGroup BonusFeedbackCanvasGroup => questionBonusUIFeedback;
