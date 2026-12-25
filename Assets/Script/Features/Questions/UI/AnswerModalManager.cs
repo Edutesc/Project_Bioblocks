@@ -1,248 +1,360 @@
 using System.Threading.Tasks;
 using UnityEngine;
-using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+// Painel inferior permanente durante a sessão de perguntas.
 public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [Header("Fundo do painel")]
-    [Tooltip("Defina o sprite no campo Source Image do objeto Background.")]
+    [Tooltip("Sprite do painel. Use bordas de 9-slice para preservar os cantos ao expandir.")]
+    [SerializeField] private Sprite sheetBackground;
     [SerializeField] private Image backgroundImage;
-    [Tooltip("Raio inferior em unidades do Canvas, usado quando não há sprite.")]
     [SerializeField, Min(0)] private float bottomRadius = 120f;
+    [SerializeField, Min(0)] private float sideInset = 35f;
+    [SerializeField, Min(0)] private float bottomInset = 35f;
+    [SerializeField, Min(0)] private float handleHeight = 42f;
+    [SerializeField, Min(0)] private float barPadding = 12f;
 
-    private RectTransform viewport;
-    private RectTransform panel;
-    private RectTransform readingArea;
-    private RectTransform bottomBar;
-    private Button closeButton;
-    private Image blocker;
     private Canvas canvas;
-    private GraphicRaycaster[] suspended;
-
-    private TMP_FontAsset controlFont;
-    private readonly Color controlColor = new Color32(78, 59, 118, 255);
-    private float progress;
+    private RectTransform panel, header, body, content, readingArea, bar;
+    private RectTransform originalParent;
+    private RectTransform feedback, feedbackParent;
+    private int feedbackSibling;
+    private int originalSibling;
+    private Vector2 originalMin, originalMax, originalPivot, originalSize, originalPosition;
+    private ScrollRect scroll;
+    private bool initialized, bound, dragging, animating, expanded, completion;
     private int? pointer;
+    private float height, startHeight, minHeight, maxHeight, baseHeaderHeight;
     private Vector2 dragStart;
-    private bool dragDirectionResolved;
-    private bool horizontalDrag;
-    private bool settled;
-    public bool IsOpen => canvas && canvas.enabled;
-    public bool CanSelect => IsOpen && settled && !pointer.HasValue;
+    private int animationVersion;
+
+    public bool IsOpen => expanded;
+    public bool CanSelect => bound && expanded && !dragging && !animating;
+    public RectTransform Content => content;
+    public event System.Action Expanded;
+    public event System.Action<RectTransform> SheetMoved;
     public event System.Action Dismissed;
 
     public void Initialize(CanvasGroup text, CanvasGroup images)
     {
+        if (initialized) return;
+        initialized = true;
         canvas = GetComponent<Canvas>();
         canvas.enabled = false;
-        var background = new GameObject("ModalBlocker", typeof(RectTransform), typeof(Image));
-        blocker = background.GetComponent<Image>();
-        Stretch(blocker.rectTransform, transform);
-        blocker.rectTransform.SetAsFirstSibling();
-        viewport = new GameObject("AnswerViewport", typeof(RectTransform), typeof(RectMask2D))
-            .GetComponent<RectTransform>();
-        Stretch(viewport, transform);
-        panel = new GameObject("AnswerModalPanel", typeof(RectTransform)).GetComponent<RectTransform>();
-        Stretch(panel, viewport);
+        panel = CreateRect("AnswerSheet", transform);
+        panel.anchorMin = new Vector2(0, 0);
+        panel.anchorMax = new Vector2(1, 0);
+        panel.pivot = new Vector2(.5f, 0);
+        panel.offsetMin = new Vector2(sideInset, bottomInset);
+        panel.offsetMax = new Vector2(-sideInset, bottomInset);
+
+        if (!backgroundImage)
+        {
+            var bg = CreateRect("Background", panel);
+            backgroundImage = bg.gameObject.AddComponent<Image>();
+        }
         Stretch(backgroundImage.rectTransform, panel);
+        backgroundImage.rectTransform.SetAsFirstSibling();
         backgroundImage.raycastTarget = false;
-        backgroundImage.enabled = backgroundImage.sprite != null;
+        if (sheetBackground) backgroundImage.sprite = sheetBackground;
+        backgroundImage.enabled = backgroundImage.sprite;
         if (backgroundImage.enabled)
         {
+            backgroundImage.color = Color.white;
             backgroundImage.type = backgroundImage.hasBorder ? Image.Type.Sliced : Image.Type.Simple;
         }
         else
         {
             var surface = panel.gameObject.AddComponent<AnswerPanelImage>();
             surface.Radius = bottomRadius;
-            surface.color = new Color32(235, 230, 248, 255);
+            surface.RoundTop = true;
+            surface.color = new Color32(250, 196, 0, 255);
             surface.raycastTarget = false;
         }
 
-        controlFont = text.GetComponentInChildren<TextMeshProUGUI>(true).font;
+        header = CreateRect("SheetHeader", panel);
+        header.anchorMin = new Vector2(0, 1);
+        header.anchorMax = Vector2.one;
+        header.pivot = new Vector2(.5f, 1);
+        var headerHit = header.gameObject.AddComponent<Image>();
+        headerHit.color = Color.clear;
+        var handle = CreateRect("Handle", header);
+        handle.anchorMin = handle.anchorMax = new Vector2(.5f, 1);
+        handle.sizeDelta = new Vector2(100, 10);
+        handle.anchoredPosition = new Vector2(0, -handleHeight / 2);
+        var handleImage = handle.gameObject.AddComponent<Image>();
+        handleImage.color = new Color32(110, 95, 80, 180);
+        handleImage.raycastTarget = false;
 
-        text.transform.SetParent(panel, false);
-        images.transform.SetParent(panel, false);
-        ((RectTransform)text.transform).anchoredPosition = new Vector2(0, 65);
-        ((RectTransform)images.transform).anchoredPosition = new Vector2(-222, 172);
-        CreateCloseControls();
+        var scrollRoot = CreateRect("AnswerScroll", panel);
+        scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        body = CreateRect("Viewport", scrollRoot);
+        body.gameObject.AddComponent<RectMask2D>();
+        body.gameObject.AddComponent<Image>().color = Color.clear;
+        var relay = body.gameObject.AddComponent<AnswerSheetScrollRelay>();
+        relay.Initialize(this, scroll);
+        Stretch(body, scrollRoot);
+        content = CreateRect("Content", body);
+        content.anchorMin = new Vector2(0, 1);
+        content.anchorMax = Vector2.one;
+        content.pivot = new Vector2(.5f, 1);
+        content.anchoredPosition = Vector2.zero;
+        content.sizeDelta = Vector2.zero;
+        scroll.viewport = body;
+        scroll.content = content;
+
+        Stretch(text.GetComponent<RectTransform>(), content);
+        Stretch(images.GetComponent<RectTransform>(), content);
+        text.GetComponent<RectTransform>().anchorMin = new Vector2(0, 1);
+        text.GetComponent<RectTransform>().pivot = new Vector2(.5f, 1);
+        images.GetComponent<RectTransform>().anchorMin = new Vector2(0, 1);
+        images.GetComponent<RectTransform>().pivot = new Vector2(.5f, 1);
     }
 
-    private void CreateCloseControls()
+    // Vincula a área da pergunta e move a barra existente, preservando seus listeners.
+    public void Block(RectTransform area = null, RectTransform bottomBar = null)
     {
-        var close = new GameObject("CloseButton", typeof(RectTransform), typeof(Image), typeof(Button));
-        var closeRect = close.GetComponent<RectTransform>();
-        closeRect.SetParent(panel, false);
-        closeRect.anchorMin = closeRect.anchorMax = Vector2.one;
-        closeRect.sizeDelta = new Vector2(90, 90);
-        closeRect.anchoredPosition = new Vector2(-55, -55);
-        close.GetComponent<Image>().color = new Color(0.31f, 0.23f, 0.48f, .16f);
-        closeButton = close.GetComponent<Button>();
-        closeButton.targetGraphic = close.GetComponent<Image>();
-        closeButton.interactable = false;
-        closeButton.onClick.AddListener(RequestClose);
-        AddControlLabel(closeRect, "→", 58);
+        if (!initialized || !area || !bottomBar) return;
+        readingArea = area;
+        if (!bound)
+        {
+            bar = bottomBar;
+            originalParent = bar.parent as RectTransform;
+            originalSibling = bar.GetSiblingIndex();
+            originalMin = bar.anchorMin;
+            originalMax = bar.anchorMax;
+            originalPivot = bar.pivot;
+            originalSize = bar.sizeDelta;
+            originalPosition = bar.anchoredPosition;
+            float barHeight = bar.rect.height;
+            minHeight = baseHeaderHeight = handleHeight + barHeight + 2 * barPadding;
+            bar.SetParent(header, false);
+            bar.anchorMin = new Vector2(0, 0);
+            bar.anchorMax = Vector2.one;
+            bar.pivot = new Vector2(.5f, .5f);
+            bar.offsetMin = new Vector2(barPadding, barPadding);
+            bar.offsetMax = new Vector2(-barPadding, -handleHeight - barPadding);
+            header.sizeDelta = new Vector2(0, minHeight);
+            bound = true;
+        }
+        canvas.enabled = true;
+        RefreshBounds();
+        SetHeight(minHeight);
     }
 
-    private void AddControlLabel(RectTransform parent, string value, float fontSize)
+    private void RefreshBounds()
     {
-        var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI))
-            .GetComponent<TextMeshProUGUI>();
-        Stretch(label.rectTransform, parent);
-        label.font = controlFont;
-        label.text = value;
-        label.fontSize = fontSize;
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = controlColor;
-        label.raycastTarget = false;
-    }
-
-    private async void RequestClose()
-    {
-        if (!CanSelect) return;
-        try { await Slide(false); }
-        catch (System.OperationCanceledException) when (!this) { }
-    }
-
-    private void Stretch(RectTransform rect, Transform parent)
-    {
-        rect.gameObject.layer = gameObject.layer;
-        rect.SetParent(parent, false);
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-    }
-
-    // Os dois Canvas usam Screen Space Overlay. Projeta a área de leitura no Canvas do modal.
-    private void FitViewport()
-    {
-        if (!readingArea || !bottomBar) return;
+        if (!readingArea || !bound) return;
         var root = (RectTransform)transform;
         float top = root.InverseTransformPoint(readingArea.TransformPoint(0, readingArea.rect.yMax, 0)).y;
-        float bottom = root.InverseTransformPoint(bottomBar.TransformPoint(0, bottomBar.rect.yMax, 0)).y;
-        viewport.offsetMin = new Vector2(0, bottom - root.rect.yMin);
-        viewport.offsetMax = new Vector2(0, top - root.rect.yMax);
+        maxHeight = Mathf.Max(minHeight, top - root.rect.yMin - bottomInset);
+        var scrollRect = (RectTransform)scroll.transform;
+        scrollRect.anchorMin = Vector2.zero;
+        scrollRect.anchorMax = Vector2.one;
+        scrollRect.offsetMin = Vector2.zero;
+        scrollRect.offsetMax = new Vector2(0, -minHeight);
+    }
+
+    private void SetHeight(float value)
+    {
+        height = Mathf.Clamp(value, minHeight, maxHeight);
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        scroll.enabled = expanded && !dragging && !animating;
+        SheetMoved?.Invoke(panel);
     }
 
     private void OnRectTransformDimensionsChange()
     {
-        if (viewport && canvas.enabled) FitViewport();
+        if (!bound || !canvas || !canvas.enabled) return;
+        RefreshBounds();
+        SetHeight(expanded ? maxHeight : minHeight);
     }
 
-    public void Block(RectTransform area = null, RectTransform bar = null)
+    public void OnBeginDrag(PointerEventData data) => BeginSheetDrag(data);
+    public void OnDrag(PointerEventData data) => DragSheet(data);
+    public void OnEndDrag(PointerEventData data) => EndSheetDrag(data);
+
+    public void BeginSheetDrag(PointerEventData data)
     {
-        readingArea = area;
-        bottomBar = bar;
-        EventSystem.current?.SetSelectedGameObject(null);
-        suspended = System.Array.FindAll(FindObjectsByType<GraphicRaycaster>(FindObjectsSortMode.None),
-            r => r.isActiveAndEnabled && r.gameObject.scene != gameObject.scene);
-        foreach (var raycaster in suspended) raycaster.enabled = false;
-        canvas.enabled = true;
-        FitViewport();
-        Pose(0);
-    }
-
-    public void Release()
-    {
-        settled = false;
-        pointer = null;
-        if (closeButton) closeButton.interactable = false;
-        if (canvas) canvas.enabled = false;
-        if (suspended == null) return;
-        foreach (var raycaster in suspended)
-            if (raycaster) raycaster.enabled = true;
-        suspended = null;
-    }
-
-    private void OnDisable() => Release();
-
-    private void Pose(float progress)
-    {
-        this.progress = progress;
-        blocker.color = new Color(0, 0, 0, .16f * progress);
-        // Desloca o painel pela largura da área visível, inclusive ao redimensionar.
-        var shift = Vector2.right * (1 - progress);
-        panel.anchorMin = shift;
-        panel.anchorMax = Vector2.one + shift;
-        panel.offsetMin = panel.offsetMax = Vector2.zero;
-    }
-
-    public void OnBeginDrag(PointerEventData data)
-    {
-        if (!CanSelect || data.button != PointerEventData.InputButton.Left ||
-            !RectTransformUtility.RectangleContainsScreenPoint(viewport, data.pressPosition, data.pressEventCamera)) return;
-
-        // A transferência do gesto para o painel não deve acionar uma alternativa.
-        var pressed = data.pointerPress;
-        if (pressed && pressed.TryGetComponent<ButtonPressEffect>(out var effect))
-        {
-            ExecuteEvents.Execute(pressed, data, ExecuteEvents.pointerUpHandler);
-            effect.ForceStopAnimation();
-            data.pointerPress = null;
-            data.eligibleForClick = false;
-        }
-
+        if (!bound || completion || animating || data.button != PointerEventData.InputButton.Left) return;
         pointer = data.pointerId;
+        dragging = true;
         dragStart = data.pressPosition;
-        dragDirectionResolved = false;
-        horizontalDrag = false;
+        startHeight = height;
+        scroll.StopMovement();
+        scroll.enabled = false;
         data.eligibleForClick = false;
-        EventSystem.current?.SetSelectedGameObject(null);
     }
 
-    public void OnDrag(PointerEventData data)
+    public void DragSheet(PointerEventData data)
     {
-        if (pointer != data.pointerId) return;
-        Vector2 delta = data.position - dragStart;
-        float directionThreshold = 24f * canvas.scaleFactor;
-        if (!dragDirectionResolved && delta.sqrMagnitude >= directionThreshold * directionThreshold)
-        {
-            horizontalDrag = Mathf.Abs(delta.x) >= Mathf.Abs(delta.y);
-            dragDirectionResolved = true;
-        }
-        if (!horizontalDrag) return;
-
-        float width = Mathf.Max(1, viewport.rect.width * canvas.scaleFactor);
-        Pose(1 - Mathf.Clamp01(delta.x / width));
+        if (!dragging || pointer != data.pointerId) return;
+        SetHeight(startHeight + (data.position.y - dragStart.y) / Mathf.Max(.01f, canvas.scaleFactor));
     }
 
-    public async void OnEndDrag(PointerEventData data)
+    public async void EndSheetDrag(PointerEventData data)
     {
-        if (pointer != data.pointerId) return;
-        OnDrag(data);
+        if (!dragging || pointer != data.pointerId) return;
+        DragSheet(data);
+        dragging = false;
         pointer = null;
-        try
-        {
-            // Movimentos verticais e arrastes horizontais curtos mantêm o painel aberto.
-            bool close = horizontalDrag && dragDirectionResolved && progress <= .85f;
-            await Slide(!close);
-        }
+        float delta = height - startHeight;
+        bool open = Mathf.Abs(delta) < 35 ? expanded : delta > 0;
+        try { await Slide(open); }
         catch (System.OperationCanceledException) when (!this) { }
     }
 
     public async Task Slide(bool opening)
     {
-        settled = false;
-        if (closeButton) closeButton.interactable = false;
-        float start = progress;
-        float target = opening ? 1 : 0;
-        float duration = (opening ? .46f : .34f) * Mathf.Sqrt(Mathf.Abs(target - start));
+        if (!bound) return;
+        int version = ++animationVersion;
+        animating = true;
+        scroll.enabled = false;
+        scroll.StopMovement();
+        float start = height;
+        float target = opening ? maxHeight : minHeight;
+        float duration = .28f * Mathf.Sqrt(Mathf.Abs(target - start) / Mathf.Max(1, maxHeight - minHeight));
         for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
-            float t = elapsed / duration;
-            float eased = opening ? 1 - Mathf.Pow(1 - t, 3) : t * t;
-            Pose(Mathf.Lerp(start, target, eased));
+            if (version != animationVersion) return;
+            float t = 1 - Mathf.Pow(1 - elapsed / duration, 3);
+            SetHeight(Mathf.Lerp(start, target, t));
             await Awaitable.NextFrameAsync(destroyCancellationToken);
         }
-        Pose(target);
-        settled = opening;
-        if (closeButton) closeButton.interactable = opening;
-        if (!opening)
+        if (version != animationVersion) return;
+        bool changed = expanded != opening;
+        expanded = opening;
+        animating = false;
+        SetHeight(target);
+        if (changed && opening) Expanded?.Invoke();
+        if (changed && !opening) Dismissed?.Invoke();
+    }
+
+    public void ResetSheet()
+    {
+        ++animationVersion;
+        dragging = animating = expanded = false;
+        pointer = null;
+        if (!bound) return;
+        ClearFeedback();
+        RefreshBounds();
+        scroll.StopMovement();
+        content.anchoredPosition = Vector2.zero;
+        SetHeight(minHeight);
+    }
+
+    public void ShowCompletion()
+    {
+        ResetSheet();
+        completion = true;
+        var handle = header.Find("Handle");
+        if (handle) handle.gameObject.SetActive(false);
+    }
+
+    public void SetContentHeight(float value)
+    {
+        if (!content) return;
+        content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(0, value));
+    }
+
+    public void PlaceFeedback(RectTransform item)
+    {
+        if (!bound || !item) return;
+        ClearFeedback();
+        feedback = item;
+        feedbackParent = item.parent as RectTransform;
+        feedbackSibling = item.GetSiblingIndex();
+        float feedbackHeight = item.rect.height;
+        float feedbackWidth = Mathf.Min(item.rect.width, Mathf.Max(1, panel.rect.width - 2 * barPadding));
+        item.SetParent(header, false);
+        item.anchorMin = item.anchorMax = new Vector2(.5f, 1);
+        item.pivot = new Vector2(.5f, 1);
+        item.anchoredPosition = new Vector2(0, -baseHeaderHeight - barPadding);
+        item.sizeDelta = new Vector2(feedbackWidth, feedbackHeight);
+        minHeight = baseHeaderHeight + feedbackHeight + 2 * barPadding;
+        header.sizeDelta = new Vector2(0, minHeight);
+        RefreshBounds();
+        SetHeight(expanded ? maxHeight : minHeight);
+    }
+
+    private void ClearFeedback()
+    {
+        if (feedback && feedbackParent)
         {
-            Release();
-            Dismissed?.Invoke();
+            feedback.SetParent(feedbackParent, false);
+            feedback.SetSiblingIndex(feedbackSibling);
         }
+        feedback = feedbackParent = null;
+        minHeight = baseHeaderHeight;
+        if (header) header.sizeDelta = new Vector2(0, minHeight);
+    }
+
+    private void OnDestroy()
+    {
+        ClearFeedback();
+        if (!bound || !bar || !originalParent) return;
+        bar.SetParent(originalParent, false);
+        bar.SetSiblingIndex(originalSibling);
+        bar.anchorMin = originalMin;
+        bar.anchorMax = originalMax;
+        bar.pivot = originalPivot;
+        bar.sizeDelta = originalSize;
+        bar.anchoredPosition = originalPosition;
+    }
+
+    private static RectTransform CreateRect(string name, Transform parent)
+    {
+        var obj = new GameObject(name, typeof(RectTransform));
+        obj.layer = parent.gameObject.layer;
+        var rect = (RectTransform)obj.transform;
+        rect.SetParent(parent, false);
+        return rect;
+    }
+
+    private static void Stretch(RectTransform rect, Transform parent)
+    {
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+}
+
+// Encaminha a rolagem vertical ao conteúdo quando o painel já está expandido.
+public sealed class AnswerSheetScrollRelay : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    private AnswerModalManager sheet;
+    private ScrollRect scroll;
+    private bool movingSheet;
+
+    public void Initialize(AnswerModalManager owner, ScrollRect scrollRect)
+    {
+        sheet = owner;
+        scroll = scrollRect;
+    }
+
+    public void OnBeginDrag(PointerEventData data)
+    {
+        float dy = data.position.y - data.pressPosition.y;
+        movingSheet = !sheet.IsOpen || (dy < 0 && scroll.verticalNormalizedPosition >= .999f);
+        if (movingSheet) sheet.BeginSheetDrag(data);
+        else scroll.OnBeginDrag(data);
+    }
+
+    public void OnDrag(PointerEventData data)
+    {
+        if (movingSheet) sheet.DragSheet(data);
+        else scroll.OnDrag(data);
+    }
+
+    public void OnEndDrag(PointerEventData data)
+    {
+        if (movingSheet) sheet.EndSheetDrag(data);
+        else scroll.OnEndDrag(data);
     }
 }

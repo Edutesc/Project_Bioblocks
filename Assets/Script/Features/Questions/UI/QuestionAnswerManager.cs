@@ -33,6 +33,68 @@ public class QuestionAnswerManager : MonoBehaviour
 
     public event System.Action<int> OnAnswerSelected;
 
+    // Organiza os controles existentes dentro do conteúdo rolável do painel.
+    public float LayoutSheet(float width, bool imageAnswers)
+    {
+        const float padding = 22f, gap = 18f;
+        if (imageAnswers)
+        {
+            float cell = Mathf.Max(1, Mathf.Min(420f, (width - 2 * padding - gap) / 2));
+            float left = (width - 2 * cell - gap) / 2;
+            for (int i = 0; i < imageAnswerButtons.Length; i++)
+            {
+                if (!imageAnswerButtons[i]) continue;
+                var button = (RectTransform)imageAnswerButtons[i].transform;
+                var wrapper = (RectTransform)button.parent;
+                wrapper.anchorMin = wrapper.anchorMax = new Vector2(0, 1);
+                wrapper.pivot = new Vector2(0, 1);
+                wrapper.sizeDelta = new Vector2(cell, cell);
+                wrapper.anchoredPosition = new Vector2(left + (i % 2) * (cell + gap), -padding - (i / 2) * (cell + gap));
+                StretchRect(button, Vector2.zero, Vector2.zero);
+                StretchRect(imageButtonBackgrounds[i].rectTransform, Vector2.zero, Vector2.zero);
+                StretchRect(imageButtonContents[i].rectTransform, Vector2.one * 15, -Vector2.one * 15);
+            }
+            return 2 * padding + 2 * cell + gap;
+        }
+
+        float y = padding;
+        for (int i = 0; i < textAnswerButtons.Length; i++)
+        {
+            if (!textAnswerButtons[i] || !buttonTexts[i]) continue;
+            var row = (RectTransform)textAnswerButtons[i].transform;
+            float textWidth = Mathf.Max(1, width - 2 * padding - 135 - 20);
+            float h = Mathf.Max(125, buttonTexts[i].GetPreferredValues(buttonTexts[i].text, textWidth, float.MaxValue).y + 32);
+            row.anchorMin = new Vector2(0, 1);
+            row.anchorMax = Vector2.one;
+            row.pivot = new Vector2(.5f, 1);
+            row.offsetMin = new Vector2(padding, -y - h);
+            row.offsetMax = new Vector2(-padding, -y);
+            StretchRect(textButtonBackgrounds[i].rectTransform, Vector2.zero, Vector2.zero);
+            StretchRect(buttonTexts[i].rectTransform, new Vector2(135, 12), new Vector2(-20, -12));
+            buttonTexts[i].alignment = TextAlignmentOptions.MidlineLeft;
+            buttonTexts[i].enableAutoSizing = false;
+            if (letterTexts[i])
+            {
+                var letter = letterTexts[i].rectTransform;
+                letter.anchorMin = letter.anchorMax = new Vector2(0, .5f);
+                letter.sizeDelta = new Vector2(80, 80);
+                letter.anchoredPosition = new Vector2(60, 0);
+                letter.alignment = TextAlignmentOptions.Center;
+                letter.raycastTarget = false;
+            }
+            y += h + gap;
+        }
+        return y - gap + padding;
+    }
+
+    private static void StretchRect(RectTransform rect, Vector2 min, Vector2 max)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = min;
+        rect.offsetMax = max;
+    }
+
     private void Awake()
     {
         InitializeButtons();

@@ -62,6 +62,7 @@ public class QuestionManager : MonoBehaviour
             answerManager = answers.Answers;
             questionUIManager.ConfigureReading(hintButtonManager, questionCanvasGroupManager.BottomBar, Reveal);
             SetupEventHandlers();
+            answers.Modal.Block(questionUIManager.ReadingArea, (RectTransform)questionCanvasGroupManager.BottomBar.transform);
             StartQuestion();
         }
         else
@@ -78,7 +79,10 @@ public class QuestionManager : MonoBehaviour
         if (answerManager != null)
             answerManager.OnAnswerSelected -= CheckAnswer;
         if (answers && answers.Modal)
-            answers.Modal.Dismissed -= OnAnswersDismissed;
+        {
+            answers.Modal.Expanded -= OnAnswersExpanded;
+            answers.Modal.SheetMoved -= questionUIManager.SetSheetTop;
+        }
 
         if (transitionManager != null)
         {
@@ -217,7 +221,8 @@ public class QuestionManager : MonoBehaviour
 
     private void SetupEventHandlers()
     {
-        answers.Modal.Dismissed += OnAnswersDismissed;
+        answers.Modal.Expanded += OnAnswersExpanded;
+        answers.Modal.SheetMoved += questionUIManager.SetSheetTop;
         timerManager.OnTimerComplete             += HandleTimeUp;
         answerManager.OnAnswerSelected           += CheckAnswer;
         transitionManager.OnBeforeTransitionStart += PrepareNextQuestion;
@@ -227,59 +232,39 @@ public class QuestionManager : MonoBehaviour
     // -------------------------------------------------------
     // Resposta
     // -------------------------------------------------------
-    private async void Reveal()
+    private void Reveal()
     {
-        if (answers.Modal.IsOpen || questionCanvasGroupManager.BonusModalOpen) return;
-        bool firstOpen = State == QuestionState.Reading;
-        if (!firstOpen && State != QuestionState.Answering && State != QuestionState.Answered) return;
+        if (!questionCanvasGroupManager.BonusModalOpen) _ = answers.Modal.Slide(true);
+    }
 
-        if (firstOpen) State = QuestionState.OpeningAnswers;
-        questionUIManager.LockReading();
+    private async void OnAnswersExpanded()
+    {
+        if (State != QuestionState.Reading) return;
+        State = QuestionState.OpeningAnswers;
         questionBottomBarManager.DisableNavigationButtons();
-        answers.Modal.Block(questionUIManager.ReadingArea, (RectTransform)questionCanvasGroupManager.BottomBar.transform);
         var question = currentSession.GetCurrentQuestion();
         try
         {
-            if (firstOpen)
+            if (!await preparation)
             {
-                if (!await preparation)
-                {
-                    if (!this) return;
-                    answers.Modal.Release();
-                    BeginReading();
-                    questionUIManager.ShowRetry();
-                    preparation = answers.Prepare(question);
-                    return;
-                }
                 if (!this) return;
-                questionUIManager.SetTimedLayout();
-                timerManager.PrepareDisplay(question);
-                questionCanvasGroupManager.SetBottomVisible(true);
+                State = QuestionState.Reading;
+                answers.Modal.ResetSheet();
+                preparation = answers.Prepare(question);
+                Debug.LogWarning("[QuestionManager] Falha ao preparar alternativas. Abra o painel para tentar novamente.");
+                return;
             }
-
-            await answers.Modal.Slide(true);
             if (!this) return;
-            if (firstOpen)
-            {
-                State = QuestionState.Answering;
-                timerManager.StartTimerForQuestion(question);
-            }
-            // O tempo pode se esgotar durante a reabertura.
-            if (State == QuestionState.Answering) answerManager.EnableAllButtons();
+            State = QuestionState.Answering;
+            timerManager.StartTimerForQuestion(question);
+            answerManager.EnableAllButtons();
         }
         catch (OperationCanceledException) when (!this) { }
     }
 
-    private void OnAnswersDismissed()
-    {
-        answerManager.DisableAllButtons();
-        questionUIManager.UnlockReading();
-        if (State == QuestionState.Answered) questionBottomBarManager.EnableNavigationButtons();
-    }
-
     private void CheckAnswer(int index)
     {
-        if (answers.Modal.CanSelect) Resolve(index);
+        if (answers.Modal.CanSelect && !questionCanvasGroupManager.BonusModalOpen) Resolve(index);
     }
 
     private void HandleTimeUp() => Resolve(null);
@@ -305,16 +290,15 @@ public class QuestionManager : MonoBehaviour
         catch (Exception error) { Debug.LogException(error); }
         if (!this) return;
         State = QuestionState.Answered;
-        float feedbackHeight = feedbackElements.AnchorAbove(questionCanvasGroupManager.BottomBar);
+        answers.Modal.PlaceFeedback(feedbackElements.FeedbackPanel.rectTransform);
         if (!selection.HasValue) feedbackElements.ShowTimeout();
         else if (correct) feedbackElements.ShowCorrectAnswer(bonus);
         else feedbackElements.ShowWrongAnswer();
-        questionUIManager.SetControls(true, true, feedbackHeight);
+        questionUIManager.SetControls(true, true);
         hintButtonManager.ShowForQuestion(question);
         questionUIManager.RefreshControls();
-        if (answers.Modal.IsOpen) questionUIManager.LockReading();
         SetupNavigationButtons();
-        if (!answers.Modal.IsOpen) questionBottomBarManager.EnableNavigationButtons();
+        questionBottomBarManager.EnableNavigationButtons();
     }
 
     private void ShowAnswerFeedback(string message, bool isCorrect, bool isCompleted = false)
@@ -323,8 +307,11 @@ public class QuestionManager : MonoBehaviour
         {
             feedbackElements.QuestionsCompletedFeedbackText.text = message;
             questionCanvasGroupManager.ShowCompletionFeedback();
+            answers.Modal.ShowCompletion();
+            questionCanvasGroupManager.SetBottomVisible(true);
             questionBottomBarManager.SetupNavigationButtons(
                 () => _navigation.NavigateTo("PathwayScene"), null);
+            questionBottomBarManager.EnableExitOnly();
         }
     }
 
@@ -387,6 +374,8 @@ public class QuestionManager : MonoBehaviour
     private void BeginReading()
     {
         State = QuestionState.Reading;
+        questionCanvasGroupManager.SetBottomVisible(true);
+        timerManager.PrepareDisplay(currentSession.GetCurrentQuestion());
         questionUIManager.SetControls(true, false);
     }
 
@@ -413,8 +402,9 @@ public class QuestionManager : MonoBehaviour
 
     private async Task HandleNextQuestion()
     {
-        if (State != QuestionState.Answered || answers.Modal.IsOpen) return;
+        if (State != QuestionState.Answered) return;
         State = QuestionState.Transitioning;
+        answers.Modal.ResetSheet();
         hintButtonManager.HideInstant();
         feedbackElements.HideSimpleFeedback();
         questionUIManager.SetControls(false, false);

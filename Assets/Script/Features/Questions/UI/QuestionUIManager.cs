@@ -50,6 +50,7 @@ public class QuestionUIManager : MonoBehaviour
     public void LockReading() => questionScrollView.SetLocked(true);
     public void UnlockReading() => questionScrollView.SetLocked(false);
     public void SetTimedLayout() => questionScrollView.ReserveBottom(0);
+    public void SetSheetTop(RectTransform sheet) => questionScrollView?.SetSheetTop(sheet);
 
     public void SetControls(bool reading, bool review, float feedbackHeight = 0) =>
         questionScrollView.SetControls(reading, review, showingImageQuestion, feedbackHeight);

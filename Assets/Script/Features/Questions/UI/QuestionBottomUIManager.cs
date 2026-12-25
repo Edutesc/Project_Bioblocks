@@ -71,4 +71,10 @@ public class QuestionBottomUIManager : MonoBehaviour
         exitButton.interactable = false;
         nextQuestionButton.interactable = false;
     }
+
+    public void EnableExitOnly()
+    {
+        exitButton.interactable = true;
+        nextQuestionButton.interactable = false;
+    }
 }

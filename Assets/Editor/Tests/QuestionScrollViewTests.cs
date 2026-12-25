@@ -149,7 +149,8 @@ public class QuestionScrollViewTests
             var figure = (RectTransform)reader.transform.Find("figure");
             Assert.GreaterOrEqual(-after.anchoredPosition.y, figure.rect.height - figure.anchoredPosition.y);
             var reveal = (RectTransform)scroll.content.Find("RevealAnswersButton");
-            Assert.Greater(-reveal.anchoredPosition.y, ((RectTransform)reader.transform).rect.height);
+            Assert.IsFalse(reveal.gameObject.activeSelf);
+            Assert.GreaterOrEqual(scroll.content.rect.height, ((RectTransform)reader.transform).rect.height);
 
             ui.ShowQuestion(question);
             var cancelled = fake.LastToken;

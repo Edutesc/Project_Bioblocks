@@ -127,9 +127,14 @@ public class AnswerButtonThemeManager : MonoBehaviour
             rect.SetParent(background.transform, false);
             obj.layer = background.gameObject.layer;
             // Posições das legendas nas artes de texto e de imagem.
-            rect.anchorMin = imageAnswer ? new Vector2(.035f, .755f) : new Vector2(.052f, .23f);
-            rect.anchorMax = imageAnswer ? new Vector2(.245f, .965f) : new Vector2(.157f, .77f);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            rect.anchorMin = imageAnswer ? new Vector2(.035f, .755f) : new Vector2(0, .5f);
+            rect.anchorMax = imageAnswer ? new Vector2(.245f, .965f) : new Vector2(0, .5f);
+            if (imageAnswer) rect.offsetMin = rect.offsetMax = Vector2.zero;
+            else
+            {
+                rect.sizeDelta = new Vector2(100, 100);
+                rect.anchoredPosition = new Vector2(60, 0);
+            }
             legend.raycastTarget = false;
         }
         legend.sprite = sprite;

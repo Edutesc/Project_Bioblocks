@@ -66,7 +66,7 @@ public sealed class QuestionScrollView
         scroll.horizontal = false;
         scroll.vertical = true;
         scroll.inertia = true;
-        scroll.movementType = ScrollRect.MovementType.Elastic;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
 
         var viewport = CreateRect("Viewport", root);
         Stretch(viewport, Vector2.zero, Vector2.zero);
@@ -160,14 +160,19 @@ public sealed class QuestionScrollView
 
     public void SetControls(bool reading, bool review, bool image, float feedbackHeight = 0)
     {
-        if (review) ReserveBottom(feedbackHeight);
-        else viewport.offsetMin = Vector2.zero;
-        reveal.gameObject.SetActive(reading);
-        reveal.interactable = reading;
+        reveal.gameObject.SetActive(false);
         hintSlot.gameObject.SetActive(review);
         scroll.StopMovement();
         scroll.enabled = reading || review;
         Refresh(image, false);
+    }
+
+    public void SetSheetTop(RectTransform sheet)
+    {
+        if (!sheet) return;
+        var root = (RectTransform)viewport.parent;
+        float top = root.InverseTransformPoint(sheet.TransformPoint(0, sheet.rect.yMax, 0)).y;
+        viewport.offsetMin = Vector2.up * Mathf.Clamp(top - root.rect.yMin, 0, root.rect.height);
     }
 
     public void SetLocked(bool locked)
@@ -228,12 +233,9 @@ public sealed class QuestionScrollView
         visibleContainer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
         if (reveal != null)
         {
-            var position = Vector2.down * (height + 100);
-            ((RectTransform)reveal.transform).anchoredPosition = position;
-            hintSlot.anchoredPosition = position + Vector2.down * 180;
-            height += 200;
+            hintSlot.anchoredPosition = Vector2.down * (height + 60);
             if (hintSlot.gameObject.activeSelf && hintButton.gameObject.activeSelf)
-                height += 180;
+                height += 220;
         }
         content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
 

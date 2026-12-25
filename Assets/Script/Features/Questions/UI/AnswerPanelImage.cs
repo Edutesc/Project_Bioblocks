@@ -4,6 +4,7 @@ using UnityEngine.UI;
 public sealed class AnswerPanelImage : Image
 {
     public float Radius { get; set; }
+    public bool RoundTop { get; set; }
     private const float EdgeHeight = 6f;
     private const int Segments = 24;
 
@@ -21,8 +22,9 @@ public sealed class AnswerPanelImage : Image
         if (bounds.width <= 0 || bounds.height <= 0) return;
         float radius = Mathf.Min(Radius, Mathf.Min(bounds.width / 2, bounds.height));
         int start = mesh.currentVertCount;
-        mesh.AddVert(new Vector2(bounds.xMin, bounds.yMax), tint, Vector2.zero);
-        mesh.AddVert(new Vector2(bounds.xMax, bounds.yMax), tint, Vector2.zero);
+        float straightY = RoundTop ? bounds.yMin : bounds.yMax;
+        mesh.AddVert(new Vector2(bounds.xMin, straightY), tint, Vector2.zero);
+        mesh.AddVert(new Vector2(bounds.xMax, straightY), tint, Vector2.zero);
 
         // Percorre a base da direita para a esquerda, mantendo o topo reto.
         for (int side = 0; side < 2; side++)
@@ -33,6 +35,7 @@ public sealed class AnswerPanelImage : Image
             {
                 float angle = (side + (float)i / Segments) * Mathf.PI / 2;
                 var point = center + radius * new Vector2(Mathf.Cos(angle), -Mathf.Sin(angle));
+                if (RoundTop) point.y = bounds.yMin + bounds.yMax - point.y;
                 int index = mesh.currentVertCount;
                 mesh.AddVert(point, tint, Vector2.zero);
                 mesh.AddTriangle(start, index - 1, index);
