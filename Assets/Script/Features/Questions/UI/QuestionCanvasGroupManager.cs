@@ -280,6 +280,7 @@ public class QuestionCanvasGroupManager : MonoBehaviour
     public CanvasGroup LoadingCanvasGroup => loadingCanvasGroup;
     public CanvasGroup QuestionsCompletedFeedback => questionsCompletedFeedback;
     public CanvasGroup BottomBar => questionBottomBar;
+    public void BindBottomBar(CanvasGroup bar) => questionBottomBar = bar;
     public CanvasGroup QuestionTextContainer => questionTextContainer;
     public CanvasGroup QuestionImageContainer => questionImageContainer;
     public CanvasGroup BonusFeedbackCanvasGroup => questionBonusUIFeedback;

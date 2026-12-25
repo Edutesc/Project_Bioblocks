@@ -60,6 +60,10 @@ public class QuestionManager : MonoBehaviour
             answers = await AnswerSceneController.Load();
             if (!this) return;
             answerManager = answers.Answers;
+            var bar = answers.Modal.NavigationBar;
+            questionCanvasGroupManager.BindBottomBar(bar);
+            questionBottomBarManager.BindBar(bar);
+            timerManager.BindBar(bar);
             questionUIManager.ConfigureReading(hintButtonManager, questionCanvasGroupManager.BottomBar, Reveal);
             SetupEventHandlers();
             answers.Modal.Block(questionUIManager.ReadingArea, (RectTransform)questionCanvasGroupManager.BottomBar.transform);

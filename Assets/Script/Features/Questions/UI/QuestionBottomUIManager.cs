@@ -13,10 +13,21 @@ public class QuestionBottomUIManager : MonoBehaviour
     public event UnityAction OnExitButtonClicked;
     public event UnityAction OnNextButtonClicked;
     public TextMeshProUGUI TimerText => timerText;
+    private bool initialized;
 
     private void Start()
     {
+        if (initialized || !exitButton || !nextQuestionButton || !timePanel || !timerText) return;
         ValidateComponents();
+        InitializeUI();
+    }
+
+    public void BindBar(CanvasGroup bar)
+    {
+        exitButton = bar.transform.Find("NavigationButtons/ExitButton").GetComponent<Button>();
+        nextQuestionButton = bar.transform.Find("NavigationButtons/NextQuestionButton").GetComponent<Button>();
+        timePanel = bar.transform.Find("TimePanel").gameObject;
+        timerText = timePanel.GetComponentInChildren<TextMeshProUGUI>(true);
         InitializeUI();
     }
 
@@ -30,6 +41,7 @@ public class QuestionBottomUIManager : MonoBehaviour
 
     private void InitializeUI()
     {
+        initialized = true;
         exitButton.gameObject.SetActive(true);
         nextQuestionButton.gameObject.SetActive(true);
         exitButton.interactable = false;

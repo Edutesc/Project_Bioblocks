@@ -44,25 +44,10 @@ public class QuestionTimerManager : MonoBehaviour
         };
     }
 
-    private void Start()
+    public void BindBar(CanvasGroup bar)
     {
-        if (timerText == null)
-        {
-            timerText = GameObject.Find("TimerText")?.GetComponent<TextMeshProUGUI>();
-            if (timerText == null)
-            {
-                Debug.LogError("TimerText não encontrado!");
-            }
-        }
-
-        if (timePanel == null)
-        {
-            timePanel = GameObject.Find("TimePanel");
-            if (timePanel == null)
-            {
-                Debug.LogError("TimePanel não encontrado!");
-            }
-        }
+        timePanel = bar.transform.Find("TimePanel").gameObject;
+        timerText = timePanel.GetComponentInChildren<TextMeshProUGUI>(true);
     }
 
     public void StartTimer()

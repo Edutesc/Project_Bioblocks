@@ -10,6 +10,10 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     [Tooltip("Sprite do painel. Use bordas de 9-slice para preservar os cantos ao expandir.")]
     [SerializeField] private Sprite sheetBackground;
     [SerializeField] private Image backgroundImage;
+    [SerializeField] private RectTransform sheetPanel;
+    [SerializeField] private CanvasGroup navigationBar;
+    [SerializeField, Range(.01f, .95f)] private float headerTextureFraction = 374f / 2048f;
+    [SerializeField, Min(1)] private float cornerTexturePixels = 100f;
     [SerializeField, Min(0)] private float bottomRadius = 120f;
     [SerializeField, Min(0)] private float sideInset = 35f;
     [SerializeField, Min(0)] private float bottomInset = 35f;
@@ -17,6 +21,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     [SerializeField, Min(0)] private float barPadding = 12f;
 
     private Canvas canvas;
+    private SheetBackgroundGraphic artworkGraphic;
     private RectTransform panel, header, body, content, readingArea, bar;
     private RectTransform originalParent;
     private RectTransform feedback, feedbackParent;
@@ -33,6 +38,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     public bool IsOpen => expanded;
     public bool CanSelect => bound && expanded && !dragging && !animating;
     public RectTransform Content => content;
+    public CanvasGroup NavigationBar => navigationBar;
     public event System.Action Expanded;
     public event System.Action<RectTransform> SheetMoved;
     public event System.Action Dismissed;
@@ -43,7 +49,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         initialized = true;
         canvas = GetComponent<Canvas>();
         canvas.enabled = false;
-        panel = CreateRect("AnswerSheet", transform);
+        panel = sheetPanel ? sheetPanel : CreateRect("AnswerSheet", transform);
         panel.anchorMin = new Vector2(0, 0);
         panel.anchorMax = new Vector2(1, 0);
         panel.pivot = new Vector2(.5f, 0);
@@ -59,11 +65,19 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         backgroundImage.rectTransform.SetAsFirstSibling();
         backgroundImage.raycastTarget = false;
         if (sheetBackground) backgroundImage.sprite = sheetBackground;
-        backgroundImage.enabled = backgroundImage.sprite;
-        if (backgroundImage.enabled)
+        var artwork = sheetBackground ? sheetBackground : backgroundImage.sprite;
+        backgroundImage.enabled = false;
+        if (artwork)
         {
-            backgroundImage.color = Color.white;
-            backgroundImage.type = backgroundImage.hasBorder ? Image.Type.Sliced : Image.Type.Simple;
+            var artRect = CreateRect("SheetArtwork", panel);
+            Stretch(artRect, panel);
+            artRect.SetAsFirstSibling();
+            artworkGraphic = artRect.gameObject.AddComponent<SheetBackgroundGraphic>();
+            artworkGraphic.sprite = artwork;
+            artworkGraphic.color = Color.white;
+            artworkGraphic.raycastTarget = false;
+            artworkGraphic.HeaderFraction = headerTextureFraction;
+            artworkGraphic.CornerPixels = cornerTexturePixels;
         }
         else
         {
@@ -158,6 +172,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         scrollRect.anchorMax = Vector2.one;
         scrollRect.offsetMin = Vector2.zero;
         scrollRect.offsetMax = new Vector2(0, -minHeight);
+        if (artworkGraphic) artworkGraphic.SetHeaderHeight(baseHeaderHeight);
     }
 
     private void SetHeight(float value)
