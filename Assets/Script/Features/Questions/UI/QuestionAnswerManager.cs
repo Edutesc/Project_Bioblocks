@@ -57,28 +57,32 @@ public class QuestionAnswerManager : MonoBehaviour
             return 2 * padding + 2 * cell + gap;
         }
 
+        const float letterCenter = 60f, letterSize = 80f, letterGap = 26f, textRightInset = 20f;
+        const float textLeftInset = letterCenter + letterSize / 2f + letterGap;
+        float textWidth = Mathf.Max(1, width - 2 * padding - textLeftInset - textRightInset);
         float y = padding;
         for (int i = 0; i < textAnswerButtons.Length; i++)
         {
             if (!textAnswerButtons[i] || !buttonTexts[i]) continue;
             var row = (RectTransform)textAnswerButtons[i].transform;
-            float textWidth = Mathf.Max(1, width - 2 * padding - 135 - 20);
-            float h = Mathf.Max(125, buttonTexts[i].GetPreferredValues(buttonTexts[i].text, textWidth, float.MaxValue).y + 32);
+            var answerText = buttonTexts[i];
+            answerText.margin = Vector4.zero;
+            answerText.alignment = TextAlignmentOptions.MidlineLeft;
+            answerText.enableAutoSizing = false;
+            float h = Mathf.Max(125, answerText.GetPreferredValues(answerText.text, textWidth, float.MaxValue).y + 32);
             row.anchorMin = new Vector2(0, 1);
             row.anchorMax = Vector2.one;
             row.pivot = new Vector2(.5f, 1);
             row.offsetMin = new Vector2(padding, -y - h);
             row.offsetMax = new Vector2(-padding, -y);
             StretchRect(textButtonBackgrounds[i].rectTransform, Vector2.zero, Vector2.zero);
-            StretchRect(buttonTexts[i].rectTransform, new Vector2(135, 12), new Vector2(-20, -12));
-            buttonTexts[i].alignment = TextAlignmentOptions.MidlineLeft;
-            buttonTexts[i].enableAutoSizing = false;
+            StretchRect(answerText.rectTransform, new Vector2(textLeftInset, 12), new Vector2(-textRightInset, -12));
             if (letterTexts[i])
             {
                 var letter = letterTexts[i].rectTransform;
                 letter.anchorMin = letter.anchorMax = new Vector2(0, .5f);
-                letter.sizeDelta = new Vector2(80, 80);
-                letter.anchoredPosition = new Vector2(60, 0);
+                letter.sizeDelta = new Vector2(letterSize, letterSize);
+                letter.anchoredPosition = new Vector2(letterCenter, 0);
                 letterTexts[i].alignment = TextAlignmentOptions.Center;
                 letterTexts[i].raycastTarget = false;
             }
