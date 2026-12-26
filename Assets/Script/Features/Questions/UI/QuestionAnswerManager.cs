@@ -57,8 +57,9 @@ public class QuestionAnswerManager : MonoBehaviour
             return 2 * padding + 2 * cell + gap;
         }
 
-        const float letterCenter = 60f, letterSize = 80f, letterGap = 26f, textRightInset = 20f;
-        const float textLeftInset = letterCenter + letterSize / 2f + letterGap;
+        const float letterSize = 80f, letterGap = 24f, textRightInset = 20f;
+        const float textLeftInset = AnswerButtonThemeManager.TextLegendCenter
+            + AnswerButtonThemeManager.TextLegendSize / 2f + letterGap;
         float textWidth = Mathf.Max(1, width - 2 * padding - textLeftInset - textRightInset);
         float y = padding;
         for (int i = 0; i < textAnswerButtons.Length; i++)
@@ -82,7 +83,7 @@ public class QuestionAnswerManager : MonoBehaviour
                 var letter = letterTexts[i].rectTransform;
                 letter.anchorMin = letter.anchorMax = new Vector2(0, .5f);
                 letter.sizeDelta = new Vector2(letterSize, letterSize);
-                letter.anchoredPosition = new Vector2(letterCenter, 0);
+                letter.anchoredPosition = new Vector2(AnswerButtonThemeManager.TextLegendCenter, 0);
                 letterTexts[i].alignment = TextAlignmentOptions.Center;
                 letterTexts[i].raycastTarget = false;
             }

@@ -114,6 +114,9 @@ public class AnswerButtonThemeManager : MonoBehaviour
         }
     }
 
+    internal const float TextLegendCenter = 116f;
+    internal const float TextLegendSize = 100f;
+
     public static void ApplyLegend(Image background, Sprite sprite, bool imageAnswer)
     {
         var child = background.transform.Find("AnswerLegend");
@@ -132,8 +135,8 @@ public class AnswerButtonThemeManager : MonoBehaviour
             if (imageAnswer) rect.offsetMin = rect.offsetMax = Vector2.zero;
             else
             {
-                rect.sizeDelta = new Vector2(100, 100);
-                rect.anchoredPosition = new Vector2(60, 0);
+                rect.sizeDelta = new Vector2(TextLegendSize, TextLegendSize);
+                rect.anchoredPosition = new Vector2(TextLegendCenter, 0);
             }
             legend.raycastTarget = false;
         }
