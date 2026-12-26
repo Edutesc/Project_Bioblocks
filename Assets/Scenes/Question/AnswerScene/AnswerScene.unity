@@ -1817,11 +1817,12 @@ MonoBehaviour:
   backgroundImage: {fileID: 944378002}
   sheetPanel: {fileID: 7000000000000000002}
   navigationBar: {fileID: 991596736}
-  headerTextureFraction: 0.18261719
-  cornerTexturePixels: 100
+  headerTextureFraction: 0.19042969
+  cornerTexturePixels: 120
+  bottomCornerTexturePixels: 240
   bottomRadius: 120
-  sideInset: 0
-  bottomInset: 0
+  sideInset: 24
+  bottomInset: 24
   handleHeight: 42
   barPadding: 12
 --- !u!1 &944378000
@@ -1881,7 +1882,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8693329694205560814, guid: 05d7f626123c34fd0b351ee623976eb3, type: 3}
+  m_Sprite: {fileID: 8693329694205560814, guid: 76d7b4553e84a4fce96ef2874623825c, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4167,8 +4168,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 35}
-  m_SizeDelta: {x: -70, y: 1800}
+  m_AnchoredPosition: {x: 0, y: 24}
+  m_SizeDelta: {x: -48, y: 1800}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!1 &202683293
 GameObject:

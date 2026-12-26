@@ -7,16 +7,17 @@ using UnityEngine.UI;
 public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [Header("Fundo do painel")]
-    [Tooltip("Sprite do painel. Use bordas de 9-slice para preservar os cantos ao expandir.")]
+    [Tooltip("Sprite do painel com faixas separadas para o cabeçalho, o corpo e os cantos.")]
     [SerializeField] private Sprite sheetBackground;
     [SerializeField] private Image backgroundImage;
     [SerializeField] private RectTransform sheetPanel;
     [SerializeField] private CanvasGroup navigationBar;
-    [SerializeField, Range(.01f, .95f)] private float headerTextureFraction = 374f / 2048f;
-    [SerializeField, Min(1)] private float cornerTexturePixels = 100f;
+    [SerializeField, Range(.01f, .95f)] private float headerTextureFraction = 390f / 2048f;
+    [SerializeField, Min(1)] private float cornerTexturePixels = 120f;
+    [SerializeField, Min(0)] private float bottomCornerTexturePixels = 240f;
     [SerializeField, Min(0)] private float bottomRadius = 120f;
-    [SerializeField, Min(0)] private float sideInset = 0f;
-    [SerializeField, Min(0)] private float bottomInset = 0f;
+    [SerializeField, Min(0)] private float sideInset = 24f;
+    [SerializeField, Min(0)] private float bottomInset = 24f;
     [SerializeField, Min(0)] private float handleHeight = 42f;
     [SerializeField, Min(0)] private float barPadding = 12f;
 
@@ -78,6 +79,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
             artworkGraphic.raycastTarget = false;
             artworkGraphic.HeaderFraction = headerTextureFraction;
             artworkGraphic.CornerPixels = cornerTexturePixels;
+            artworkGraphic.BottomCornerPixels = bottomCornerTexturePixels;
+            artRect.gameObject.AddComponent<Mask>().showMaskGraphic = true;
         }
         else
         {
@@ -102,7 +105,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         handleImage.color = new Color32(110, 95, 80, 180);
         handleImage.raycastTarget = false;
 
-        var scrollRoot = CreateRect("AnswerScroll", panel);
+        var scrollRoot = CreateRect("AnswerScroll", artworkGraphic ? artworkGraphic.rectTransform : panel);
         scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
         scroll.horizontal = false;
         scroll.vertical = true;
