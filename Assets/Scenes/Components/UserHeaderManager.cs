@@ -84,7 +84,8 @@ public class UserHeaderManager : BarsManager
     private float lastFirestoreUpdateTime = 0f;
     private Coroutine timerCoroutine;
     private Coroutine scoreChangeCoroutine;
-    private TextMeshProUGUI scoreChangeText;
+    private string normalScoreText;
+    private Color normalScoreColor;
 
     // Bonus display names
     private Dictionary<string, string> bonusDisplayNames = new Dictionary<string, string>()
@@ -667,9 +668,7 @@ public class UserHeaderManager : BarsManager
             userNameText.text = userData.NickName;
         }
 
-        if (scoreText)
-            scoreText.text = $"{userData.WeekScore} pontos essa semana";
-        PositionScoreChange();
+        SetNormalScoreText($"{userData.WeekScore} pontos essa semana");
 
         if (avatarManager != null)
         {
@@ -757,43 +756,35 @@ public class UserHeaderManager : BarsManager
 
     public void SetScore(int score)
     {
-        if (scoreText)
-            scoreText.text = $"{score} pontos";
-        PositionScoreChange();
+        SetNormalScoreText($"{score} pontos");
+    }
+
+    private void SetNormalScoreText(string text)
+    {
+        normalScoreText = text;
+        if (scoreText && scoreChangeCoroutine == null)
+            scoreText.text = text;
     }
 
     public void ShowScoreChange(int change)
     {
         if (change == 0 || !scoreText || !isActiveAndEnabled) return;
 
-        if (scoreChangeCoroutine != null)
-            StopCoroutine(scoreChangeCoroutine);
-
-        if (!scoreChangeText)
+        if (scoreChangeCoroutine == null)
         {
-            var label = new GameObject("ScoreChange", typeof(RectTransform));
-            label.layer = scoreText.gameObject.layer;
-            label.transform.SetParent(scoreText.transform, false);
-            scoreChangeText = label.AddComponent<TextMeshProUGUI>();
-            scoreChangeText.font = scoreText.font;
-            scoreChangeText.fontSharedMaterial = scoreText.fontSharedMaterial;
-            scoreChangeText.alignment = TextAlignmentOptions.MidlineLeft;
-            scoreChangeText.fontStyle = FontStyles.Bold;
-            scoreChangeText.raycastTarget = false;
-            scoreChangeText.textWrappingMode = TextWrappingModes.NoWrap;
-
-            var rect = scoreChangeText.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0f, .5f);
-            rect.pivot = new Vector2(0f, .5f);
+            normalScoreText = scoreText.text;
+            normalScoreColor = scoreText.color;
+        }
+        else
+        {
+            StopCoroutine(scoreChangeCoroutine);
         }
 
-        scoreChangeText.fontSize = scoreText.fontSize;
-        scoreChangeText.color = change > 0
-            ? new Color32(197, 255, 145, 255)
-            : new Color32(255, 170, 166, 255);
-        scoreChangeText.text = change.ToString("+0;-0");
-        scoreChangeText.gameObject.SetActive(true);
-        PositionScoreChange();
+        string points = change is 1 or -1 ? "ponto" : "pontos";
+        scoreText.text = change > 0
+            ? $"você conseguiu +{change} {points}"
+            : $"você perdeu {change} {points}";
+        scoreText.color = Color.white;
         scoreChangeCoroutine = StartCoroutine(HideScoreChangeAfterDelay());
     }
 
@@ -801,30 +792,24 @@ public class UserHeaderManager : BarsManager
     {
         yield return new WaitForSecondsRealtime(1.5f);
         scoreChangeCoroutine = null;
-        ClearScoreChange();
+        RestoreScoreText();
     }
 
     private void ClearScoreChange()
     {
-        if (scoreChangeCoroutine != null)
-        {
-            StopCoroutine(scoreChangeCoroutine);
-            scoreChangeCoroutine = null;
-        }
+        if (scoreChangeCoroutine == null) return;
 
-        if (scoreChangeText)
-            scoreChangeText.gameObject.SetActive(false);
+        StopCoroutine(scoreChangeCoroutine);
+        scoreChangeCoroutine = null;
+        RestoreScoreText();
     }
 
-    private void PositionScoreChange()
+    private void RestoreScoreText()
     {
-        if (!scoreText || !scoreChangeText || !scoreChangeText.gameObject.activeSelf) return;
+        if (!scoreText) return;
 
-        scoreText.ForceMeshUpdate();
-        var rect = scoreChangeText.rectTransform;
-        Vector3 textEnd = scoreText.textBounds.max;
-        rect.localPosition = new Vector3(textEnd.x + 12f, scoreText.textBounds.center.y, 0f);
-        rect.sizeDelta = scoreChangeText.GetPreferredValues();
+        scoreText.text = normalScoreText;
+        scoreText.color = normalScoreColor;
     }
 
     public void SetStreak(int streak)
