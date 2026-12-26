@@ -9,6 +9,9 @@ using System.Linq;
 
 public class QuestionManager : MonoBehaviour
 {
+    private const string AnswerSheetTipKey = "BioBlocks.AnswerSheetTipSeen";
+    private string answerSheetTipKey;
+
     [Header("UI Managers")]
     [SerializeField] private QuestionBottomUIManager questionBottomBarManager;
     [SerializeField] private QuestionUIManager questionUIManager;
@@ -59,6 +62,8 @@ public class QuestionManager : MonoBehaviour
         {
             answers = await AnswerSceneController.Load();
             if (!this) return;
+            string userId = UserDataStore.CurrentUserData?.UserId;
+            answerSheetTipKey = string.IsNullOrEmpty(userId) ? AnswerSheetTipKey : $"{AnswerSheetTipKey}.{userId}";
             answerManager = answers.Answers;
             var bar = answers.Modal.NavigationBar;
             questionCanvasGroupManager.BindBottomBar(bar);
@@ -260,6 +265,12 @@ public class QuestionManager : MonoBehaviour
             }
             if (!this) return;
             State = QuestionState.Answering;
+            if (PlayerPrefs.GetInt(answerSheetTipKey) == 0)
+            {
+                PlayerPrefs.SetInt(answerSheetTipKey, 1);
+                PlayerPrefs.Save();
+                questionUIManager.SetAnswerSheetTipVisible(false);
+            }
             timerManager.StartTimerForQuestion(question);
             answerManager.EnableAllButtons();
         }
@@ -375,6 +386,7 @@ public class QuestionManager : MonoBehaviour
         State = QuestionState.Reading;
         questionCanvasGroupManager.SetBottomVisible(true);
         timerManager.PrepareDisplay(currentSession.GetCurrentQuestion());
+        questionUIManager.SetAnswerSheetTipVisible(PlayerPrefs.GetInt(answerSheetTipKey) == 0);
         questionUIManager.SetControls(true, false);
     }
 

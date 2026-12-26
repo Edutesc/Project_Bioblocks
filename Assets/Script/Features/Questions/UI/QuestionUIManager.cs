@@ -57,6 +57,12 @@ public class QuestionUIManager : MonoBehaviour
 
     public void RefreshControls() => questionScrollView.Refresh(showingImageQuestion, false);
 
+    public void SetAnswerSheetTipVisible(bool visible)
+    {
+        questionScrollView.SetAnswerSheetTipVisible(visible);
+        RefreshControls();
+    }
+
     private void LateUpdate() => questionScrollView?.CheckSize(showingImageQuestion);
 
     public void ShowRetry() => questionScrollView.SetLabel("Falha nas imagens. Tentar de novo");

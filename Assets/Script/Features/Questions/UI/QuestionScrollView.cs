@@ -100,6 +100,7 @@ public sealed class QuestionScrollView
     }
 
     private Button reveal;
+    private TextMeshProUGUI answerSheetTip;
     private RectTransform hintSlot;
     private RectTransform bottom;
     private RectTransform hintButton;
@@ -117,6 +118,28 @@ public sealed class QuestionScrollView
     {
         if (structuredReader) structuredReader.gameObject.SetActive(visible);
         if (questionText) questionText.gameObject.SetActive(!visible);
+    }
+
+    public void SetAnswerSheetTipVisible(bool visible)
+    {
+        if (!answerSheetTip && visible)
+        {
+            var rect = CreateRect("AnswerSheetTip", content);
+            rect.anchorMin = new Vector2(0, 1);
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(.5f, 1);
+            answerSheetTip = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            answerSheetTip.font = questionText.font;
+            answerSheetTip.fontSize = questionText.fontSize;
+            answerSheetTip.fontStyle = FontStyles.Bold;
+            answerSheetTip.color = QuestionHintGraphic.Ink;
+            answerSheetTip.alignment = TextAlignmentOptions.TopLeft;
+            answerSheetTip.raycastTarget = false;
+            answerSheetTip.text = "Arraste a barra inferior para cima para ver as alternativas.";
+        }
+
+        if (answerSheetTip)
+            answerSheetTip.gameObject.SetActive(visible);
     }
 
     public void Configure(RectTransform hint, RectTransform bar, UnityEngine.Events.UnityAction clicked)
@@ -231,6 +254,16 @@ public sealed class QuestionScrollView
 
         var visibleContainer = isImage && !structured ? imageContainer : textContainer;
         visibleContainer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        if (answerSheetTip && answerSheetTip.gameObject.activeSelf)
+        {
+            const float gap = 24f;
+            float tipWidth = Mathf.Max(1f, width - 2f * TextHorizontalPadding);
+            float tipHeight = answerSheetTip.GetPreferredValues(answerSheetTip.text, tipWidth, float.MaxValue).y;
+            var rect = answerSheetTip.rectTransform;
+            rect.anchoredPosition = Vector2.down * (height + gap);
+            rect.sizeDelta = new Vector2(-2f * TextHorizontalPadding, tipHeight);
+            height += gap + tipHeight + TextVerticalPadding;
+        }
         if (reveal != null)
         {
             hintSlot.anchoredPosition = Vector2.down * (height + 60);
