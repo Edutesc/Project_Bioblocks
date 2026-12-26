@@ -199,7 +199,12 @@ public class QuestionScoreManager : MonoBehaviour
 
     private void ShowScoreChange(int change)
     {
-        if (this && _userHeaderManager)
+        if (!this || change == 0) return;
+
+        if (!_userHeaderManager || !_userHeaderManager.isActiveAndEnabled)
+            _userHeaderManager = FindFirstObjectByType<UserHeaderManager>();
+
+        if (_userHeaderManager)
             _userHeaderManager.ShowScoreChange(change);
     }
     

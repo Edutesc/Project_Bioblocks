@@ -84,8 +84,7 @@ public class UserHeaderManager : BarsManager
     private float lastFirestoreUpdateTime = 0f;
     private Coroutine timerCoroutine;
     private Coroutine scoreChangeCoroutine;
-    private string scoreLabel;
-    private int displayedScoreChange;
+    private TextMeshProUGUI scoreChangeText;
 
     // Bonus display names
     private Dictionary<string, string> bonusDisplayNames = new Dictionary<string, string>()
@@ -668,8 +667,9 @@ public class UserHeaderManager : BarsManager
             userNameText.text = userData.NickName;
         }
 
-        scoreLabel = $"{userData.WeekScore} pontos essa semana";
-        RefreshScoreText();
+        if (scoreText)
+            scoreText.text = $"{userData.WeekScore} pontos essa semana";
+        PositionScoreChange();
 
         if (avatarManager != null)
         {
@@ -757,8 +757,9 @@ public class UserHeaderManager : BarsManager
 
     public void SetScore(int score)
     {
-        scoreLabel = $"{score} pontos";
-        RefreshScoreText();
+        if (scoreText)
+            scoreText.text = $"{score} pontos";
+        PositionScoreChange();
     }
 
     public void ShowScoreChange(int change)
@@ -768,9 +769,31 @@ public class UserHeaderManager : BarsManager
         if (scoreChangeCoroutine != null)
             StopCoroutine(scoreChangeCoroutine);
 
-        scoreLabel ??= scoreText.text;
-        displayedScoreChange = change;
-        RefreshScoreText();
+        if (!scoreChangeText)
+        {
+            var label = new GameObject("ScoreChange", typeof(RectTransform));
+            label.layer = scoreText.gameObject.layer;
+            label.transform.SetParent(scoreText.transform, false);
+            scoreChangeText = label.AddComponent<TextMeshProUGUI>();
+            scoreChangeText.font = scoreText.font;
+            scoreChangeText.fontSharedMaterial = scoreText.fontSharedMaterial;
+            scoreChangeText.alignment = TextAlignmentOptions.MidlineLeft;
+            scoreChangeText.fontStyle = FontStyles.Bold;
+            scoreChangeText.raycastTarget = false;
+            scoreChangeText.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var rect = scoreChangeText.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, .5f);
+            rect.pivot = new Vector2(0f, .5f);
+        }
+
+        scoreChangeText.fontSize = scoreText.fontSize;
+        scoreChangeText.color = change > 0
+            ? new Color32(197, 255, 145, 255)
+            : new Color32(255, 170, 166, 255);
+        scoreChangeText.text = change.ToString("+0;-0");
+        scoreChangeText.gameObject.SetActive(true);
+        PositionScoreChange();
         scoreChangeCoroutine = StartCoroutine(HideScoreChangeAfterDelay());
     }
 
@@ -789,24 +812,19 @@ public class UserHeaderManager : BarsManager
             scoreChangeCoroutine = null;
         }
 
-        if (displayedScoreChange == 0) return;
-        displayedScoreChange = 0;
-        RefreshScoreText();
+        if (scoreChangeText)
+            scoreChangeText.gameObject.SetActive(false);
     }
 
-    private void RefreshScoreText()
+    private void PositionScoreChange()
     {
-        if (!scoreText) return;
+        if (!scoreText || !scoreChangeText || !scoreChangeText.gameObject.activeSelf) return;
 
-        if (displayedScoreChange == 0)
-        {
-            scoreText.text = scoreLabel;
-            return;
-        }
-
-        string color = displayedScoreChange > 0 ? "#C5FF91" : "#FFAAA6";
-        string change = displayedScoreChange.ToString("+0;-0");
-        scoreText.text = $"<nobr>{scoreLabel}  <color={color}><b>{change}</b></color></nobr>";
+        scoreText.ForceMeshUpdate();
+        var rect = scoreChangeText.rectTransform;
+        Vector3 textEnd = scoreText.textBounds.max;
+        rect.localPosition = new Vector3(textEnd.x + 12f, scoreText.textBounds.center.y, 0f);
+        rect.sizeDelta = scoreChangeText.GetPreferredValues();
     }
 
     public void SetStreak(int streak)
