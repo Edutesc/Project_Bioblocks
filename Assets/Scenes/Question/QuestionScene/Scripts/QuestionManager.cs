@@ -413,11 +413,10 @@ public class QuestionManager : MonoBehaviour
     {
         if (State != QuestionState.Answered) return;
         State = QuestionState.Transitioning;
+        questionBottomBarManager.DisableNavigationButtons();
         answers.Modal.ResetSheet();
         hintButtonManager.HideInstant();
         questionUIManager.SetControls(false, false);
-        questionCanvasGroupManager.SetBottomVisible(false);
-        questionBottomBarManager.DisableNavigationButtons();
 
         if (currentSession.IsLastQuestion())
         {

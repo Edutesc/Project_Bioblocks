@@ -79,7 +79,6 @@ public class QuestionCanvasGroupManager : MonoBehaviour
         SetCanvasGroupState(loadingCanvasGroup, false);
         SetCanvasGroupState(questionTextContainer, !isImageQuestion);
         SetCanvasGroupState(questionImageContainer, isImageQuestion);
-        SetBottomVisible(false);
     }
 
     public Color GetFeedbackColorForCurrentLevel(bool isCorrect)
@@ -121,13 +120,12 @@ public class QuestionCanvasGroupManager : MonoBehaviour
 
         foreach (var canvasGroup in GetAllCanvasGroups())
         {
-            if (canvasGroup != null && canvasGroup != questionsCompletedFeedback && canvasGroup != questionBonusUIFeedback)
+            if (canvasGroup != null && canvasGroup != questionsCompletedFeedback &&
+                canvasGroup != questionBonusUIFeedback && canvasGroup != questionBottomBar)
             {
                 SetCanvasGroupState(canvasGroup, false);
             }
         }
-
-        SetCanvasGroupState(questionBottomBar, false);
 
         if (questionsCompletedFeedback != null)
         {
