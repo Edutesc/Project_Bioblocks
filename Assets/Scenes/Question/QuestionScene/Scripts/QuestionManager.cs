@@ -61,8 +61,6 @@ public class QuestionManager : MonoBehaviour
             if (!this) return;
             answerManager = answers.Answers;
             var bar = answers.Modal.NavigationBar;
-            feedbackElements.BindPanel(answers.Modal.FeedbackImage);
-            questionCanvasGroupManager.BindFeedbackPanel(answers.Modal.FeedbackImage);
             questionCanvasGroupManager.BindBottomBar(bar);
             questionBottomBarManager.BindBar(bar);
             timerManager.BindBar(bar);
@@ -283,7 +281,6 @@ public class QuestionManager : MonoBehaviour
         answerManager.DisableAllButtons();
         var question = currentSession.GetCurrentQuestion();
         bool correct = selection == question.correctIndex;
-        bool bonus = correct && scoreManager.HasBonusActive();
         if (selection.HasValue)
             answerManager.MarkSelectedButton(selection.Value, correct);
 
@@ -296,10 +293,6 @@ public class QuestionManager : MonoBehaviour
         catch (Exception error) { Debug.LogException(error); }
         if (!this) return;
         State = QuestionState.Answered;
-        answers.Modal.PlaceFeedback(feedbackElements.FeedbackPanel.rectTransform);
-        if (!selection.HasValue) feedbackElements.ShowTimeout();
-        else if (correct) feedbackElements.ShowCorrectAnswer(bonus);
-        else feedbackElements.ShowWrongAnswer();
         questionUIManager.SetControls(true, true);
         hintButtonManager.ShowForQuestion(question);
         questionUIManager.RefreshControls();
@@ -397,14 +390,12 @@ public class QuestionManager : MonoBehaviour
     private void SetupNavigationButtons()
     {
         questionBottomBarManager.SetupNavigationButtons(
-            () => { HideAnswerFeedback(); _navigation.NavigateTo("PathwayScene"); },
-            async () => { HideAnswerFeedback(); await HandleNextQuestion(); }
+            () => _navigation.NavigateTo("PathwayScene"),
+            async () => await HandleNextQuestion()
         );
     }
 
     public void ReturnToPathway() => _navigation.NavigateTo("PathwayScene");
-
-    private void HideAnswerFeedback() => questionCanvasGroupManager.HideAnswerFeedback();
 
     private async Task HandleNextQuestion()
     {
@@ -412,7 +403,6 @@ public class QuestionManager : MonoBehaviour
         State = QuestionState.Transitioning;
         answers.Modal.ResetSheet();
         hintButtonManager.HideInstant();
-        feedbackElements.HideSimpleFeedback();
         questionUIManager.SetControls(false, false);
         questionCanvasGroupManager.SetBottomVisible(false);
         questionBottomBarManager.DisableNavigationButtons();

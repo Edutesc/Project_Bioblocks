@@ -83,6 +83,9 @@ public class UserHeaderManager : BarsManager
     private bool isBonusSystemInitialized = false;
     private float lastFirestoreUpdateTime = 0f;
     private Coroutine timerCoroutine;
+    private Coroutine scoreChangeCoroutine;
+    private string scoreLabel;
+    private int displayedScoreChange;
 
     // Bonus display names
     private Dictionary<string, string> bonusDisplayNames = new Dictionary<string, string>()
@@ -205,6 +208,8 @@ public class UserHeaderManager : BarsManager
 
     private void OnDisable()
     {
+        ClearScoreChange();
+
         if (_navigation != null)
         {
             _navigation.OnNavigationComplete -= OnNavigationComplete;
@@ -663,10 +668,8 @@ public class UserHeaderManager : BarsManager
             userNameText.text = userData.NickName;
         }
 
-        if (scoreText != null)
-        {
-            scoreText.text = $"{userData.WeekScore} pontos essa semana";
-        }
+        scoreLabel = $"{userData.WeekScore} pontos essa semana";
+        RefreshScoreText();
 
         if (avatarManager != null)
         {
@@ -754,10 +757,56 @@ public class UserHeaderManager : BarsManager
 
     public void SetScore(int score)
     {
-        if (scoreText != null)
+        scoreLabel = $"{score} pontos";
+        RefreshScoreText();
+    }
+
+    public void ShowScoreChange(int change)
+    {
+        if (change == 0 || !scoreText || !isActiveAndEnabled) return;
+
+        if (scoreChangeCoroutine != null)
+            StopCoroutine(scoreChangeCoroutine);
+
+        scoreLabel ??= scoreText.text;
+        displayedScoreChange = change;
+        RefreshScoreText();
+        scoreChangeCoroutine = StartCoroutine(HideScoreChangeAfterDelay());
+    }
+
+    private IEnumerator HideScoreChangeAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(1.5f);
+        scoreChangeCoroutine = null;
+        ClearScoreChange();
+    }
+
+    private void ClearScoreChange()
+    {
+        if (scoreChangeCoroutine != null)
         {
-            scoreText.text = $"{score} pontos";
+            StopCoroutine(scoreChangeCoroutine);
+            scoreChangeCoroutine = null;
         }
+
+        if (displayedScoreChange == 0) return;
+        displayedScoreChange = 0;
+        RefreshScoreText();
+    }
+
+    private void RefreshScoreText()
+    {
+        if (!scoreText) return;
+
+        if (displayedScoreChange == 0)
+        {
+            scoreText.text = scoreLabel;
+            return;
+        }
+
+        string color = displayedScoreChange > 0 ? "#C5FF91" : "#FFAAA6";
+        string change = displayedScoreChange.ToString("+0;-0");
+        scoreText.text = $"<nobr>{scoreLabel}  <color={color}><b>{change}</b></color></nobr>";
     }
 
     public void SetStreak(int streak)

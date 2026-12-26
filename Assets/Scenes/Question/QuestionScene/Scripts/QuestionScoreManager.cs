@@ -136,7 +136,7 @@ public class QuestionScoreManager : MonoBehaviour
                     }
                     else
                     {
-                        await _userDataSync.UpdateUserScores(userId, actualScoreChange, questionNumber, databankName, true);
+                        await UpdateScoresAndShowChange(userId, actualScoreChange, questionNumber, databankName, true);
 
                         if (_playerLevel != null)
                         {
@@ -158,7 +158,7 @@ public class QuestionScoreManager : MonoBehaviour
                 try
                 {
                     if (database == null || !database.IsDatabaseInDevelopment())
-                        await _userDataSync.UpdateUserScores(userId, actualScoreChange, 0, "", false);
+                        await UpdateScoresAndShowChange(userId, actualScoreChange, 0, "", false);
                     else
                         Debug.Log("[QuestionScoreManager] Modo DEV - Score negativo NÃO salvo no Firebase");
                 }
@@ -174,14 +174,33 @@ public class QuestionScoreManager : MonoBehaviour
 
             if (UserDataStore.CurrentUserData != null && scoreChange != 0)
             {
+                int previousWeekScore = UserDataStore.CurrentUserData.WeekScore;
                 int clientSideScore     = Mathf.Max(0, UserDataStore.CurrentUserData.Score + scoreChange);
-                int clientSideWeekScore = Mathf.Max(0, UserDataStore.CurrentUserData.WeekScore + scoreChange);
+                int clientSideWeekScore = Mathf.Max(0, previousWeekScore + scoreChange);
 
                 UserDataStore.CurrentUserData.Score     = clientSideScore;
                 UserDataStore.CurrentUserData.WeekScore = clientSideWeekScore;
                 UserDataStore.CurrentUserData = UserDataStore.CurrentUserData;
+                ShowScoreChange(clientSideWeekScore - previousWeekScore);
             }
         }
+    }
+
+    private async Task UpdateScoresAndShowChange(
+        string userId, int scoreChange, int questionNumber, string databankName, bool isCorrect)
+    {
+        int previousWeekScore = UserDataStore.CurrentUserData.WeekScore;
+        await _userDataSync.UpdateUserScores(userId, scoreChange, questionNumber, databankName, isCorrect);
+
+        var updatedUser = UserDataStore.CurrentUserData;
+        if (updatedUser != null && updatedUser.UserId == userId)
+            ShowScoreChange(updatedUser.WeekScore - previousWeekScore);
+    }
+
+    private void ShowScoreChange(int change)
+    {
+        if (this && _userHeaderManager)
+            _userHeaderManager.ShowScoreChange(change);
     }
     
     private void OnEnable()

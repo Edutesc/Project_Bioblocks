@@ -43,16 +43,6 @@ public class FeedbackUIElements : MonoBehaviour
 
     private Coroutine currentFeedbackCoroutine;
 
-    // O painel pertence à AnswerScene, carregada de forma aditiva.
-    public void BindPanel(Image panel)
-    {
-        if (!panel) return;
-        feedbackPanel = panel;
-        feedbackPanel.raycastTarget = false;
-        feedbackPanel.gameObject.SetActive(false);
-        ValidateComponents();
-    }
-
     public float AnchorAbove(CanvasGroup bar)
     {
         const float gap = 24f;

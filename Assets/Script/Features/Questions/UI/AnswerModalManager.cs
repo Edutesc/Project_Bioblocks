@@ -12,7 +12,6 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     [SerializeField] private Image backgroundImage;
     [SerializeField] private RectTransform sheetPanel;
     [SerializeField] private CanvasGroup navigationBar;
-    [SerializeField] private Image feedbackImage;
     [SerializeField, Range(.01f, .95f)] private float headerTextureFraction = 374f / 2048f;
     [SerializeField, Min(1)] private float cornerTexturePixels = 100f;
     [SerializeField, Min(0)] private float bottomRadius = 120f;
@@ -25,17 +24,14 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     private SheetBackgroundGraphic artworkGraphic;
     private RectTransform panel, header, body, content, readingArea, bar;
     private RectTransform originalParent;
-    private RectTransform feedback, feedbackParent;
-    private int feedbackSibling;
     private int originalSibling;
     private Vector2 originalMin, originalMax, originalPivot, originalSize, originalPosition;
-    private Vector2 feedbackMin, feedbackMax, feedbackPivot, feedbackSize, feedbackPosition;
     private ScrollRect scroll;
     public enum SheetStage { Collapsed, Half, Full }
     public SheetStage Stage { get; private set; }
     private bool initialized, bound, dragging, animating, completion;
     private int? pointer;
-    private float height, startHeight, minHeight, maxHeight, baseHeaderHeight;
+    private float height, startHeight, minHeight, maxHeight;
     private Vector2 dragStart;
     private int animationVersion;
 
@@ -43,7 +39,6 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     public bool CanSelect => bound && IsOpen && !dragging && !animating;
     public RectTransform Content => content;
     public CanvasGroup NavigationBar => navigationBar;
-    public Image FeedbackImage => feedbackImage;
     public event System.Action Expanded;
     public event System.Action<RectTransform> SheetMoved;
     public event System.Action Dismissed;
@@ -151,7 +146,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
             originalSize = bar.sizeDelta;
             originalPosition = bar.anchoredPosition;
             float barHeight = bar.rect.height;
-            minHeight = baseHeaderHeight = handleHeight + barHeight + 2 * barPadding;
+            minHeight = handleHeight + barHeight + 2 * barPadding;
             bar.SetParent(header, false);
             bar.anchorMin = new Vector2(0, 1);
             bar.anchorMax = Vector2.one;
@@ -177,7 +172,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         scrollRect.anchorMax = Vector2.one;
         scrollRect.offsetMin = Vector2.zero;
         scrollRect.offsetMax = new Vector2(0, -minHeight);
-        if (artworkGraphic) artworkGraphic.SetHeaderHeight(baseHeaderHeight);
+        if (artworkGraphic) artworkGraphic.SetHeaderHeight(minHeight);
     }
 
     private void SetHeight(float value)
@@ -279,7 +274,6 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         Stage = SheetStage.Collapsed;
         pointer = null;
         if (!bound) return;
-        ClearFeedback();
         RefreshBounds();
         scroll.StopMovement();
         content.anchoredPosition = Vector2.zero;
@@ -300,52 +294,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(0, value));
     }
 
-    public void PlaceFeedback(RectTransform item)
-    {
-        if (!bound || !item) return;
-        ClearFeedback();
-        feedback = item;
-        feedbackParent = item.parent as RectTransform;
-        feedbackSibling = item.GetSiblingIndex();
-        feedbackMin = item.anchorMin;
-        feedbackMax = item.anchorMax;
-        feedbackPivot = item.pivot;
-        feedbackSize = item.sizeDelta;
-        feedbackPosition = item.anchoredPosition;
-        float feedbackHeight = item.rect.height;
-        float feedbackWidth = Mathf.Min(item.rect.width, Mathf.Max(1, panel.rect.width - 2 * barPadding));
-        item.SetParent(header, false);
-        item.anchorMin = item.anchorMax = new Vector2(.5f, 1);
-        item.pivot = new Vector2(.5f, 1);
-        item.anchoredPosition = new Vector2(0, -baseHeaderHeight - barPadding);
-        item.sizeDelta = new Vector2(feedbackWidth, feedbackHeight);
-        minHeight = baseHeaderHeight + feedbackHeight + 2 * barPadding;
-        header.sizeDelta = new Vector2(0, minHeight);
-        RefreshBounds();
-        SetHeight(StageHeight(Stage));
-    }
-
-    private void ClearFeedback()
-    {
-        if (feedback && feedbackParent)
-        {
-            feedback.SetParent(feedbackParent, false);
-            feedback.SetSiblingIndex(feedbackSibling);
-            feedback.anchorMin = feedbackMin;
-            feedback.anchorMax = feedbackMax;
-            feedback.pivot = feedbackPivot;
-            feedback.sizeDelta = feedbackSize;
-            feedback.anchoredPosition = feedbackPosition;
-            feedback.gameObject.SetActive(false);
-        }
-        feedback = feedbackParent = null;
-        minHeight = baseHeaderHeight;
-        if (header) header.sizeDelta = new Vector2(0, minHeight);
-    }
-
     private void OnDestroy()
     {
-        ClearFeedback();
         if (!bound || !bar || !originalParent) return;
         bar.SetParent(originalParent, false);
         bar.SetSiblingIndex(originalSibling);
