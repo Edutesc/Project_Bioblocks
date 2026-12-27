@@ -57,40 +57,42 @@ public sealed class SheetBackgroundGraphic : Image
         }
 
         float bottomHeight = bottomPixels * r.width / sprite.rect.width;
+        float visibleBottomHeight = Mathf.Clamp(bodyTop - r.yMin, 0f, bottomHeight);
+        if (visibleBottomHeight <= 0f) return;
+
         float uvBottom = Mathf.Lerp(uv.y, uv.w, bottomPixels / sprite.rect.height);
-        AddBand(mesh, r.xMin, r.xMax, r.yMin + bottomHeight, bodyTop, uv.x, uv.z, uvBottom, uvHeader);
-        AddBottomCorners(mesh, r, uv, bottomHeight, uvBottom, bodyTop);
+        float bottomTop = r.yMin + visibleBottomHeight;
+        AddBand(mesh, r.xMin, r.xMax, bottomTop, bodyTop, uv.x, uv.z, uvBottom, uvHeader);
+        // Durante o início do arraste, mantém a faixa inteira ligada ao cabeçalho.
+        AddBottomCorners(mesh, r, uv, visibleBottomHeight, uvBottom, visibleBottomHeight / bottomHeight);
     }
 
-    private void AddBottomCorners(VertexHelper mesh, Rect rect, Vector4 uv, float height, float uvTop, float bodyTop)
+    private void AddBottomCorners(VertexHelper mesh, Rect rect, Vector4 uv, float height, float uvTop, float cornerScale)
     {
-        float visible = Mathf.Clamp01((bodyTop - rect.yMin) / height);
         for (int i = 1; i < BottomOutline.Length; i++)
         {
             Vector2 lower = BottomOutline[i - 1];
             Vector2 upper = BottomOutline[i];
             float start = lower.x / 240f;
             float end = upper.x / 240f;
-            if (start >= visible) break;
-
-            float clippedEnd = Mathf.Min(end, visible);
-            float lowerInset = lower.y / 1024f;
-            float upperInset = Mathf.Lerp(lower.y, upper.y, Mathf.InverseLerp(start, end, clippedEnd)) / 1024f;
-            AddBand(mesh, rect.xMin, rect.xMax, rect.yMin + start * height, rect.yMin + clippedEnd * height,
-                uv.x, uv.z, Mathf.Lerp(uv.y, uvTop, start), Mathf.Lerp(uv.y, uvTop, clippedEnd), lowerInset, upperInset);
+            AddBand(mesh, rect.xMin, rect.xMax, rect.yMin + start * height, rect.yMin + end * height,
+                uv.x, uv.z, Mathf.Lerp(uv.y, uvTop, start), Mathf.Lerp(uv.y, uvTop, end),
+                lower.y / 1024f, upper.y / 1024f, cornerScale);
         }
     }
 
     private void AddBand(VertexHelper mesh, float left, float right, float bottom, float top,
-        float uMin, float uMax, float vMin, float vMax, float lowerInset = 0f, float upperInset = 0f)
+        float uMin, float uMax, float vMin, float vMax, float lowerInset = 0f, float upperInset = 0f, float cornerScale = 1f)
     {
         if (top <= bottom) return;
         int i = mesh.currentVertCount;
         Color32 tint = color;
-        mesh.AddVert(new Vector3(Mathf.Lerp(left, right, lowerInset), bottom), tint, new Vector2(Mathf.Lerp(uMin, uMax, lowerInset), vMin));
-        mesh.AddVert(new Vector3(Mathf.Lerp(left, right, upperInset), top), tint, new Vector2(Mathf.Lerp(uMin, uMax, upperInset), vMax));
-        mesh.AddVert(new Vector3(Mathf.Lerp(right, left, upperInset), top), tint, new Vector2(Mathf.Lerp(uMax, uMin, upperInset), vMax));
-        mesh.AddVert(new Vector3(Mathf.Lerp(right, left, lowerInset), bottom), tint, new Vector2(Mathf.Lerp(uMax, uMin, lowerInset), vMin));
+        float lowerEdge = lowerInset * cornerScale;
+        float upperEdge = upperInset * cornerScale;
+        mesh.AddVert(new Vector3(Mathf.Lerp(left, right, lowerEdge), bottom), tint, new Vector2(Mathf.Lerp(uMin, uMax, lowerInset), vMin));
+        mesh.AddVert(new Vector3(Mathf.Lerp(left, right, upperEdge), top), tint, new Vector2(Mathf.Lerp(uMin, uMax, upperInset), vMax));
+        mesh.AddVert(new Vector3(Mathf.Lerp(right, left, upperEdge), top), tint, new Vector2(Mathf.Lerp(uMax, uMin, upperInset), vMax));
+        mesh.AddVert(new Vector3(Mathf.Lerp(right, left, lowerEdge), bottom), tint, new Vector2(Mathf.Lerp(uMax, uMin, lowerInset), vMin));
         mesh.AddTriangle(i, i + 1, i + 2);
         mesh.AddTriangle(i + 2, i + 3, i);
     }
