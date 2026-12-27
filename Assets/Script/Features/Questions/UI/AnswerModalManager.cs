@@ -16,8 +16,9 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
     [SerializeField, Min(1)] private float cornerTexturePixels = 120f;
     [SerializeField, Min(0)] private float bottomCornerTexturePixels = 240f;
     [SerializeField, Min(0)] private float bottomRadius = 120f;
-    [Tooltip("Margens aplicadas ao painel aberto. Recolhido, o fundo encosta nas bordas da tela.")]
+    [Tooltip("Margem lateral fixa nos três estados do painel.")]
     [SerializeField, Min(0)] private float sideInset = 24f;
+    [Tooltip("Margem inferior do painel aberto. Recolhido, o fundo encosta na base da tela.")]
     [SerializeField, Min(0)] private float bottomInset = 24f;
     [SerializeField, Min(0)] private float handleHeight = 42f;
     [SerializeField, Min(0)] private float barPadding = 12f;
@@ -55,7 +56,8 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         panel.anchorMin = new Vector2(0, 0);
         panel.anchorMax = new Vector2(1, 0);
         panel.pivot = new Vector2(.5f, 0);
-        panel.offsetMin = panel.offsetMax = Vector2.zero;
+        panel.sizeDelta = new Vector2(-2f * sideInset, 0f);
+        panel.anchoredPosition = Vector2.zero;
 
         if (!backgroundImage)
         {
@@ -184,7 +186,7 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
         height = Mathf.Clamp(value, minHeight, maxHeight);
         float insetDistance = Mathf.Max(1f, Mathf.Min(insetTransitionDistance, StageHeight(SheetStage.Half) - minHeight));
         float insetProgress = Mathf.Clamp01((height - minHeight) / insetDistance);
-        panel.sizeDelta = new Vector2(-2f * sideInset * insetProgress, height);
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
         panel.anchoredPosition = new Vector2(0f, bottomInset * insetProgress);
         scroll.enabled = IsOpen && !dragging && !animating;
         SheetMoved?.Invoke(panel);
