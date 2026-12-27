@@ -9,6 +9,7 @@ public sealed class SheetBackgroundGraphic : Image
     public float CornerPixels { get; set; } = 100f;
     public float BottomCornerPixels { get; set; }
     private float headerHeight;
+    private float bottomReveal;
 
     // Contorno inferior da arte do Affinity, medido da base para cima.
     // A exportação contém branco opaco fora da borda.
@@ -23,6 +24,13 @@ public sealed class SheetBackgroundGraphic : Image
     {
         if (Mathf.Approximately(headerHeight, value)) return;
         headerHeight = value;
+        SetVerticesDirty();
+    }
+
+    public void SetBottomReveal(float value)
+    {
+        if (Mathf.Approximately(bottomReveal, value)) return;
+        bottomReveal = value;
         SetVerticesDirty();
     }
 
@@ -57,14 +65,12 @@ public sealed class SheetBackgroundGraphic : Image
         }
 
         float bottomHeight = bottomPixels * r.width / sprite.rect.width;
-        float visibleBottomHeight = Mathf.Clamp(bodyTop - r.yMin, 0f, bottomHeight);
-        if (visibleBottomHeight <= 0f) return;
-
+        float visibleBottomHeight = Mathf.Clamp(bodyTop - r.yMin, 0f, bottomHeight * bottomReveal);
         float uvBottom = Mathf.Lerp(uv.y, uv.w, bottomPixels / sprite.rect.height);
         float bottomTop = r.yMin + visibleBottomHeight;
         AddBand(mesh, r.xMin, r.xMax, bottomTop, bodyTop, uv.x, uv.z, uvBottom, uvHeader);
-        // Durante o início do arraste, mantém a faixa inteira ligada ao cabeçalho.
-        AddBottomCorners(mesh, r, uv, visibleBottomHeight, uvBottom, visibleBottomHeight / bottomHeight);
+        if (visibleBottomHeight > 0f)
+            AddBottomCorners(mesh, r, uv, visibleBottomHeight, uvBottom, visibleBottomHeight / bottomHeight);
     }
 
     private void AddBottomCorners(VertexHelper mesh, Rect rect, Vector4 uv, float height, float uvTop, float cornerScale)

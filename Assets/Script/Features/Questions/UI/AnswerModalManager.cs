@@ -182,12 +182,14 @@ public sealed class AnswerModalManager : MonoBehaviour, IBeginDragHandler, IDrag
 
     private void SetHeight(float value)
     {
-        const float insetTransitionDistance = 120f;
+        const float bottomRevealDistance = 64f;
         height = Mathf.Clamp(value, minHeight, maxHeight);
-        float insetDistance = Mathf.Max(1f, Mathf.Min(insetTransitionDistance, StageHeight(SheetStage.Half) - minHeight));
-        float insetProgress = Mathf.Clamp01((height - minHeight) / insetDistance);
+        float halfHeight = StageHeight(SheetStage.Half);
+        float revealStart = Mathf.Max(minHeight, halfHeight - bottomRevealDistance);
+        float bottomReveal = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(revealStart, halfHeight, height));
+        if (artworkGraphic) artworkGraphic.SetBottomReveal(bottomReveal);
         panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
-        panel.anchoredPosition = new Vector2(0f, bottomInset * insetProgress);
+        panel.anchoredPosition = new Vector2(0f, bottomInset * bottomReveal);
         scroll.enabled = IsOpen && !dragging && !animating;
         SheetMoved?.Invoke(panel);
     }
